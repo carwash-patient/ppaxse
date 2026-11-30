@@ -1,0 +1,52 @@
+{
+ "slug": "two-bucket-wash",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "two-bucket-wash-01.jpg",
+   "kind": "cover",
+   "head": "투버킷 세차법 — 미트로 손세차할 때 흠집 줄이는 순서"
+  },
+  {
+   "file": "two-bucket-wash-02.jpg",
+   "kind": "section",
+   "head": "왜 통을 두 개나 쓸까요?"
+  },
+  {
+   "file": "two-bucket-wash-03.jpg",
+   "kind": "section",
+   "head": "준비물"
+  },
+  {
+   "file": "two-bucket-wash-04.jpg",
+   "kind": "section",
+   "head": "투버킷 세차 순서"
+  },
+  {
+   "file": "two-bucket-wash-05.jpg",
+   "kind": "section",
+   "head": "이런 방법도 있어요"
+  },
+  {
+   "file": "two-bucket-wash-06.jpg",
+   "kind": "section",
+   "head": "미트 세차, 자주 하는 실수"
+  },
+  {
+   "file": "two-bucket-wash-07.jpg",
+   "kind": "section",
+   "head": "셀프세차장에서 할 때 확인할 것"
+  },
+  {
+   "file": "two-bucket-wash-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "two-bucket-wash-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

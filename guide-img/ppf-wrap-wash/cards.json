@@ -1,0 +1,62 @@
+{
+ "slug": "ppf-wrap-wash",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "ppf-wrap-wash-01.jpg",
+   "kind": "cover",
+   "head": "PPF·랩핑 차량 세차할 때 주의할 점 — 필름 가장자리와 약제 확인"
+  },
+  {
+   "file": "ppf-wrap-wash-02.jpg",
+   "kind": "section",
+   "head": "PPF와 랩핑, 무엇이 다른가요?"
+  },
+  {
+   "file": "ppf-wrap-wash-03.jpg",
+   "kind": "section",
+   "head": "시공 직후, 언제부터 세차해도 될까요?"
+  },
+  {
+   "file": "ppf-wrap-wash-04.jpg",
+   "kind": "section",
+   "head": "고압수는 가장자리를 피해서"
+  },
+  {
+   "file": "ppf-wrap-wash-05.jpg",
+   "kind": "section",
+   "head": "자동세차는 괜찮을까요?"
+  },
+  {
+   "file": "ppf-wrap-wash-06.jpg",
+   "kind": "section",
+   "head": "약제·왁스·광택제 쓸 때"
+  },
+  {
+   "file": "ppf-wrap-wash-07.jpg",
+   "kind": "section",
+   "head": "닦고 말릴 때"
+  },
+  {
+   "file": "ppf-wrap-wash-08.jpg",
+   "kind": "section",
+   "head": "필름이 들떴거나 들어 올려졌다면"
+  },
+  {
+   "file": "ppf-wrap-wash-09.jpg",
+   "kind": "section",
+   "head": "업체에 보호필름 세차를 맡길 때"
+  },
+  {
+   "file": "ppf-wrap-wash-10.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "ppf-wrap-wash-11.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

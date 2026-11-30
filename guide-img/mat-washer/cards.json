@@ -1,0 +1,72 @@
+{
+ "slug": "mat-washer",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "mat-washer-01.jpg",
+   "kind": "cover",
+   "head": "셀프세차장 매트 세척기 쓰는 법 — 고무 매트·카펫 매트 나눠서"
+  },
+  {
+   "file": "mat-washer-02.jpg",
+   "kind": "section",
+   "head": "매트 세척기는 어떤 기계인가요?"
+  },
+  {
+   "file": "mat-washer-03.jpg",
+   "kind": "section",
+   "head": "넣기 전에 준비할 것"
+  },
+  {
+   "file": "mat-washer-04.jpg",
+   "kind": "section",
+   "head": "매트 종류별로 확인할 것"
+  },
+  {
+   "file": "mat-washer-05.jpg",
+   "kind": "section",
+   "head": "매트 세척기 쓰는 순서"
+  },
+  {
+   "file": "mat-washer-06.jpg",
+   "kind": "section",
+   "head": "고무 매트 씻는 법"
+  },
+  {
+   "file": "mat-washer-07.jpg",
+   "kind": "section",
+   "head": "얼룩·냄새가 심한 카펫 매트라면"
+  },
+  {
+   "file": "mat-washer-08.jpg",
+   "kind": "section",
+   "head": "겨울 매트 관리"
+  },
+  {
+   "file": "mat-washer-09.jpg",
+   "kind": "section",
+   "head": "다 씻은 뒤 — 말리고 다시 깔기"
+  },
+  {
+   "file": "mat-washer-10.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "mat-washer-11.jpg",
+   "kind": "section",
+   "head": "실내 정리와 함께라면"
+  },
+  {
+   "file": "mat-washer-12.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "mat-washer-13.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

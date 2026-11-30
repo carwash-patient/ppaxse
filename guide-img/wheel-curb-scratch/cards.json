@@ -1,0 +1,57 @@
+{
+ "slug": "wheel-curb-scratch",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "wheel-curb-scratch-01.jpg",
+   "kind": "cover",
+   "head": "휠 긁힘(휠스크래치) — 연석에 긁혔을 때 셀프로 할지 업체에 맡길지"
+  },
+  {
+   "file": "wheel-curb-scratch-02.jpg",
+   "kind": "section",
+   "head": "먼저 확인할 것 — 긁힘인가, 손상인가"
+  },
+  {
+   "file": "wheel-curb-scratch-03.jpg",
+   "kind": "section",
+   "head": "휠 종류에 따라 복원 방법이 달라요"
+  },
+  {
+   "file": "wheel-curb-scratch-04.jpg",
+   "kind": "section",
+   "head": "셀프로 해 볼 수 있는 범위"
+  },
+  {
+   "file": "wheel-curb-scratch-05.jpg",
+   "kind": "section",
+   "head": "셀프와 휠스크래치 복원 업체, 어떻게 고를까요?"
+  },
+  {
+   "file": "wheel-curb-scratch-06.jpg",
+   "kind": "section",
+   "head": "업체에 맡길 때 물어볼 것"
+  },
+  {
+   "file": "wheel-curb-scratch-07.jpg",
+   "kind": "section",
+   "head": "다시 긁히지 않게 하는 요령"
+  },
+  {
+   "file": "wheel-curb-scratch-08.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "wheel-curb-scratch-09.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "wheel-curb-scratch-10.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

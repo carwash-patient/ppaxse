@@ -1,0 +1,67 @@
+{
+ "slug": "bird-droppings-sap-bugs",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "bird-droppings-sap-bugs-01.jpg",
+   "kind": "cover",
+   "head": "새똥·송진·벌레 자국, 빨리 지우는 법 — 불려서, 문지르지 않고"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-02.jpg",
+   "kind": "section",
+   "head": "왜 빨리 지워야 할까요?"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-03.jpg",
+   "kind": "section",
+   "head": "바로 할 수 있는 응급 처치"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-04.jpg",
+   "kind": "section",
+   "head": "새똥 제거"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-05.jpg",
+   "kind": "section",
+   "head": "송진 제거"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-06.jpg",
+   "kind": "section",
+   "head": "벌레 자국 제거"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-07.jpg",
+   "kind": "section",
+   "head": "지웠는데도 자국이 남았다면"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-08.jpg",
+   "kind": "section",
+   "head": "세차할 때는 이 순서로"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-09.jpg",
+   "kind": "section",
+   "head": "미리 줄이는 방법"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-10.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "bird-droppings-sap-bugs-11.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "bird-droppings-sap-bugs-12.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
