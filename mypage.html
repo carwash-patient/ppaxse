@@ -182,7 +182,7 @@ async function render() {
   if(!me) {
     content.innerHTML = `
       <div class="guest-box">
-        <div class="guest-icon"><svg class="ic" aria-hidden="true" style="width:1em;height:1em;color:#B5C95F"><use href="icons/ui.svg#drop-fill"/></svg></div>
+        <div class="guest-icon"><svg class="ic" aria-hidden="true" style="width:1em;height:1em;--car-body:#262B33;--car-win:#F2F1EC"><use href="icons/ui.svg#logo-car"/></svg></div>
         <div class="guest-title">${anon ? '가입 없이 쓰는 중이에요' : '빡세는 가입 없이도 쓸 수 있어요'}</div>
         <div class="guest-sub">${anon
           ? '이 기기로 보낸 요청·제보를 아래에서 볼 수 있어요.<br>가입하거나 로그인하면 이 기록이 계정으로 옮겨져서<br>다른 기기에서도 볼 수 있어요.'
