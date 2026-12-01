@@ -701,7 +701,7 @@ function cardReport(it) {
       ${rows.length ? `<div class="diff">${rows.join('')}</div>` : ''}
       ${it.memo ? `<div class="memo">💬 ${esc(it.memo)}</div>` : ''}
       <div class="f"><label>세차장 이름 (바꿀 때만 고치세요 · 체인·가맹점은 '학익점'처럼 지점명까지)</label><input data-rename value="${esc(p.name)}" maxlength="60"></div>
-      <div style="margin:-4px 0 10px;display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" data-act="rmore">✏️ 다른 칸도 고치기</button><button class="mini" type="button" data-act="goedit">📍 위치·주소가 틀렸으면: 이 세차장 고치기</button></div>
+      <div style="margin:-4px 0 10px;display:flex;gap:8px;flex-wrap:wrap">${(p.addr || '').trim().length > 1 ? `<a class="mini" style="text-decoration:none;background:#DCE8A6;border-color:rgba(86,102,26,.35);color:#56661A" href="https://map.naver.com/p/search/${encodeURIComponent(p.addr.trim())}" target="_blank" rel="noopener">🗺️ 네이버지도에서 주소 확인</a>` : ''}<button class="mini" type="button" data-act="rmore">✏️ 다른 칸도 고치기</button><button class="mini" type="button" data-act="goedit">📍 위치·주소가 틀렸으면: 이 세차장 고치기</button></div>
       ${reportMore(p, sg)}
       ${it.photo ? `<div class="photo-box" data-photo="${esc(it.photo)}"><button type="button" data-act="photo">📷 가격표 사진 보기</button></div>` : ''}
       ${it.via === 'owner' ? `<label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(229,154,79,.1);border:1px solid rgba(229,154,79,.4);color:#9A4F12;font-size:13px;font-weight:700;cursor:pointer"><input type="checkbox" data-ownerok onchange="this.closest('.card').querySelector('[data-act=apply]').disabled=!this.checked">☎️ 매장에 전화해서 사장님 제보가 맞는지 확인했어요 (확인 전에는 반영 버튼이 잠겨요)</label>` : ''}
