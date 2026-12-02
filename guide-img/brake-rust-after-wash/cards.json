@@ -1,0 +1,52 @@
+{
+ "slug": "brake-rust-after-wash",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "brake-rust-after-wash-01.jpg",
+   "kind": "cover",
+   "head": "세차 후 브레이크 디스크가 녹슬었어요 — 괜찮을까요?"
+  },
+  {
+   "file": "brake-rust-after-wash-02.jpg",
+   "kind": "section",
+   "head": "세차 후 브레이크 녹, 왜 생길까요?"
+  },
+  {
+   "file": "brake-rust-after-wash-03.jpg",
+   "kind": "section",
+   "head": "괜찮은 경우 — 표면 녹은 몇 번 밟으면 사라져요"
+  },
+  {
+   "file": "brake-rust-after-wash-04.jpg",
+   "kind": "section",
+   "head": "점검이 필요한 신호"
+  },
+  {
+   "file": "brake-rust-after-wash-05.jpg",
+   "kind": "section",
+   "head": "세차할 때 하면 안 되는 것"
+  },
+  {
+   "file": "brake-rust-after-wash-06.jpg",
+   "kind": "section",
+   "head": "겨울·하이브리드·전기차는 조금 더 신경 써 주세요"
+  },
+  {
+   "file": "brake-rust-after-wash-07.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "brake-rust-after-wash-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "brake-rust-after-wash-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

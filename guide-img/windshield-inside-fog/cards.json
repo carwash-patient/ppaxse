@@ -1,0 +1,52 @@
+{
+ "slug": "windshield-inside-fog",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "windshield-inside-fog-01.jpg",
+   "kind": "cover",
+   "head": "겨울 앞유리 안쪽 김서림·뿌연 막 닦는 법 — 습기 빼기와 유리 닦기, 나눠서"
+  },
+  {
+   "file": "windshield-inside-fog-02.jpg",
+   "kind": "section",
+   "head": "김서림과 뿌연 막, 어떻게 구분할까요?"
+  },
+  {
+   "file": "windshield-inside-fog-03.jpg",
+   "kind": "section",
+   "head": "자동차 김서림 제거 — 버튼은 이렇게"
+  },
+  {
+   "file": "windshield-inside-fog-04.jpg",
+   "kind": "section",
+   "head": "앞유리 안쪽 닦기 — 타월 두 장으로"
+  },
+  {
+   "file": "windshield-inside-fog-05.jpg",
+   "kind": "section",
+   "head": "선팅 필름·센서 주변은 조심해서"
+  },
+  {
+   "file": "windshield-inside-fog-06.jpg",
+   "kind": "section",
+   "head": "안쪽 김서림을 줄이는 습관"
+  },
+  {
+   "file": "windshield-inside-fog-07.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "windshield-inside-fog-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "windshield-inside-fog-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
