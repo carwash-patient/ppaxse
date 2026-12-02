@@ -119,7 +119,7 @@ def split_region(r):
 def bottom_nav(up):
     """지도·이벤트·내 정보 화면과 같은 아래 메뉴 (세차 가이드 페이지용, '세차 가이드' 칸이 켜짐)"""
     items = [('map.html', 'map', '지도', False), ('guide/', 'guide', '세차 가이드', True),
-             ('events.html', 'event', '이벤트', False), ('mypage.html', 'user', '내 정보', False)]   # 2026-11-26 B안: icons/ui.svg 선 아이콘
+             ('events.html', 'event', '이벤트·체험단', False), ('mypage.html', 'user', '내 정보', False)]   # 2026-11-26 B안: icons/ui.svg 선 아이콘
     on_cls = ' class="on"'
     return '<nav class="bnav">' + ''.join(
         f'<a href="{up}{h}"{on_cls if on else ""}><i><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg#{ic}"/></svg></i><span>{t}</span></a>' for h, ic, t, on in items) + '</nav>'
