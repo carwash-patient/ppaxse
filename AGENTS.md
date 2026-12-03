@@ -26,7 +26,7 @@
 | `js/feedback.js` | 앱 테스터 '💬 피드백' 버튼 (모든 화면 공통, 2026-11-26) |
 | `icons/ui.svg` | 화면 곳곳의 선 아이콘 모음 한 파일 (`<svg class="ic"><use href="icons/ui.svg#이름"/></svg>`, 2026-11-26) |
 | `icons/` 앱 아이콘·`og.png` | 홈 화면·앱 아이콘과 공유 그림. 그림은 `tools/make_icons.py`의 `svg()` 한 곳에 있고, 이 PC(cairosvg 없음)에서는 `tools/render_icons.py`(크롬 화면 찍기)로 PNG 7개와 `og.png` 아이콘 부분을 만듦 |
-| `partner/<업체>/index.html` | 업체 협찬 제안 페이지 (지금: `autogrooming`, `n09`, `2ps`, 2026-11-27~12-01). 검색 제외(noindex)·사이트맵 제외, URL로만 전달. `tools/make_partner.py`의 `BRANDS`에 업체 한 줄 추가 후 다시 만들고(직접 고치지 말 것), 업체별 '무엇을'(`what`)·'기간'(`when`) 문구를 따로 쓸 수 있음. 그림은 `partner/img/` |
+| `partner/<업체>/index.html` | 업체 협찬 제안 페이지 (지금: `autogrooming`, `n09`, `2ps`, 2026-11-27~12-01). 검색 제외(noindex)·사이트맵 제외, URL로만 전달. `tools/make_partner.py`의 `BRANDS`에 업체 한 줄 추가 후 다시 만들고(직접 고치지 말 것), 업체별 '무엇을'(`what`)·'기간'(`when`) 문구를 따로 쓸 수 있음. **담백형**(`HONEST`·`page_honest`, 2026-12-03 `withus`=위더스): 성과·우대·리포트 약속 없이 확인된 숫자(`STATS`, 기준일 함께)만. `python tools/make_partner.py withus`처럼 이름을 주면 그 업체만 다시 만듦 그림은 `partner/img/` |
 | `privacy.html` | 개인정보처리방침 + **커뮤니티 운영정책** 절(한마디 입력칸·동의 체크의 링크가 이 절로 옴). 수집 항목·위탁 업체(네이버 지도·Open-Meteo·jsDelivr 등)를 바꾸면 여기도 고칠 것 |
 | `delete-account.html` | 계정 삭제 안내 (탈퇴 방법, 메일로 삭제 요청, 지워지는 것/남는 것). 홈 맨 아래에 링크. 앱 스토어에 내는 주소라 지우지 말 것 |
 | `.well-known/assetlinks.json` | 안드로이드 앱(`com.ppaxse.app`)이 주소줄 없이 사이트를 여는 데 필요한 연결 파일(키 지문). Play 앱 서명 키 지문은 첫 업로드 후 추가 예정 |

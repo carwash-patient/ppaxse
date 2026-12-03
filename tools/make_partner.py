@@ -263,9 +263,173 @@ def page(slug, b):
 </html>
 """
 
+# ===== 담백형 제안 페이지 (2026-12-03, 위더스 기획서 기준) =====
+# 원칙: 확인된 숫자만(기준일·정의 함께), 성과·우대·리포트 약속 없음, 후기 요구 없음, 협찬 확정처럼 보이는 표현 없음.
+# 숫자를 바꿀 때는 운영 DB에서 다시 세고 STATS의 기준일도 같이 고칠 것.
+STATS = {
+    'date': '2026.12.03',
+    'places': ('11,613곳', '지도에 공개된 세차장 수', '2026.12.03 운영 DB 기준 · 이용자 수가 아닙니다'),
+    'nov': ('1,411대', '11월 홈페이지 방문 기기 (11.14 공개~11.30)', '홈페이지에 접속한 기기 수 · 같은 기기는 한 번만 셈'),
+}
+
+HONEST = {
+    'withus': {
+        'name': '위더스',
+        'wa': '와',
+    },
+}
+
+def page_honest(slug, b):
+    n = html.escape(b['name'])
+    s = STATS
+    nums = ''.join(f'<div class="num"><b>{v[0]}</b><span>{v[1]}</span><i>{v[2]}</i></div>' for v in (s['nov'], s['places']))
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../../icons/favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#F2F1EC">
+<title>빡세 × {n} 협찬 제안 · 빡세</title>
+<meta name="description" content="빡세가 {n}에 드리는 이벤트 경품 협찬 제안입니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="빡세">
+<meta property="og:title" content="빡세 × {n} · 협찬 제안">
+<meta property="og:description" content="세차를 좋아하는 사람들과 만나는 작은 협업을 제안합니다.">
+<meta property="og:url" content="https://ppaxse.com/partner/{slug}/">
+<meta property="og:image" content="https://ppaxse.com/icons/og.png">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>{CSS}
+.stage{{display:inline-block;font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;background:#FBE9D7;color:#8A4A10;border:1px solid #EBC29A;margin-bottom:6px}}
+.num i{{display:block;font-style:normal;font-size:11.5px;color:#9EA29A;margin-top:6px;line-height:1.5}}
+@media(min-width:700px){{.nums.n2{{grid-template-columns:1fr 1fr}}}}
+.qty{{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0}}
+@media(min-width:700px){{.qty{{grid-template-columns:1fr 1fr}}}}
+.shot.sm{{max-width:560px;margin:14px auto 6px}}
+.grid2{{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}}.grid2 .card{{margin:0}}
+@media(min-width:700px){{.grid2{{grid-template-columns:1fr 1fr}}}}
+.qty .card b.big{{display:block;font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;font-size:30px;color:var(--olive);line-height:1.2;margin-bottom:4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="brand" href="../../"><img src="../../icons/icon-192.png" alt="">빡<em>세</em></a><a class="site" href="../../">빡세 둘러보기 →</a></div>
+
+<section class="first">
+<span class="stage">협찬 제안 · 확정 전</span>
+<p class="eyebrow">빡세 × {n}</p>
+<h1>세차를 좋아하는 사람들과 만나는<br>작은 협업을 제안합니다</h1>
+<p>빡세는 세차를 즐기는 사람들이 세차장 정보를 찾고 나눌 수 있도록 만든 초기 단계의 플랫폼입니다.
+{n}의 세차용품을 빡세의 이용자 이벤트 경품으로 소개하고, 이벤트 운영과 배송은 빡세가 맡는 협업을 제안드립니다.</p>
+{shot('map.jpg', '빡세 세차장 지도 PC 화면')}
+<p class="cap">빡세 세차장 지도 PC 화면 (2026년 11월 27일 캡처). 같은 화면이 휴대폰에서도 열립니다.</p>
+</section>
+
+<section>
+<p class="eyebrow">빡세의 현재 단계</p>
+<h2>2026년 11월 14일에 공개한, 아직 초기의 서비스입니다.</h2>
+<p>빡세는 2026년 11월 14일 홈페이지를 공개하고, 세차장 정보를 쌓으며 이용자를 늘려 가고 있습니다.
+아직 초기 단계인 만큼 지금 당장 큰 홍보 효과나 판매 성과를 약속드리기는 어렵습니다.</p>
+<div class="nums n2">{nums}</div>
+<p class="cap">숫자 출처: 빡세 운영 DB를 직접 센 값. 운영자 기기는 빼고 셉니다. 광고비는 쓰지 않았습니다(앱 정식 출시 후 광고비 집행 예정).</p>
+<div class="card dark" style="margin-top:16px"><p class="k">만든 사람 · 대표 안수일</p>
+<p><b>11년 동안 마케팅을 직접 기획하고 집행해 온 사람이 빡세를 키웁니다.</b></p>
+<p class="muted small">11년 동안 여러 지역의 지점을 맡아, 새 지점을 알리고 사람을 모으는 마케팅을 직접 해 왔습니다. 키워드 광고와 바이럴을 기획하고 집행하며, 무엇이 실제로 사람을 움직이는지 숫자로 확인하는 일이었습니다.</p>
+<p class="muted small">빡세에서도 같은 방식으로 일합니다. 지금은 세차 가이드 글로 검색 유입을 만들고, 인스타그램 카드뉴스·릴스를 직접 만들어 올리고 있습니다. 앱 정식 출시 뒤에는 이 경험을 바탕으로 검색 광고·바이럴·SNS를 직접 운영해 이용자를 모을 계획이고, 협찬 브랜드 소개도 같은 손으로 정성껏 다루겠습니다.</p>
+<p class="muted small" style="margin:0">셀프세차 20년 차, 빡세의 첫 번째 이용자이기도 합니다.</p></div>
+</section>
+
+<section>
+<p class="eyebrow">지금의 이벤트</p>
+<h2>매주 4명을 뽑는 이벤트를 운영하고 있습니다.</h2>
+{shot('event.jpg', '빡세 주간 이벤트 화면')}
+<table>
+<tr><td>참여</td><td>다녀온 세차장에 ‘한마디’(짧은 후기)를 남기면 응모됩니다<span class="muted">하루 1번, 한 주 최대 3번까지 응모권</span></td></tr>
+<tr><td>기간·발표</td><td>매주 토요일~금요일 응모, 다음 날 토요일 17시에 자동 추첨·발표</td></tr>
+<tr><td>당첨</td><td>매주 4명 (가입 회원 중 2명 + 전체 응모자 중 2명)</td></tr>
+<tr><td>지금 경품</td><td>기프티콘<span class="muted">세차장 정보를 모으고 참여를 늘리는 것이 먼저라, 지금은 세차와 직접 관계없는 기프티콘을 쓰고 있습니다</span></td></tr>
+</table>
+<div class="card hl" style="margin-top:16px"><p class="k">앞으로</p><p>앱 테스트 기간부터는 세차와 관련된 제품을 이벤트 경품으로 쓰고 싶습니다. 이번 제안은 {n}의 제품을 이용자들이 자연스럽게 접할 기회를 만들고, 빡세가 세차 커뮤니티로 성장하는 과정을 함께 나누기 위한 작은 시작입니다.</p></div>
+</section>
+
+<section>
+<p class="eyebrow">{n}에 제안하는 협업</p>
+<h2>세차용품이라면 품목은 정해 두지 않았습니다.</h2>
+<p>{n}에서 편하신 제품을 제안해 주시면 함께 조율하고 싶습니다.</p>
+<div class="qty">
+<div class="card"><b class="big">제품 4개</b><p>4주 동안 매주 1명에게 {n} 제품을 증정하는 방식</p></div>
+<div class="card"><b class="big">제품 8개</b><p>한 달 동안 매주 1~2명에게 증정하는 방식</p></div>
+</div>
+<p class="cap">매주 뽑는 당첨자 4명 중 일부에게 협찬 제품을 드리는 예시입니다. 주별 당첨 인원 4명은 그대로이고, 주차별 수량·이벤트 일정·제품 구성은 {n}의 재고와 사정에 맞춰 협의할 수 있습니다.</p>
+<table style="margin-top:14px">
+<tr><td>운영</td><td>이벤트 기획·안내·당첨자 선정과 배송은 빡세가 맡을 계획입니다<span class="muted">실제 역할과 배송 조건은 협의 후 확정합니다. 당첨자 개인정보는 {n}에 넘기지 않습니다</span></td></tr>
+<tr><td>후기</td><td>제품 제공을 조건으로 후기 작성이나 긍정적인 평가를 요구하지 않습니다</td></tr>
+<tr><td>중립</td><td>협찬은 빡세의 세차장 정보·검색 순서·추천에 영향을 주지 않습니다</td></tr>
+</table>
+</section>
+
+<section>
+<p class="eyebrow">협업이 성사되면 · 이렇게 소개됩니다</p>
+<h2>{n}의 제품을 이벤트 첫 화면에서 정확하게 소개하겠습니다.</h2>
+<div class="card"><p class="k">1. 이벤트 상세 화면</p><h3>제목 바로 아래에 브랜드와 제품을 밝히고, 소개합니다</h3><p class="muted small">이용자가 이벤트를 열자마자 보는 자리에 {n} 브랜드와 제공 제품을 표시합니다. 바로 아래 ‘협찬 제품 소개’ 칸에는 {n}가 원하시는 쪽으로 내용을 담습니다.</p>
+<ul class="small" style="margin:8px 0 0 18px;color:var(--muted)"><li><b>제품 소개</b>: 어떤 제품인지, 어디에·어떻게 쓰는지</li><li><b>구입처</b>: 공식 몰·스토어 링크 버튼</li><li><b>업체 소개</b>: {n}가 어떤 브랜드인지, 공식 사이트 링크</li></ul>
+<p class="muted small" style="margin-top:8px">문구는 {n}에서 주시거나 확인해 주신 내용만 올리고, 빡세의 제품 평가가 아니라는 점을 함께 적습니다.</p></div>
+{shot('withus_event.jpg', '협찬 이벤트 상세 화면 예시: 제목 아래 협찬 브랜드·제품 표시', ex=True)}
+<p class="cap">협찬 이벤트 상세 화면 예시. 브랜드·제품 이름은 가상이며, 실제로는 {n}{b.get('wa', '와(과)')} 정한 문구로 들어갑니다.</p>
+<div class="card" style="margin-top:18px"><p class="k">2. 빡세 인스타그램 (협의)</p><h3>이벤트 게시물에 경품 제공 사실을 함께 밝힙니다</h3><p class="muted small">빡세 공식 인스타그램(@ppaxse.official)에 이벤트를 올릴 때, 경품을 주신 곳을 아래처럼 표기하는 방안입니다. 게시 여부와 문구는 함께 정합니다.</p></div>
+<div class="insta"><span class="pill">빡세 주간 이벤트</span><p class="t">한마디 남기고<br>세차용품 받자</p><p class="s">다녀온 세차장에 한마디 → 매주 추첨</p><p class="f">경품 제공 · {n}</p></div>
+<p class="cap" style="text-align:center">인스타그램 게시물 표기 예시 (실제 게시물 아님)</p>
+</section>
+
+<section>
+<p class="eyebrow">고마움을 기억하는 방법</p>
+<h2>처음 함께해 주신 브랜드를<br>빡세 안에 오래 남기겠습니다.</h2>
+<p class="muted">빡세가 처음 걸음을 내딛던 시기에 함께해 주신 브랜드를 기록하는 공간, ‘빡세의 시작을 함께한 브랜드’를 준비했습니다. 협찬과 공개 범위를 {n}{b.get('wa', '와(과)')} 합의한 뒤, 이곳에 {n}를 기록하고 싶습니다.</p>
+<div class="card" style="margin-top:14px"><p class="k">1. 빡세 홈 첫 페이지에서 이어집니다</p><p class="muted small">빡세 홈(ppaxse.com) 맨 아래 안내 줄에 ‘빡세의 시작을 함께한 브랜드’ 링크가 있습니다.</p></div>
+{shot('withus_home.jpg', '빡세 홈 맨 아래의 빡세의 시작을 함께한 브랜드 링크')}
+{shot('withus_home_zoom.jpg', '홈 맨 아래 링크 확대')}
+<p class="cap">위: 빡세 홈 맨 아래 · 아래: 같은 부분을 크게 본 모습</p>
+<div class="card" style="margin-top:18px"><p class="k">2. 링크를 누르면 ‘빡세의 시작을 함께한 브랜드’ 페이지</p><p class="muted small">빡세의 운영 원칙 아래에, 함께한 브랜드가 한 장씩 기록 카드로 놓입니다. 카드에는 브랜드명과 로고, 함께한 때, 함께한 일, 함께한 이벤트, 공식 사이트 링크를 담습니다.</p></div>
+<div class="shot sm"><img src="../img/withus_brand_page.jpg" alt="빡세의 시작을 함께한 브랜드 페이지 전체 화면 예시" loading="lazy"><span class="pc">PC 화면</span></div>
+<p class="cap" style="text-align:center">페이지 전체 모습 (주소 ppaxse.com/partners.html · 가상 화면 예시)</p>
+{shot('withus_brand.jpg', '브랜드 카드 크게 본 모습')}
+<p class="cap">브랜드 카드를 크게 본 모습. 실제 카드는 {n}가 확인하신 내용만 올립니다.</p>
+<div class="grid2">
+<div class="card"><h3>처음 함께한 순서대로</h3><p class="muted small">목록은 처음 함께한 시기 순으로 놓습니다. 금액이나 수량으로 순서를 매기지 않습니다.</p></div>
+<div class="card"><h3>협찬이 끝나도 남습니다</h3><p class="muted small">이벤트가 끝난 뒤에도 ‘초기 협업 기록’으로 남깁니다. 보존 여부는 {n}의 동의를 받아 정합니다.</p></div>
+<div class="card"><h3>사실 그대로</h3><p class="muted small">함께한 때와 함께한 일을 사실대로 적습니다. 빡세가 제품을 평가하거나 보증하는 공간은 아닙니다.</p></div>
+<div class="card"><h3>언제든 고칠 수 있게</h3><p class="muted small">공개 전 최종 화면을 먼저 보여 드리고, 수정·삭제 요청은 언제든 받습니다.</p></div>
+</div>
+<div class="card hl" style="margin-top:6px"><p class="small" style="margin:0">“빡세가 처음 걸음을 내딛던 시기에 함께해 주신 브랜드를 오래 기억하겠습니다.”</p></div>
+<div class="card dark" style="margin-top:16px"><p><b>약속드리기 어려운 것도 먼저 말씀드립니다.</b></p><p class="muted small">빡세는 아직 성장 중인 서비스입니다. 페이지 방문, 신규 가입, 제품 판매 같은 구체적인 홍보 성과를 약속드릴 수는 없습니다. 브랜드 기록은 오래 남는 감사의 기록이며, 많은 노출을 뜻하지는 않습니다.</p></div>
+</section>
+
+<div class="cta">
+<p class="eyebrow" style="color:#262B33">연락</p>
+<h2>편하신 방법으로 말씀 주세요.</h2>
+<p>제품, 수량, 일정 모두 {n}의 사정에 맞춰 조율하겠습니다.</p>
+<div class="btns">
+<a class="btn p" href="https://www.instagram.com/ppaxse.official/" target="_blank" rel="noopener">인스타그램 DM으로 답하기</a>
+<a class="btn g" href="mailto:ppaxse@gmail.com?subject=%5B%EB%B9%A1%EC%84%B8%20%ED%98%91%EC%B0%AC%5D%20{n}">메일 보내기 · ppaxse@gmail.com</a>
+</div>
+<p class="small" style="margin-top:14px">대표 안수일 · ppaxse.com</p>
+</div>
+<footer>© 2026 빡세(Ppaxse) · 이 페이지는 {n}께만 보내 드린 협찬 제안 페이지입니다. 협찬은 아직 확정되지 않았습니다.</footer>
+</div>
+</body>
+</html>
+"""
+
 if __name__ == '__main__':
+    import sys
+    only = set(sys.argv[1:])   # 이름을 주면 그 업체만 다시 만듦 (예: python tools/make_partner.py withus)
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'partner')
-    for slug, b in BRANDS.items():
+    for slug, (fn, b) in [*((k, (page, v)) for k, v in BRANDS.items()), *((k, (page_honest, v)) for k, v in HONEST.items())]:
+        if only and slug not in only:
+            continue
         os.makedirs(f'{root}/{slug}', exist_ok=True)
-        open(f'{root}/{slug}/index.html', 'w').write(page(slug, b))
+        with open(f'{root}/{slug}/index.html', 'w', encoding='utf-8', newline='\n') as f:
+            f.write(fn(slug, b))
         print('wrote', slug)
