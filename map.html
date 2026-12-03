@@ -1758,6 +1758,10 @@ async function submitReport() {
         try { await PPX.checkPlace(p.id); } catch(e) { if(!/이미 확인/.test(PPX.koError(e))) throw e; }
       }
       const cm = await PPX.addComment(p.id, comment, nick);
+      // 한마디도 '확인'으로 셈 (DB 규칙 2026-12-03). 새로고침 없이 노란 '아직 확인한 사람이 없어요' 상자를 바로 바꿈
+      p.check_count = (p.check_count || 0) + 1;   // '다녀왔어요'로 정보가 맞아요를 같이 남긴 경우도 DB에서는 한 번만 셈
+      p.checked_at = new Date().toISOString();
+      if(activeId === p.id) { const dc = document.getElementById('dpCheck'); if(dc) dc.innerHTML = `<b>✅ 최근 확인 ${daysAgo(p.checked_at)}</b><span>· 지금까지 ${p.check_count}번 확인됐어요</span>`; }
       try { if(nick) localStorage.setItem('ppxNick', nick); } catch(e) {}
       let ev = null;
       try { ev = await PPX.enterEvent(cm.id); } catch(e) { ev = { err: PPX.koError(e) }; }

@@ -72,6 +72,7 @@
 - 목록을 열고 닫거나 창 크기가 바뀌면 네이버 지도 크기를 **지도 칸 `#mapArea` 크기로** 다시 맞춥니다 (`naverMap.setSize`). 지도 그림(`#naverMap`) 자체 크기는 setSize 뒤 고정값이 되므로 그걸 재서 맞추면 안 됩니다.
 - 세차장 상세 맨 위(종류·이름·주소·×)는 `dpHead()`가 그리는 `.dp-head`로, 아래로 내려도 위에 붙어 있습니다(position:sticky, 내리면 `.stuck` 그림자). 휴대폰·넓은 화면 공통. 상세 위쪽을 고칠 때는 `dpHead()` 한 곳만 고치세요.
 - 아직 확인한 사람이 없는 세차장은 '🙋 아직 확인한 사람이 없어요' **노란 안내 상자**로 강조합니다(`.uc1 .dp-unchecked`, 2026-11-21 운영자가 고른 A안). 누르면 '정보가 맞아요' 버튼(`#checkBtn`)으로 내려갑니다. 노란 상자를 끄려면 `#detailPanel`의 `uc1` 클래스를 빼면 됩니다.
+- (2026-12-03 운영자 결정) '확인'(check_count·checked_at)은 ① '정보가 맞아요' ② 한마디 작성(숨김 제외, 같은 사람이 2시간 안에 정보가 맞아요도 눌렀으면 한 번만) ③ 운영자가 제보·추가 요청을 '반영'(place_reports → applied) ④ 이용자·사장님이 보낸 새 세차장 '승인' 때 올라갑니다. DB 트리거 `place_comments_check`·`place_reports_check`·`places_approve_check` (`supabase/migrate_2026-12-03_checks.sql`, 되돌리기 `rollback_2026-12-03_checks.sql`). 적용 때 기존 한마디·반영 제보·승인으로 한 번 맞춰 확인 있는 곳 24→142곳. map.html은 한마디를 올리면 노란 상자를 바로 '최근 확인'으로 바꿈.
 - 줄바꿈: 홈·`css/seo.css`·`css/ww.css`에 `word-break:keep-all`(낱말 중간에서 안 끊음) + 제목 `text-wrap:balance`, 문단 `text-wrap:pretty`. 새 페이지도 같은 규칙을 넣을 것.
 - 홈 '빡세는 이렇게 써요' 4칸: 휴대폰 1칸 → 560px 이상 2×2 → 960px 이상 4칸 한 줄.
 
