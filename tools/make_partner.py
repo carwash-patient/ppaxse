@@ -386,16 +386,16 @@ def page_honest(slug, b):
 <section>
 <p class="eyebrow">고마움을 기억하는 방법</p>
 <h2>처음 함께해 주신 브랜드를<br>빡세 안에 오래 남기겠습니다.</h2>
-<p class="muted">빡세가 처음 걸음을 내딛던 시기에 함께해 주신 브랜드를 기록하는 공간, ‘빡세의 시작을 함께한 브랜드’를 준비했습니다. 협찬과 공개 범위를 {n}{b.get('wa', '와(과)')} 합의한 뒤, 이곳에 {n}를 기록하고 싶습니다.</p>
-<div class="card" style="margin-top:14px"><p class="k">1. 빡세 홈 첫 페이지에서 이어집니다</p><p class="muted small">빡세 홈(ppaxse.com) 맨 아래 안내 줄에 ‘빡세의 시작을 함께한 브랜드’ 링크가 있습니다.</p></div>
-{shot('withus_home.jpg', '빡세 홈 맨 아래의 빡세의 시작을 함께한 브랜드 링크')}
-{shot('withus_home_zoom.jpg', '홈 맨 아래 링크 확대')}
-<p class="cap">위: 빡세 홈 맨 아래 · 아래: 같은 부분을 크게 본 모습</p>
-<div class="card" style="margin-top:18px"><p class="k">2. 링크를 누르면 ‘빡세의 시작을 함께한 브랜드’ 페이지</p><p class="muted small">빡세의 운영 원칙 아래에, 함께한 브랜드가 한 장씩 기록 카드로 놓입니다. 카드에는 브랜드명과 로고, 함께한 때, 함께한 일, 함께한 이벤트, 공식 사이트 링크를 담습니다.</p></div>
-<div class="shot sm"><img src="../img/withus_brand_page.jpg" alt="빡세의 시작을 함께한 브랜드 페이지 전체 화면 예시" loading="lazy"><span class="pc">PC 화면</span></div>
-<p class="cap" style="text-align:center">페이지 전체 모습 (주소 ppaxse.com/partners.html · 가상 화면 예시)</p>
-{shot('withus_brand.jpg', '브랜드 카드 크게 본 모습')}
-<p class="cap">브랜드 카드를 크게 본 모습. 실제 카드는 {n}가 확인하신 내용만 올립니다.</p>
+<p class="muted">빡세가 처음 걸음을 내딛던 시기에 함께해 주신 브랜드를 기록하는 공간, ‘빡세의 시작을 함께한 브랜드’를 만들 계획입니다. 홈 하단 링크와 브랜드 페이지는 협찬과 공개 범위를 {n}{b.get('wa', '와(과)')} 협의한 뒤 마련할 예정이며, 아래 그림은 지금 준비 중인 화면 예시입니다.</p>
+<div class="card" style="margin-top:14px"><p class="k">1. 빡세 홈 맨 아래에 링크를 둘 예정입니다</p><p class="muted small">빡세 홈(ppaxse.com) 맨 아래 안내 줄에 ‘빡세의 시작을 함께한 브랜드’ 링크를 두는 방안입니다.</p></div>
+<div class="shot"><img src="../img/withus_home.jpg" alt="빡세 홈 맨 아래 링크 예정 위치 화면 예시" loading="lazy"><span class="pc">PC 화면</span><span class="ex">협의 후 마련 예정 · 화면 예시</span></div>
+<div class="shot"><img src="../img/withus_home_zoom.jpg" alt="홈 맨 아래 링크 예정 위치 확대 예시" loading="lazy"><span class="pc">PC 화면</span><span class="ex">협의 후 마련 예정 · 화면 예시</span></div>
+<p class="cap">위: 빡세 홈 맨 아래(예정 위치) · 아래: 같은 부분을 크게 본 모습. 협의 후 마련 예정인 화면 예시입니다.</p>
+<div class="card" style="margin-top:18px"><p class="k">2. 링크를 누르면 열릴 ‘빡세의 시작을 함께한 브랜드’ 페이지 (예정)</p><p class="muted small">빡세의 운영 원칙 아래에, 함께한 브랜드를 한 장씩 기록 카드로 놓을 계획입니다. 카드에는 브랜드명과 로고, 함께한 때, 함께한 일, 함께한 이벤트, 공식 사이트 링크를 담습니다.</p></div>
+<div class="shot sm"><img src="../img/withus_brand_page.jpg" alt="빡세의 시작을 함께한 브랜드 페이지 화면 예시" loading="lazy"><span class="pc">PC 화면</span><span class="ex">협의 후 마련 예정 · 화면 예시</span></div>
+<p class="cap" style="text-align:center">페이지 전체 모습 예시 (가상 화면 · 주소는 아직 공개되지 않았습니다)</p>
+<div class="shot"><img src="../img/withus_brand.jpg" alt="브랜드 카드 크게 본 예시" loading="lazy"><span class="pc">PC 화면</span><span class="ex">협의 후 마련 예정 · 화면 예시</span></div>
+<p class="cap">브랜드 카드를 크게 본 예시. 실제 카드는 {n}가 확인하신 내용만 올립니다.</p>
 <div class="grid2">
 <div class="card"><h3>처음 함께한 순서대로</h3><p class="muted small">목록은 처음 함께한 시기 순으로 놓습니다. 금액이나 수량으로 순서를 매기지 않습니다.</p></div>
 <div class="card"><h3>협찬이 끝나도 남습니다</h3><p class="muted small">이벤트가 끝난 뒤에도 ‘초기 협업 기록’으로 남깁니다. 보존 여부는 {n}의 동의를 받아 정합니다.</p></div>
