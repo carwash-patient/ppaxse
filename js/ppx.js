@@ -760,7 +760,7 @@
         el.setAttribute('role', 'status');
         el.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;' +
           'width:min(440px,calc(100% - 32px));box-sizing:border-box;padding:14px 40px 14px 16px;border-radius:16px;' +
-          'background:#0f2a24;border:1.5px solid #34d399;color:#262B33;font:14px/1.5 inherit;font-family:inherit;' +
+          'background:#FFFFFF;border:1.5px solid #B5C95F;color:#262B33;font:14px/1.5 inherit;font-family:inherit;' +
           'box-shadow:0 10px 30px rgba(38,43,51,.203);cursor:pointer;transition:opacity .3s';
         el.innerHTML = lines.join('<br>') + '<br><b style="color:#2E7D4F">알려 주셔서 고마워요!</b>' +
           '<span aria-hidden="true" style="position:absolute;right:14px;top:10px;font-size:20px;color:rgba(38,43,51,.6)">×</span>';
