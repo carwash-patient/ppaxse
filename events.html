@@ -445,6 +445,8 @@ function renderTrial(id) {
 let deals = [], dregion = '', dcat = '';
 const dealsHash = () => location.hash === '#deals' || location.hash.startsWith('#d=');
 const dealUrl = u => /^https?:\/\/[^\s"'<>\\]+$/.test(u || '') ? u : '';
+const dealTel = u => /^tel:0\d{8,10}$/.test(u || '') ? u : '';   // 전화 예약만 받는 업체 (2026-12-04)
+const telText = u => { const d = u.slice(4); return d.length === 11 ? d.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : d.startsWith('02') ? d.replace(/(02)(\d{3,4})(\d{4})/, '$1-$2-$3') : d.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3'); };
 const DEAL_MAIL = 'ppaxse@gmail.com', DEAL_SUBJECT = '[빡세 할인혜택 신청] ';
 const DEAL_FORM = `업체명:
 업종: (셀프세차/손세차/노터치/자동세차/디테일링샵/정비·기타)
@@ -541,12 +543,12 @@ function renderDeal(id) {
     const pc = c.confirmedRegular && c.regular > c.sale ? Math.round((1 - c.sale / c.regular) * 100) : 0;
     return `<div class="crs"><div class="cn">${esc(c.name)}</div><div class="cp">${pc ? `<s>${won(c.regular)}</s><span class="pc">${pc}%</span>` : ''}<b>${won(c.sale)}</b></div>${c.description ? `<div class="cd">${esc(c.description)}</div>` : ''}</div>`;
   }).join('');
-  const book = dealUrl(x.contactUrl), src = dealUrl(x.sourceUrl);
+  const book = dealUrl(x.contactUrl), tel = dealTel(x.contactUrl), src = dealUrl(x.sourceUrl);
   document.getElementById('content').innerHTML = `
     <div class="box"><div class="dim">${esc(x.merchant)} · ${esc(x.category)}</div>
       <div style="font-size:18px;font-weight:900;line-height:1.4;margin-top:4px">${esc(x.title)}</div>
       <div class="bn" style="font-size:14px;font-weight:700;color:#A85A16;margin-top:6px">${esc(x.benefit)}</div></div>
-    ${book ? `<a class="btn" href="${esc(book)}" target="_blank" rel="noopener noreferrer">예약·문의하기 ↗</a>` : ''}
+    ${book ? `<a class="btn" href="${esc(book)}" target="_blank" rel="noopener noreferrer">예약·문의하기 ↗</a>` : tel ? `<a class="btn" href="${esc(tel)}">📞 전화로 예약·문의 ${telText(tel)}</a>` : ''}
     <div class="info" style="margin-top:12px">
       ${row('기간', dPeriod(x) + ' ' + dBadge(x))}
       ${row('지역', dWhere(x))}

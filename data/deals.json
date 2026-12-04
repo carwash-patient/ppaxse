@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "id": "da673282dbf",
+    "merchant": "블랙스팀 향남점",
+    "title": "슈퍼 엘리뇨 이벤트 · 유막제거+발수코팅 20% 할인",
+    "benefit": "유막제거+발수코팅 20% 할인, 실내세차 서비스",
+    "conditions": "12월 한정 · 전화로 예약·문의 후 방문 · 매장 주소: 경기 화성시 향남읍 상신하길로 144번길 32-3",
+    "category": "디테일링샵",
+    "endsOn": "2026-12-31",
+    "contactUrl": "tel:01082750206",
+    "sourceUrl": "https://www.instagram.com/p/DghS9gezMO4/",
+    "courses": [
+      {
+        "name": "전체 유막제거 + 전체 발수코팅",
+        "sale": 160000,
+        "description": "썬루프 발수코팅 무료 · 실내세차 서비스"
+      },
+      {
+        "name": "전면 유막제거 + 전면 발수코팅",
+        "sale": 80000,
+        "description": "실내세차 서비스"
+      }
+    ],
+    "startsOn": "2026-12-01",
+    "ongoing": false,
+    "regionType": "매장",
+    "regions": [
+      "경기 화성시 향남읍"
+    ],
+    "regionGroups": [
+      "경기"
+    ],
+    "mobile": false,
+    "publishedOn": "2026-12-05",
+    "status": "published"
+  }
+]
