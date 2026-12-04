@@ -3905,3 +3905,61 @@ commit;
 -- 확인용 (읽기만 함):
 --   select count(*) filter (where check_count > 0) as 확인있음, count(*) as 전체 from public.places where status = 'approved';
 --   select tgname from pg_trigger where tgname in ('place_comments_check','place_reports_check','places_approve_check');
+
+
+-- ── 2026-12-04: 운영자 '세차장 고치기'도 '확인'으로 셈 (migrate_2026-12-04_admin_edit.sql, 적용 완료) ──
+begin;
+
+-- 1) 운영자가 세차장 내용을 고치면 확인 1번
+create or replace function public.places_admin_edit_check()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare skip constant text[] := array['updated_at','checked_at','check_count','comment_count','status','reviewed_at',
+                                      'reviewed_by','reject_reason','memo','submitted_by','owner_id','source','source_ref'];
+begin
+  if old.status = 'approved' and new.status = 'approved'
+     and (to_jsonb(new) - skip) is distinct from (to_jsonb(old) - skip)
+     and public.is_admin() then
+    if old.checked_at is null or old.checked_at < now() - interval '10 minutes' then
+      new.check_count := coalesce(old.check_count, 0) + 1;
+    end if;
+    new.checked_at := now();
+  end if;
+  return new;
+end $$;
+revoke all on function public.places_admin_edit_check() from public, anon, authenticated;
+drop trigger if exists places_admin_edit_check on public.places;
+create trigger places_admin_edit_check before update on public.places
+  for each row execute function public.places_admin_edit_check();
+
+-- 2) 제보 '반영': 방금(10분 안) 운영자가 내용을 고쳐 이미 확인이 올라갔으면 날짜만 (두 번 세지 않게)
+create or replace function public.place_reports_check()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'applied' and old.status is distinct from 'applied' then
+    update public.places
+       set check_count = check_count + case when checked_at >= now() - interval '10 minutes' then 0 else 1 end,
+           checked_at  = coalesce(new.reviewed_at, now())
+     where id = new.place_id;
+  end if;
+  return null;
+end $$;
+
+-- 3) (12/3 트리거 place_comments_check·places_approve_check 는 그대로)
+
+-- 4) 한 번 맞춤: 지금까지 운영자가 한 곳씩 고친 곳 (확인 0인 곳만, 최근 확인 = 마지막으로 고친 시각)
+--    places 표를 고치면 1번 트리거가 '지금 시각'으로 덮어쓰지 않도록, 이 문장은 SQL 편집기(운영자 로그인 아님)에서 실행되어 해당 없음
+with c as (
+  select p.id, p.updated_at from public.places p
+   where p.status = 'approved' and p.check_count = 0 and p.updated_at > p.created_at + interval '1 minute'
+     and not exists (select 1 from public.places q where q.id <> p.id
+                       and q.updated_at between p.updated_at - interval '5 seconds' and p.updated_at + interval '5 seconds')
+)
+update public.places p
+   set check_count = 1, checked_at = c.updated_at
+  from c
+ where p.id = c.id and p.check_count = 0;
+
+commit;
+
+-- 확인용 (읽기만 함):
+--   select count(*) filter (where check_count > 0) as 확인있음, count(*) as 전체 from public.places where status = 'approved';
