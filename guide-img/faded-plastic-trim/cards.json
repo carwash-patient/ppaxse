@@ -1,0 +1,52 @@
+{
+ "slug": "faded-plastic-trim",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "faded-plastic-trim-01.jpg",
+   "kind": "cover",
+   "head": "바랜 검은 플라스틱 몰딩 관리 — 하얗게 일어났을 때 닦고 되살리는 순서"
+  },
+  {
+   "file": "faded-plastic-trim-02.jpg",
+   "kind": "section",
+   "head": "바랜 몰딩, 왜 하얗게 될까요?"
+  },
+  {
+   "file": "faded-plastic-trim-03.jpg",
+   "kind": "section",
+   "head": "플라스틱 몰딩 복원 전, 먼저 씻기"
+  },
+  {
+   "file": "faded-plastic-trim-04.jpg",
+   "kind": "section",
+   "head": "되살리는 제품, 종류별 차이"
+  },
+  {
+   "file": "faded-plastic-trim-05.jpg",
+   "kind": "section",
+   "head": "바르는 순서 — 도장·유리에 묻지 않게"
+  },
+  {
+   "file": "faded-plastic-trim-06.jpg",
+   "kind": "section",
+   "head": "다시 하얗게 되지 않게 — 평소 자동차 플라스틱 관리"
+  },
+  {
+   "file": "faded-plastic-trim-07.jpg",
+   "kind": "section",
+   "head": "이럴 때는 맡기거나 교체를 생각해요"
+  },
+  {
+   "file": "faded-plastic-trim-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "faded-plastic-trim-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

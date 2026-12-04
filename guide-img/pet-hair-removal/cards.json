@@ -1,0 +1,57 @@
+{
+ "slug": "pet-hair-removal",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "pet-hair-removal-01.jpg",
+   "kind": "cover",
+   "head": "차 안 반려동물 털 제거하는 법 — 시트·카펫에 박힌 털, 순서대로"
+  },
+  {
+   "file": "pet-hair-removal-02.jpg",
+   "kind": "section",
+   "head": "청소기만으로는 왜 잘 안 빠질까요?"
+  },
+  {
+   "file": "pet-hair-removal-03.jpg",
+   "kind": "section",
+   "head": "차 강아지 털 제거 — 기본 순서"
+  },
+  {
+   "file": "pet-hair-removal-04.jpg",
+   "kind": "section",
+   "head": "차 시트 털 청소, 소재별로 조금씩 달라요"
+  },
+  {
+   "file": "pet-hair-removal-05.jpg",
+   "kind": "section",
+   "head": "셀프세차장에서 털 청소할 때"
+  },
+  {
+   "file": "pet-hair-removal-06.jpg",
+   "kind": "section",
+   "head": "눈에 안 보이는 곳도 한 번"
+  },
+  {
+   "file": "pet-hair-removal-07.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "pet-hair-removal-08.jpg",
+   "kind": "section",
+   "head": "털이 덜 쌓이게 하는 습관"
+  },
+  {
+   "file": "pet-hair-removal-09.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "pet-hair-removal-10.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

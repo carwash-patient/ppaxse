@@ -1,0 +1,57 @@
+{
+ "slug": "foam-gun-prewash",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "foam-gun-prewash-01.jpg",
+   "kind": "cover",
+   "head": "개인 폼건·프리워시, 셀프세차장에서 써도 될까요? — 허용 확인과 쓰는 순서"
+  },
+  {
+   "file": "foam-gun-prewash-02.jpg",
+   "kind": "section",
+   "head": "프리워시란? 매장 폼과 무엇이 다른가요"
+  },
+  {
+   "file": "foam-gun-prewash-03.jpg",
+   "kind": "section",
+   "head": "개인 폼건, 먼저 허용부터 확인 — 셀프세차장 개인 장비 규칙"
+  },
+  {
+   "file": "foam-gun-prewash-04.jpg",
+   "kind": "section",
+   "head": "프리워시 쓰는 순서"
+  },
+  {
+   "file": "foam-gun-prewash-05.jpg",
+   "kind": "section",
+   "head": "약제 고를 때와 쓸 때 주의할 점"
+  },
+  {
+   "file": "foam-gun-prewash-06.jpg",
+   "kind": "section",
+   "head": "다른 분께 폐 끼치지 않게"
+  },
+  {
+   "file": "foam-gun-prewash-07.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "foam-gun-prewash-08.jpg",
+   "kind": "section",
+   "head": "개인 장비가 안 되는 곳이라면"
+  },
+  {
+   "file": "foam-gun-prewash-09.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "foam-gun-prewash-10.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

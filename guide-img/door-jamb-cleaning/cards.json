@@ -1,0 +1,62 @@
+{
+ "slug": "door-jamb-cleaning",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "door-jamb-cleaning-01.jpg",
+   "kind": "cover",
+   "head": "문틈·도어 안쪽(도어 실) 닦는 법 — 세차 후 흘러내리는 물과 겨울 결빙까지"
+  },
+  {
+   "file": "door-jamb-cleaning-02.jpg",
+   "kind": "section",
+   "head": "문틈과 도어 안쪽, 어디를 말하나요?"
+  },
+  {
+   "file": "door-jamb-cleaning-03.jpg",
+   "kind": "section",
+   "head": "도어 안쪽 청소, 고압수는 조심해서"
+  },
+  {
+   "file": "door-jamb-cleaning-04.jpg",
+   "kind": "section",
+   "head": "문틈 닦기·도어 실 청소 순서"
+  },
+  {
+   "file": "door-jamb-cleaning-05.jpg",
+   "kind": "section",
+   "head": "닦지 말아야 할 것 — 경첩 그리스"
+  },
+  {
+   "file": "door-jamb-cleaning-06.jpg",
+   "kind": "section",
+   "head": "고무 패킹은 부드럽게"
+  },
+  {
+   "file": "door-jamb-cleaning-07.jpg",
+   "kind": "section",
+   "head": "겨울에 문이 얼어붙지 않게"
+  },
+  {
+   "file": "door-jamb-cleaning-08.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "door-jamb-cleaning-09.jpg",
+   "kind": "section",
+   "head": "트렁크·주유구도 같은 요령으로"
+  },
+  {
+   "file": "door-jamb-cleaning-10.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "door-jamb-cleaning-11.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
