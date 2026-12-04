@@ -100,6 +100,25 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .info .v{flex:1;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 .btn2{display:block;text-align:center;padding:12px;border-radius:14px;font-weight:700;font-size:13.5px;color:#262B33;border:1px solid var(--line);margin-top:8px;text-decoration:none}
 .host{background:rgba(229,154,79,.12);border:1px solid rgba(229,154,79,.45);border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.6;margin-bottom:12px}
+/* 할인·혜택 (2026-12-04) — 1단계는 글 카드만 */
+.bigtabs a{white-space:nowrap;letter-spacing:-.2px}
+@media (max-width:380px){.bigtabs a{font-size:13px}}
+.dsel{display:flex;gap:8px;margin-bottom:10px}
+.dsel select{flex:1;min-width:0;font:inherit;font-size:13px;font-weight:700;color:#262B33;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.tr .bn{font-size:13px;font-weight:700;color:#A85A16;margin-top:4px;line-height:1.45;word-break:keep-all}
+.rt{display:inline-block;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:6px;background:rgba(38,43,51,.07);color:#262B33;margin-right:4px}
+.crs{padding:9px 0;border-bottom:1px dashed var(--line)}
+.crs:last-child{border-bottom:none}
+.crs .cn{font-weight:900}
+.crs .cp{margin-top:2px}
+.crs .cp s{color:var(--muted);font-weight:500;margin-right:4px}
+.crs .cp .pc{color:#C0392B;font-weight:900;margin-right:4px}
+.crs .cd{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;font-size:13px;line-height:1.65}
+.ask h3{font-size:14px;margin:0 0 6px}
+.ask .row{display:flex;gap:8px;margin-top:10px}
+.ask .row > *{flex:1;margin:0}
+.ask pre{white-space:pre-wrap;font:inherit;font-size:12px;background:rgba(38,43,51,.05);border-radius:10px;padding:9px 10px;margin:8px 0 0;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -141,7 +160,8 @@ const roundNo = w => st && st.start ? Math.round((new Date(w) - new Date(st.star
 
 async function load() {
   const P = window.PPX;
-  if(!P || !P.ready) { if(trialsHash()) { trials = await fetch('data/trials.json?v=' + Date.now()).then(r => r.json()).catch(() => ({ items: [] })); return route(); } document.getElementById('content').innerHTML = '<div class="empty">이벤트를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'; return; }
+  const dp = fetch('data/deals.json?v=' + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []).then(v => { deals = Array.isArray(v) ? v : []; });
+  if(!P || !P.ready) { if(trialsHash() || dealsHash()) { trials = await fetch('data/trials.json?v=' + Date.now()).then(r => r.json()).catch(() => ({ items: [] })); await dp; return route(); } document.getElementById('content').innerHTML = '<div class="empty">이벤트를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'; return; }
   const [a, b, c, d] = await Promise.allSettled([
     P.eventStatus(),
     P.db.rpc('ppx_event_rounds'),
@@ -153,6 +173,7 @@ async function load() {
   rounds = b.status === 'fulfilled' && !b.value.error ? (b.value.data || []) : [];
   posts = c.status === 'fulfilled' && !c.value.error ? (c.value.data || []) : [];
   try { const me = await P.me(); isAdmin = !!(me && me.role === 'admin'); } catch(_) {}
+  await dp;
   route();
 }
 
@@ -354,7 +375,8 @@ function tcard(x) {
 }
 function bigTabs(on) {
   const n = tlist().filter(x => x.st === 'on').length;
-  return `<div class="bigtabs"><a href="#" class="${on === 'ev' ? 'on' : ''}">이벤트</a><a href="#trials" class="${on === 'tr' ? 'on' : ''}">체험단소식${n ? `<span class="cnt">${n}</span>` : ''}</a></div>`;
+  const dn = dlist().length;
+  return `<div class="bigtabs"><a href="#" class="${on === 'ev' ? 'on' : ''}">이벤트</a><a href="#trials" class="${on === 'tr' ? 'on' : ''}">체험단소식${n ? `<span class="cnt">${n}</span>` : ''}</a><a href="#deals" class="${on === 'dl' ? 'on' : ''}">할인·혜택${dn ? `<span class="cnt">${dn}</span>` : ''}</a></div>`;
 }
 // 화면 보기·신청 링크 클릭 세기 (기기 임의 번호만, 개인정보 없음). 받는 쪽(DB)이 없거나 실패해도 화면에는 영향 없음
 function tclick(id, k) {
@@ -418,8 +440,129 @@ function renderTrial(id) {
   tclick(x.id, 'view');
 }
 
+// ===== 할인·혜택 (2026-12-04) — data/deals.json(운영자가 등록 도구로 만든 공개 승인 건만). 1단계는 글 카드만, 이미지 없음 =====
+// 보이는 기준(목록·상세 같음, 한국 날짜): 시작일 ≤ 오늘 ≤ 종료일(당일 포함), 상시는 재확인 기한까지
+let deals = [], dregion = '', dcat = '';
+const dealsHash = () => location.hash === '#deals' || location.hash.startsWith('#d=');
+const dealUrl = u => /^https?:\/\/[^\s"'<>\\]+$/.test(u || '') ? u : '';
+const DEAL_MAIL = 'ppaxse@gmail.com', DEAL_SUBJECT = '[빡세 할인혜택 신청] ';
+const DEAL_FORM = `업체명:
+업종: (셀프세차/손세차/노터치/자동세차/디테일링샵/정비·기타)
+행사명:
+지역구분: 매장 / 출장
+지역: 예) 인천 서구, 경기 부천시
+시작일: YYYY-MM-DD
+종료일: YYYY-MM-DD 또는 상시
+혜택:
+코스: 이름 | 정상가 | 행사가 | 구성
+이용 조건: 예약 여부, 차종별 추가금 등
+공식 예약·문의 링크:
+행사 원문 링크: (선택)
+홈페이지 게시 동의: 예 / 아니오`;
+function dealLive(x) {
+  const t = today();
+  if(!x || !x.id || !x.title || !x.merchant || x.status !== 'published' || !x.startsOn || x.startsOn > t) return false;
+  return x.ongoing ? !!x.reviewThrough && t <= x.reviewThrough : !!x.endsOn && t <= x.endsOn;
+}
+const dlist = () => deals.filter(dealLive);
+const won = n => Number(n).toLocaleString('ko-KR') + '원';
+function dBadge(x) {
+  if(x.ongoing) return '<span class="dd calm">상시</span>';
+  const d = Math.round((new Date(x.endsOn + 'T00:00:00Z') - new Date(today() + 'T00:00:00Z')) / 864e5);
+  return `<span class="dd ${d <= 1 ? 'hot' : d <= 7 ? '' : 'calm'}">${d <= 0 ? '오늘까지' : 'D-' + d}</span>`;
+}
+const dPeriod = x => `${md(x.startsOn)}(${wk(x.startsOn)}) ~ ${x.ongoing ? '상시' : md(x.endsOn) + '(' + wk(x.endsOn) + ')'}`;
+const dWhere = x => `<span class="rt">${x.mobile ? '출장' : '매장'}</span>${esc((x.regions || []).join(', '))}`;
+function dcard(x) {
+  const low = (x.courses || []).reduce((m, c) => m == null || c.sale < m ? c.sale : m, null);
+  return `<a class="tr" href="#d=${encodeURIComponent(x.id)}"><div class="mn">
+    <div class="br">${esc(x.merchant)} · ${esc(x.category)}</div>
+    <div class="tt">${esc(x.title)}</div>
+    <div class="bn">${esc(x.benefit)}${low != null ? ` · ${won(low)}부터` : ''}</div>
+    <div class="mt"><span>${dWhere(x)}</span><span>📅 ${dPeriod(x)}</span></div></div>${dBadge(x)}</a>`;
+}
+function dealAsk(empty) {
+  const mail = `mailto:${DEAL_MAIL}?subject=${encodeURIComponent(DEAL_SUBJECT)}&body=${encodeURIComponent(DEAL_FORM + '\n')}`;
+  return `<div class="ask">
+    <h3>${empty ? '🏷️ 업체 혜택을 모으고 있어요' : '🏷️ 우리 업체 혜택도 올리고 싶다면'}</h3>
+    세차장·출장세차·디테일링 업체의 할인·혜택을 무료로 소개해요. 아래 양식을 채워 <b>${DEAL_MAIL}</b>로 보내 주세요. 빡세가 확인한 뒤 올려요.
+    <pre>${esc(DEAL_FORM)}</pre>
+    <div class="row"><a class="btn" href="${esc(mail)}">✉️ 메일로 신청</a><button type="button" class="btn2" id="dcopy" style="background:none">📋 주소·양식 복사</button></div>
+    <a class="btn2" href="ad-partnership/">광고·제휴 안내 보기</a></div>`;
+}
+function copyText(s, btn) {
+  const done = () => { btn.textContent = '✅ 복사했어요'; setTimeout(() => { btn.textContent = '📋 주소·양식 복사'; }, 2000); };
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(_) { prompt('아래 내용을 복사해 주세요', s); } ta.remove(); };
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(s).then(done, fallback); else fallback();
+}
+function bindAsk() {
+  const b = document.getElementById('dcopy');
+  if(b) b.onclick = () => copyText(`받는 곳: ${DEAL_MAIL}\n제목: ${DEAL_SUBJECT}업체명\n\n${DEAL_FORM}\n`, b);
+}
+const DLAW = '<p class="law">혜택 내용은 각 업체가 알려 준 정보예요. <b>최종 가격·예약 가능 여부는 업체에 꼭 확인</b>해 주세요. 차종·오염도에 따라 추가금이 있을 수 있어요.<br>할인·혜택 등록은 무료이고, 지도·검색 순위나 세차장 정보와는 관계없어요. 정보가 다르면 \'의견 보내기\'로 알려 주세요.</p>';
+function renderDeals() {
+  document.getElementById('back').hidden = true;
+  document.getElementById('ttl').innerHTML = '🎁 <em>이벤트</em>·체험단';
+  const all = dlist();
+  const regions = [...new Set(all.flatMap(x => x.regionGroups || []))].filter(r => r !== '전국').sort((a, b) => a.localeCompare(b, 'ko'));
+  const cats = [...new Set(all.map(x => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+  if(dregion && !regions.includes(dregion)) dregion = '';
+  if(dcat && !cats.includes(dcat)) dcat = '';
+  // 지역: 시·도 하나 고르면 그 시·도 매장 + 그 시·도 출장 + 전국 출장 모두
+  const shown = all.filter(x => (!dregion || (x.regionGroups || []).includes(dregion) || (x.mobile && (x.regionGroups || []).includes('전국'))) && (!dcat || x.category === dcat))
+    .sort((a, b) => (a.ongoing ? '9999' : a.endsOn) < (b.ongoing ? '9999' : b.endsOn) ? -1 : 1);
+  const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+  document.getElementById('content').innerHTML = `
+    ${bigTabs('dl')}
+    <div class="sub">세차장·출장세차 업체가 직접 알려 준 할인과 혜택을 모았어요. 끝나는 날이 가까운 순이에요.</div>
+    ${all.length ? `<div class="dsel">
+      <select id="dreg" aria-label="지역">${opt('', '전체 지역', dregion)}${regions.map(r => opt(r, r, dregion)).join('')}</select>
+      <select id="dcat" aria-label="업종">${opt('', '전체 업종', dcat)}${cats.map(c => opt(c, c, dcat)).join('')}</select></div>` : ''}
+    ${all.length ? (shown.length ? shown.map(dcard).join('') : '<div class="empty">고른 조건에 맞는 혜택이 아직 없어요</div>') : ''}
+    ${dealAsk(!all.length)}
+    ${DLAW}`;
+  const r = document.getElementById('dreg'), c = document.getElementById('dcat');
+  if(r) r.onchange = () => { dregion = r.value; renderDeals(); };
+  if(c) c.onchange = () => { dcat = c.value; renderDeals(); };
+  bindAsk();
+}
+function renderDeal(id) {
+  document.getElementById('back').hidden = false;
+  document.getElementById('ttl').textContent = '할인·혜택';
+  window.scrollTo(0, 0);
+  const x = dlist().find(y => y.id === id);
+  if(!x) {
+    document.getElementById('content').innerHTML = `<div class="empty">이 혜택은 지금 볼 수 없어요<br><span style="font-size:12px">기간이 끝났거나 업체 요청으로 내려갔을 수 있어요</span></div>
+      <a class="btn" href="#deals">할인·혜택 목록 보기</a>`;
+    return;
+  }
+  const row = (k, v) => v ? `<div class="rw"><div class="k">${k}</div><div class="v">${v}</div></div>` : '';
+  const crs = (x.courses || []).map(c => {
+    const pc = c.confirmedRegular && c.regular > c.sale ? Math.round((1 - c.sale / c.regular) * 100) : 0;
+    return `<div class="crs"><div class="cn">${esc(c.name)}</div><div class="cp">${pc ? `<s>${won(c.regular)}</s><span class="pc">${pc}%</span>` : ''}<b>${won(c.sale)}</b></div>${c.description ? `<div class="cd">${esc(c.description)}</div>` : ''}</div>`;
+  }).join('');
+  const book = dealUrl(x.contactUrl), src = dealUrl(x.sourceUrl);
+  document.getElementById('content').innerHTML = `
+    <div class="box"><div class="dim">${esc(x.merchant)} · ${esc(x.category)}</div>
+      <div style="font-size:18px;font-weight:900;line-height:1.4;margin-top:4px">${esc(x.title)}</div>
+      <div class="bn" style="font-size:14px;font-weight:700;color:#A85A16;margin-top:6px">${esc(x.benefit)}</div></div>
+    ${book ? `<a class="btn" href="${esc(book)}" target="_blank" rel="noopener noreferrer">예약·문의하기 ↗</a>` : ''}
+    <div class="info" style="margin-top:12px">
+      ${row('기간', dPeriod(x) + ' ' + dBadge(x))}
+      ${row('지역', dWhere(x))}
+      ${crs ? row('코스·가격', crs) : ''}
+      ${row('이용 조건', esc(x.conditions))}
+    </div>
+    <div class="host">ℹ️ 이 혜택은 <b>${esc(x.merchant)}</b>에서 제공해요. 빡세는 업체가 알려 준 내용을 소개만 하고, <b>최종 가격과 예약은 업체에 확인</b>해 주세요.${(x.courses || []).some(c => !c.confirmedRegular) ? '<br>정상가는 빡세가 확인한 코스에만 표시해요.' : ''}</div>
+    ${src ? `<a class="btn2" href="${esc(src)}" target="_blank" rel="noopener noreferrer">업체 행사 원문 보기 ↗</a>` : ''}
+    <a class="btn2" href="#deals">할인·혜택 목록으로</a>
+    ${DLAW}`;
+}
+
 function route() {
   const h = location.hash.slice(1);
+  if(h === 'deals') return renderDeals();
+  if(h.startsWith('d=')) return renderDeal(decodeURIComponent(h.slice(2)));
   if(h === 'weekly' && st) return renderWeekly();
   if(h.startsWith('round=')) return renderRound(h.slice(6));
   if(h.startsWith('closed=')) return renderClosed(h.slice(7));
@@ -429,7 +572,7 @@ function route() {
   renderList();
 }
 window.addEventListener('hashchange', route);
-document.getElementById('back').onclick = () => { location.hash = location.hash.startsWith('#t=') ? 'trials' : ''; };
+document.getElementById('back').onclick = () => { location.hash = location.hash.startsWith('#t=') ? 'trials' : location.hash.startsWith('#d=') ? 'deals' : ''; };
 load();
 </script>
 </body>
