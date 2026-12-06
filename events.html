@@ -404,7 +404,7 @@ function renderTrials() {
   const recent = allPast ? past : past.filter(x => (x.end || x.checked || '').slice(0, 10) >= addDays(today(), -30)).slice(0, 3);
   const chip = (k, l) => `<button type="button" class="${tkind === k ? 'on' : ''}" data-k="${k}">${l}</button>`;
   const ropt = (v, l) => `<option value="${esc(v)}"${v === treg ? ' selected' : ''}>${esc(l)}</option>`;
-  const regSel = regs.length ? `<select class="treg${treg ? ' on' : ''}" id="treg" aria-label="원하는 지역 찾기">${ropt('', '📍 원하는 지역 찾기')}${regs.map(r => ropt(r, '📍 ' + r)).join('')}</select>` : '';
+  const regSel = regs.length && tkind !== 'goods' ?`<select class="treg${treg ? ' on' : ''}" id="treg" aria-label="원하는 지역 찾기">${ropt('', '📍 원하는 지역 찾기')}${regs.map(r => ropt(r, '📍 ' + r)).join('')}</select>` : '';
   const upd = trials.updated ? `마지막 확인 ${md(trials.updated.slice(0, 10))} ${trials.updated.slice(11, 16)}` : '';
   document.getElementById('content').innerHTML = `
     ${bigTabs('tr')}
@@ -414,7 +414,7 @@ function renderTrials() {
     ${on.length ? on.map(tcard).join('') : `<div class="empty">${treg ? `${esc(treg)}에서 지금 모집 중인 체험단이 없어요` : '지금 모집 중인 체험단이 없어요'}<br>새 공고는 매일 확인해서 올려요</div>`}
     ${recent.length ? `<div class="sec">${allPast ? '마감된 공고' : '최근 마감'}</div>${recent.map(tcard).join('')}` : ''}
     ${!allPast && past.length > recent.length ? `<button type="button" class="btn2" id="allPast" style="width:100%;background:none">마감된 공고 모두 보기 (${past.length})</button>` : ''}
-    <p class="law">빡세는 모집 정보만 모아 안내해요. 체험단·이벤트의 주최는 각 업체이고, 신청·선정·물품 발송도 각 업체가 진행해요. 체험단 후기를 쓸 땐 "제품을 무료로 받았어요"처럼 대가를 꼭 밝혀야 해요(공정위 추천·보증 심사지침).<br>목록의 사진은 각 업체가 올린 공식 게시물의 사진이에요. 출처는 공고마다 표시하고, 빡세는 대가를 받지 않고 소개해요.<br>다른 체험단을 보셨거나 정보가 틀렸다면 '의견 보내기'로 알려 주세요.</p>`;
+    <p class="law">빡세는 모집 정보만 모아 안내해요. 체험단·이벤트의 주최는 각 업체이고, 신청·선정·물품 발송도 각 업체가 진행해요. 체험단 후기를 쓸 땐 "제품을 무료로 받았어요"처럼 대가를 꼭 밝혀야 해요(공정위 추천·보증 심사지침).<br>목록의 사진은 각 업체가 공식 계정이나 체험단 사이트에 올린 사진이에요. 출처는 공고마다 표시하고, 빡세는 대가를 받지 않고 소개해요.<br>다른 체험단을 보셨거나 정보가 틀렸다면 '의견 보내기'로 알려 주세요.</p>`;
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tkind = b.dataset.k; if(tkind === 'goods') treg = ''; renderTrials(); });
   // 용품(택배)은 지역과 관계없어서, 지역을 고르면 '전체'로 돌아감
   const rs = document.getElementById('treg'); if(rs) rs.onchange = () => { treg = rs.value; if(treg && tkind === 'goods') tkind = 'all'; renderTrials(); };
@@ -433,7 +433,7 @@ function renderTrial(id) {
   const apply = safeUrl(x.apply), post = safeUrl(x.post);
   document.getElementById('content').innerHTML = `
     ${(() => { const ok = /^data\/trials-img\/[a-z0-9-]+$/.test(x.img || '');
-      return `<div class="box thead">${ok ? `<img class="tpic" src="${x.img}.jpg" alt="${esc(x.title)}" title="눌러서 크게 보기">` : ''}<div><div class="dim">${esc(x.brand)}${x.account ? ' · @' + esc(x.account) : ''}</div><div style="font-size:18px;font-weight:900;line-height:1.4;margin-top:4px">${esc(x.title)}</div>${ok ? `<div class="dim" style="font-size:11px;margin-top:4px">사진 눌러서 크게 보기</div>` : ''}</div>${ok ? `<div class="credit">📷 사진 출처: <b>${esc(x.brand)}</b> 공식 ${x.account ? '인스타그램 @' + esc(x.account) : '게시물'}${safeUrl(x.post) ? ` · <a href="${esc(safeUrl(x.post))}" target="_blank" rel="noopener noreferrer" data-c="post">원래 게시물</a>` : ''}<br>빡세는 대가를 받지 않고 모집 정보를 소개해요</div>` : ''}</div>`; })()}
+      return `<div class="box thead">${ok ? `<img class="tpic" src="${x.img}.jpg" alt="${esc(x.title)}" title="눌러서 크게 보기">` : ''}<div><div class="dim">${esc(x.brand)}${x.account ? ' · @' + esc(x.account) : ''}</div><div style="font-size:18px;font-weight:900;line-height:1.4;margin-top:4px">${esc(x.title)}</div>${ok ? `<div class="dim" style="font-size:11px;margin-top:4px">사진 눌러서 크게 보기</div>` : ''}</div>${ok ? `<div class="credit">📷 사진 출처: <b>${esc(x.brand)}</b> ${x.account ? '공식 인스타그램 @' + esc(x.account) : x.source ? '· ' + esc(x.source) + '에 업체가 올린 사진' : '공식 게시물'}${safeUrl(x.post) ? ` · <a href="${esc(safeUrl(x.post))}" target="_blank" rel="noopener noreferrer" data-c="post">원래 ${x.account ? '게시물' : '공고'}</a>` : ''}<br>빡세는 대가를 받지 않고 모집 정보를 소개해요</div>` : ''}</div>`; })()}
     ${x.st === 'on' && apply ? `<a class="btn" href="${esc(apply)}" target="_blank" rel="noopener noreferrer" data-c="apply">신청하러 가기 ↗</a>` : `<div class="btn" style="background:#9AA0A8">${x.st === 'soon' ? '모집이 끝났어요 · 발표 대기' : '모집이 끝났어요'}</div>`}
     <div class="info" style="margin-top:12px">
       ${row('구분', esc([x.category, x.type].filter(Boolean).join(' · ')))}
@@ -448,7 +448,7 @@ function renderTrial(id) {
       ${row('본인 부담', esc(x.cost))}
     </div>
     <div class="host">ℹ️ 이 ${isGift(x) ? '이벤트' : '체험단'}는 <b>${esc(x.brand)}</b>에서 진행해요. 빡세는 모집 정보만 안내하고, 자세한 조건·유의사항은 원래 공고가 우선이에요.</div>
-    ${post ? `<a class="btn2" href="${esc(post)}" target="_blank" rel="noopener noreferrer" data-c="post">원래 게시물 보기 ↗</a>` : ''}
+    ${post && (post !== apply || x.st !== 'on') ? `<a class="btn2" href="${esc(post)}" target="_blank" rel="noopener noreferrer" data-c="post">원래 게시물 보기 ↗</a>` : ''}
     <p class="law">빡세 확인 ${x.checked ? md(x.checked.slice(0, 10)) : ''}${x.source ? ' · 출처 ' + esc(x.source) : ''}<br>체험단 후기를 쓸 땐 대가(무료 제공 등)를 꼭 밝혀야 해요. 정보가 틀렸다면 '의견 보내기'로 알려 주세요.</p>`;
   document.querySelectorAll('[data-c]').forEach(a => a.addEventListener('click', () => tclick(x.id, a.dataset.c)));
   const tp = document.querySelector('.tpic'); if(tp) tp.onclick = () => tp.parentElement.classList.toggle('big');
