@@ -38,6 +38,8 @@
 | `tools/build_places.py` | 공공데이터(전국세차장표준데이터) CSV → `places.json` 변환 |
 | `data/trials.json`, `data/trials-img/` | 체험단소식 공개 목록과 작은 사진 (2026-12-02). 직접 고치지 말고 `tools/build_trials.py`로 다시 만듦 |
 | `tools/build_trials.py` | 운영자 컴퓨터의 내부 조사 목록 → `data/trials.json` (검사 통과 항목만, 공개 칸만) |
+| `goods.html` | 세차용품 (2026-12-06, 테스터용·검색 제외 noindex·사이트맵 제외). 빡시 제작 → Claude 검토. 보이는 탭 4개: 입문자 추천 `#start`·용도별 `#use`·오염별 `#dirt`·함께한 브랜드 `#thanks`. **이달의 추천 `#pick`·브랜드 `#brand`·신제품·할인 `#new`는 추후 공개**(버튼에 `hidden`, 코드는 남김). 숨긴 동안엔 `goods.json`에 제품을 넣어도 어디에도 안 나옴 — *데이터 넣기와 탭 열기는 따로*. 함께한 브랜드는 `data/partners.json`(공개 동의받은 업체만, 없으면 빈 안내)에서 읽음. 다른 화면 아래 메뉴엔 아직 없음(공개 시점은 대표가 정함) |
+| `data/goods.json` | 세차용품 운영 데이터(추천·브랜드·신제품). 지금은 비어 있음. 추천 제품엔 관계 배지(직접 사용·제품 제공·정보 기반·광고·제휴)가 있어야 표시됨 |
 | `supabase/schema.sql` | 데이터베이스 전체 구조 |
 | `supabase/migrate_YYYY-MM-DD*.sql` | 날짜별 데이터베이스 변경분 |
 

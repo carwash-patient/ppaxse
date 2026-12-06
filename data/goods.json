@@ -1,0 +1,7 @@
+{
+  "description": "작성 예시: picks는 name(제품명), badge(관계 표시 목록), why(추천 이유), img(사진), link(판매처), use(용도)를 적어요. brands는 name, origin, focus, link, partner를 적어요. news는 brand, title, from, until, link를 적어요. 날짜 형식은 YYYY-MM-DD예요. 예시 한 줄: {\"name\":\"제품명을 입력해요\",\"badge\":[\"정보 기반\"],\"why\":\"소개 이유를 적어요\"}",
+  "month": "2026-12",
+  "picks": [],
+  "brands": [],
+  "news": []
+}
