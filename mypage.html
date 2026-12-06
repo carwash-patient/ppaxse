@@ -121,6 +121,15 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(12px);background:rgba(16,185,129,.9);color:#262B33;padding:11px 20px;border-radius:13px;font-size:13px;font-weight:700;opacity:0;transition:.3s;z-index:999}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.warn{background:rgba(239,68,68,.9)}
+/* 공통 윗줄: 지도 화면 로고 기준 (2026-12-06) */
+.topbar-inner{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:64px;justify-content:flex-start}
+.logo-btn{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.logo-icon{width:34px;height:34px;border-radius:10px;background:#262B33;display:flex;align-items:center;justify-content:center;color:#B5C95F}.logo-icon .ic{width:20px;height:20px}
+.logo-text{font-family:'Black Han Sans',sans-serif;font-size:17px;color:#262B33;letter-spacing:-.3px}
+.logo-text em{color:#E08A3C;font-style:normal}
+.topbar-title{margin:0 0 0 auto;display:block;font-family:'Black Han Sans',sans-serif;font-size:17px;font-weight:400;color:#3F4C10;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.topbar-title em{color:inherit;font-style:normal}
+.content{padding-top:88px}
 </style>
 </head>
 <body>
@@ -128,8 +137,8 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 
 <div class="topbar">
   <div class="topbar-inner">
-    <div class="topbar-title">내 <em>정보</em></div>
-    <button class="logout-btn" id="logoutBtn" onclick="doLogout()" style="display:none">로그아웃</button>
+    <a href="./" class="logo-btn" aria-label="빡세 처음 화면"><div class="logo-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#logo-car"/></svg></div><div class="logo-text">빡<em>세</em></div></a>
+    <div class="topbar-title">👤 내 정보</div>
   </div>
 </div>
 
@@ -165,7 +174,6 @@ async function render() {
     try { me = await PPX.me(); } catch(e) {}
     if(!me) { try { anon = await PPX.isAnon(); } catch(e) {} }
   }
-  document.getElementById('logoutBtn').style.display = me ? '' : 'none';
   const evSec = `<div class="req-section" id="evSec" hidden>
       <div class="section-header"><div class="section-title">🎁 내 응모·<em>당첨</em></div></div>
       <div id="myEv"></div>
@@ -225,7 +233,8 @@ async function render() {
     <div id="mkCard" style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px"></div>
     ${evSec}
     ${lists}
-    ${me.role === 'admin' ? '' : `<div style="margin:28px 0 8px;text-align:center"><button type="button" id="withdrawBtn" style="min-height:44px;padding:0 14px;background:none;border:0;color:rgba(38,43,51,.5);font-size:12px;text-decoration:underline;cursor:pointer">회원 탈퇴</button></div>`}`;
+    <div style="margin:28px 0 8px;text-align:center"><button class="logout-btn" id="logoutBtn" type="button" onclick="doLogout()" style="min-height:44px;padding:0 28px">로그아웃</button></div>
+    ${me.role === 'admin' ? '' : `<div style="margin:4px 0 8px;text-align:center"><button type="button" id="withdrawBtn" style="min-height:44px;padding:0 14px;background:none;border:0;color:rgba(38,43,51,.5);font-size:12px;text-decoration:underline;cursor:pointer">회원 탈퇴</button></div>`}`;
   setupAvatarEditor(me);
   drawMarketing(me.marketing_email_at, me.marketing_email_off_at);
   const wb = document.getElementById('withdrawBtn');

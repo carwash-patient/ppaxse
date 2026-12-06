@@ -120,12 +120,22 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .ask .row{display:flex;gap:8px;margin-top:10px}
 .ask .row > *{flex:1;margin:0}
 .ask pre{white-space:pre-wrap;font:inherit;font-size:12px;background:rgba(38,43,51,.05);border-radius:10px;padding:9px 10px;margin:8px 0 0;color:var(--muted)}
+/* 공통 윗줄: 지도 화면 로고 기준 (2026-12-06) */
+.topbar-inner{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:64px;justify-content:flex-start}
+.logo-btn{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.logo-icon{width:34px;height:34px;border-radius:10px;background:#262B33;display:flex;align-items:center;justify-content:center;color:#B5C95F}.logo-icon .ic{width:20px;height:20px}
+.logo-text{font-family:'Black Han Sans',sans-serif;font-size:17px;color:#262B33;letter-spacing:-.3px}
+.logo-text em{color:#E08A3C;font-style:normal}
+.topbar-title{margin:0 0 0 auto;display:block;font-family:'Black Han Sans',sans-serif;font-size:17px;font-weight:400;color:#3F4C10;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.topbar-title em{color:inherit;font-style:normal}
+.content{padding-top:84px}
 </style>
 </head>
 <body>
 <div class="bg"></div>
 <div class="topbar"><div class="topbar-inner">
   <button class="back" id="back" type="button" aria-label="목록으로" hidden>‹</button>
+    <a href="./" class="logo-btn" aria-label="빡세 처음 화면"><div class="logo-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#logo-car"/></svg></div><div class="logo-text">빡<em>세</em></div></a>
   <div class="topbar-title" id="ttl">🎁 <em>이벤트</em></div>
 </div></div>
 
@@ -242,7 +252,6 @@ function renderList() {
   const tab = (k, l) => `<button type="button" class="${filter === k ? 'on' : ''}" data-f="${k}">${l}</button>`;
   document.getElementById('content').innerHTML = `
     ${bigTabs('ev')}
-    <div class="sub">빡세와 세차장·브랜드가 여는 이벤트를 모았어요</div>
     <div class="tabs">${tab('on', '진행 중')}${tab('end', '마감')}${tab('win', '당첨자 발표')}</div>
     ${shown.length ? shown.map(card).join('') : '<div class="empty">아직 여기에 해당하는 이벤트가 없어요</div>'}`;
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { filter = b.dataset.f; renderList(); });

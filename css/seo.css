@@ -89,3 +89,9 @@ body.has-bnav{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .bnav i .ic{width:22px;height:22px}
 .bnav a.on i{background:#DCE8A6}
 .bnav span{font-size:10px;font-weight:700}
+/* 앱 메뉴 윗줄(세차 가이드): 지도 화면 로고와 같게 + 오른쪽 제목 (2026-12-06) */
+.top.app{justify-content:flex-start;gap:10px;padding:12px 16px;min-height:64px}
+.top.app .brand{gap:8px;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:17px;letter-spacing:-.3px;flex-shrink:0}
+.top.app .bm{width:34px;height:34px;border-radius:10px}
+.top.app .bm .ic{width:20px;height:20px}
+.top.app .ttl{margin:0 0 0 auto;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:17px;line-height:1.4;color:#3F4C10;letter-spacing:-.3px;white-space:nowrap}

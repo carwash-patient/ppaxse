@@ -125,7 +125,16 @@ def bottom_nav(up):
         f'<a href="{up}{h}"{on_cls if on else ""}><i><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg#{ic}"/></svg></i><span>{t}</span></a>' for h, ic, t, on in items) + '</nav>'
 
 
-def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=None):
+# 앱 메뉴 페이지(세차 가이드) 윗줄: 지도 화면과 같은 로고 + 오른쪽 제목 (2026-12-06)
+APP_FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%EB%B9%A1%EC%84%B8%EC%B0%A8%EA%B0%80%EC%9D%B4%EB%93%9C%20&display=swap">'
+
+
+def app_title(h1=False):
+    tag = 'h1' if h1 else 'div'
+    return f'<{tag} class="ttl">📖 세차 가이드</{tag}>'
+
+
+def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=None, ttl_h1=False):
     url = f"{SITE}/{quote(path)}"
     depth = path.count('/')  # 'wash/인천/' → 2
     up = '../' * depth
@@ -133,6 +142,8 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
     if crumbs:
         crumb_html = '<nav class="crumb">' + ' › '.join(
             f'<a href="{SITE}/{esc(h)}">{esc(t)}</a>' if h is not None else esc(t) for t, h in crumbs) + '</nav>'
+    top_right = app_title(ttl_h1) if bnav else (
+        f'<a class="go" href="{up}map.html"><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg#map"/></svg>세차장 지도</a>')
     ld = ''
     if jsonld:
         # '<'를 <로: 세차장 이름에 </script> 같은 글자가 있어도 설명표가 중간에 끊기지 않게 (JSON 뜻은 그대로)
@@ -156,11 +167,11 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 <link rel="icon" href="{up}icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="{up}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}css/seo.css?v=20261126b">
+<link rel="stylesheet" href="{up}css/seo.css?v=20261206a">{APP_FONT if bnav else ''}
 {ld}
 </head>
 <body{' class="has-bnav"' if bnav else ''}>
-<header class="top"><a class="brand" href="{up}"><span class="bm"><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg#logo-car"/></svg></span><span>빡<em>세</em></span></a><a class="go" href="{up}map.html"><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg#map"/></svg>세차장 지도</a></header>
+<header class="top{' app' if bnav else ''}"><a class="brand" href="{up}"><span class="bm"><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg#logo-car"/></svg></span><span>빡<em>세</em></span></a>{top_right}</header>
 <main>
 {crumb_html}
 {body}
@@ -457,7 +468,7 @@ def build_guides():
     # 맨 위 '처음이라면 이것부터' = pin 숫자 순서, 나머지 = 최신순으로 보여 주되 번호는 먼저 쓴 글이 1번 (추천 글은 번호 없이 🔰)
     pinned = sorted([p for p in posts if p['pin'] is not None], key=lambda p: (p['pin'], p['date']))
     rest = sorted([p for p in posts if p['pin'] is None], key=lambda p: (p['date'], p['slug']), reverse=True)
-    body = '<h1>📖 세차 가이드</h1><p class="lead">세차하면서 궁금했던 것들을 하나씩 정리해요.</p>'
+    body = ''
     cats = [c for c in CATEGORY_CLS if any(p['category'] == c for p in posts)]
     cats += sorted({p['category'] for p in posts if p['category'] and p['category'] not in CATEGORY_CLS})
     if len(cats) > 1:
@@ -480,7 +491,7 @@ ul.hidden=!n;var h=ul.previousElementSibling;if(h&&h.classList.contains('gsec'))
 </script>'''
     write('guide/', page('guide/', '세차 가이드 - 셀프세차 방법·순서·꿀팁 | 빡세',
                          '셀프세차 순서, 계절별 세차 방법, 세차장 고르는 법까지. 세차하는 사람들이 직접 쓰는 세차 가이드.',
-                         body, [('빡세', ''), ('세차 가이드', None)], bnav=True))
+                         body, (), bnav=True, ttl_h1=True))
     if GUIDE_LASTMOD:
         GUIDE_LASTMOD['guide/'] = max(GUIDE_LASTMOD.values())
     urls.append('guide/')

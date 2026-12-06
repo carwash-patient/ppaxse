@@ -106,12 +106,21 @@ body:not(.soon) .soon-box{display:none}
 .soon-box p{margin:0;font-size:14px;line-height:1.6;color:rgba(38,43,51,.7)}
 @media(max-width:389px){.tabs{gap:4px}.tabs button{padding:8px 10px}}
 @media(min-width:720px){.tile-grid{--columns:3;grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 공통 윗줄: 지도 화면 로고 기준 (2026-12-06) */
+.topbar-inner{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:64px;justify-content:flex-start}
+.logo-btn{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.logo-icon{width:34px;height:34px;border-radius:10px;background:#262B33;display:flex;align-items:center;justify-content:center;color:#B5C95F}.logo-icon .ic{width:20px;height:20px}
+.logo-text{font-family:'Black Han Sans',sans-serif;font-size:17px;color:#262B33;letter-spacing:-.3px}
+.logo-text em{color:#E08A3C;font-style:normal}
+.topbar-title{margin:0 0 0 auto;display:block;font-family:'Black Han Sans',sans-serif;font-size:17px;font-weight:400;color:#3F4C10;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.topbar-title em{color:inherit;font-style:normal}
+.content{padding-top:84px}
 </style>
 </head>
 <body class="soon">
 <script>if(/[?&]preview/.test(location.search))document.body.classList.remove('soon')</script>
 <div class="bg" aria-hidden="true"></div>
-<header class="topbar"><div class="topbar-inner"><h1 class="topbar-title">🧴 <em>세차용품</em></h1></div></header>
+<header class="topbar"><div class="topbar-inner"><a href="./" class="logo-btn" aria-label="빡세 처음 화면"><div class="logo-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#logo-car"/></svg></div><div class="logo-text">빡<em>세</em></div></a><h1 class="topbar-title">🧴 <em>세차용품</em></h1></div></header>
 <main class="content" id="goods-main">
 <div class="tabs" role="tablist" aria-label="세차용품 분류">
   <button type="button" role="tab" id="tab-start" aria-controls="panel-start" aria-selected="true" tabindex="0" class="on">입문자 추천</button>
