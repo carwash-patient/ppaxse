@@ -97,14 +97,22 @@ p{text-wrap:pretty}
 .brand-card{display:flex;gap:10px;margin-bottom:8px}
 .brand-mark{font-size:16px;font-weight:900}
 .more{margin-top:8px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;color:var(--aqua);background:var(--card);font:inherit;font-size:13px;cursor:pointer}
+/* 2026-12-06 준비 중 화면: 내용은 흐리게, 안내 카드만 또렷하게. 주소 끝에 ?preview 를 붙이면 그대로 보임(운영자 확인용) */
+body.soon main.content{filter:blur(3.5px);opacity:.9;pointer-events:none;user-select:none}
+body:not(.soon) .soon-box{display:none}
+.soon-box{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:500;width:min(86vw,320px);background:#FFFFFF;border:1px solid var(--line);border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 12px 34px rgba(38,43,51,.14)}
+.soon-box .soon-emoji{font-size:34px;line-height:1}
+.soon-box h2{margin:12px 0 6px;font-size:18px;color:#262B33}
+.soon-box p{margin:0;font-size:14px;line-height:1.6;color:rgba(38,43,51,.7)}
 @media(max-width:389px){.tabs{gap:4px}.tabs button{padding:8px 10px}}
 @media(min-width:720px){.tile-grid{--columns:3;grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
-<body>
+<body class="soon">
+<script>if(/[?&]preview/.test(location.search))document.body.classList.remove('soon')</script>
 <div class="bg" aria-hidden="true"></div>
 <header class="topbar"><div class="topbar-inner"><h1 class="topbar-title">🧴 <em>세차용품</em></h1></div></header>
-<main class="content">
+<main class="content" id="goods-main">
 <div class="tabs" role="tablist" aria-label="세차용품 분류">
   <button type="button" role="tab" id="tab-start" aria-controls="panel-start" aria-selected="true" tabindex="0" class="on">입문자 추천</button>
   <button type="button" role="tab" id="tab-use" aria-controls="panel-use" aria-selected="false" tabindex="-1">용도별</button>
@@ -276,6 +284,8 @@ p{text-wrap:pretty}
   <p class="intro" style="margin-top:12px">세차장 할인은 <a class="guide-link" href="events.html#deals"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#arrow"/></svg>이벤트·체험단 › 할인·혜택</a>에서 볼 수 있어요.</p>
 </section>
 </main>
+<div class="soon-box" role="status"><div class="soon-emoji" aria-hidden="true">🧴</div><h2>준비 중이에요</h2><p>조금만 기다려 주세요!</p></div>
+<script>if(document.body.classList.contains('soon')){const m=document.getElementById('goods-main');m.inert=true;m.setAttribute('aria-hidden','true')}</script>
 <nav class="bottom-nav" aria-label="빡세 메뉴">
   <a href="map.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#map"/></svg></div><div class="nav-item-label">지도</div></a>
   <a href="guide/" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg></div><div class="nav-item-label">세차 가이드</div></a>
