@@ -95,3 +95,5 @@ body.has-bnav{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .top.app .bm{width:34px;height:34px;border-radius:10px}
 .top.app .bm .ic{width:20px;height:20px}
 .top.app .ttl{margin:0 0 0 auto;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:17px;line-height:1.4;color:#3F4C10;letter-spacing:-.3px;white-space:nowrap}
+/* 옆으로 더 있음 표시 » (2026-12-06) */
+.chips.more::after{content:"";position:sticky;right:0;flex:none;align-self:stretch;width:52px;margin-left:-52px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%23262B33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(242,241,236,0),#F2F1EC 45%)}

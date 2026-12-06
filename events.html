@@ -137,6 +137,8 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .ask .row{display:flex;gap:8px;margin-top:10px}
 .ask .row > *{flex:1;margin:0}
 .ask pre{white-space:pre-wrap;font:inherit;font-size:12px;background:rgba(38,43,51,.05);border-radius:10px;padding:9px 10px;margin:8px 0 0;color:var(--muted)}
+/* 옆으로 더 있음 표시 » (2026-12-06) */
+.tabs.more::after{content:"";position:sticky;right:0;flex:none;align-self:stretch;width:52px;margin-left:-52px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%23262B33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(242,241,236,0),#F2F1EC 45%)}
 /* 공통 윗줄: 지도 화면 로고 기준 (2026-12-06) */
 .topbar-inner{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:64px;justify-content:flex-start}
 .logo-btn{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
@@ -642,5 +644,6 @@ window.addEventListener('hashchange', route);
 document.getElementById('back').onclick = () => { location.hash = location.hash.startsWith('#t=') ? 'trials' : location.hash.startsWith('#d=') ? 'deals' : ''; };
 load();
 </script>
+<script>/* 캡슐 줄이 옆으로 넘칠 때만 » 표시 (2026-12-06) */(function(){function u(){document.querySelectorAll('.tabs,.chips').forEach(function(e){e.classList.toggle('more',e.scrollWidth-e.clientWidth-e.scrollLeft>4)})}window.addEventListener('resize',u);window.addEventListener('load',u);document.addEventListener('scroll',u,true);new MutationObserver(u).observe(document.body,{childList:true,subtree:true});u()})();</script>
 </body>
 </html>

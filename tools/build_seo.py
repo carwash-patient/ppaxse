@@ -126,6 +126,7 @@ def bottom_nav(up):
 
 
 # 앱 메뉴 페이지(세차 가이드) 윗줄: 지도 화면과 같은 로고 + 오른쪽 제목 (2026-12-06)
+CHIP_HINT_JS = "<script>/* 캡슐 줄이 옆으로 넘칠 때만 » 표시 (2026-12-06) */(function(){function u(){document.querySelectorAll('.tabs,.chips').forEach(function(e){e.classList.toggle('more',e.scrollWidth-e.clientWidth-e.scrollLeft>4)})}window.addEventListener('resize',u);window.addEventListener('load',u);document.addEventListener('scroll',u,true);new MutationObserver(u).observe(document.body,{childList:true,subtree:true});u()})();</script>\n"
 APP_FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%EB%B9%A1%EC%84%B8%EC%B0%A8%EA%B0%80%EC%9D%B4%EB%93%9C%20&display=swap">'
 
 
@@ -167,7 +168,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 <link rel="icon" href="{up}icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="{up}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}css/seo.css?v=20261206b">{APP_FONT if bnav else ''}
+<link rel="stylesheet" href="{up}css/seo.css?v=20261206c">{APP_FONT if bnav else ''}
 {ld}
 </head>
 <body{' class="has-bnav"' if bnav else ''}>
@@ -183,7 +184,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 © 2026 빡세(Ppaxse)
 </footer>
 {bottom_nav(up) if bnav else ''}
-{track_script()}
+{CHIP_HINT_JS if bnav else ''}{track_script()}
 <script src="{up}js/feedback.js?v=20261126d" defer></script>
 </body>
 </html>

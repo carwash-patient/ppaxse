@@ -106,6 +106,8 @@ body:not(.soon) .soon-box{display:none}
 .soon-box p{margin:0;font-size:14px;line-height:1.6;color:rgba(38,43,51,.7)}
 
 @media(min-width:720px){.tile-grid{--columns:3;grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 옆으로 더 있음 표시 » (2026-12-06) */
+.tabs.more::after{content:"";position:sticky;right:0;flex:none;align-self:stretch;width:52px;margin-left:-52px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%23262B33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(242,241,236,0),#F2F1EC 45%)}
 /* 공통 윗줄: 지도 화면 로고 기준 (2026-12-06) */
 .topbar-inner{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:64px;justify-content:flex-start}
 .logo-btn{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
@@ -573,5 +575,6 @@ async function loadThanks() {
 
 loadThanks();
 </script>
+<script>/* 캡슐 줄이 옆으로 넘칠 때만 » 표시 (2026-12-06) */(function(){function u(){document.querySelectorAll('.tabs,.chips').forEach(function(e){e.classList.toggle('more',e.scrollWidth-e.clientWidth-e.scrollLeft>4)})}window.addEventListener('resize',u);window.addEventListener('load',u);document.addEventListener('scroll',u,true);new MutationObserver(u).observe(document.body,{childList:true,subtree:true});u()})();</script>
 </body>
 </html>

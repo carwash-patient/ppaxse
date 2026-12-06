@@ -216,6 +216,15 @@ body{word-break:keep-all;overflow-wrap:break-word}
 }
 @media(prefers-reduced-motion:reduce){.hero-map-marker:after{animation:none}}
 </style>
+<style>/* PC: 실제 화면 캡처를 휴대폰 비율 그대로 (양옆 잘림 없이, 2026-12-06 Claude). 휴대폰 화면은 그대로 */
+@media(min-width:721px){
+.screens .screen-card{margin:0;transition:transform .3s ease}.screens .screen-card:hover{transform:translateY(-4px)}
+.screens .screen-thumb{height:auto!important;aspect-ratio:620/1263;margin:10px 10px 0;padding:5px;border-radius:20px;background:linear-gradient(140deg,#43494d,#15191d 30%);box-shadow:0 8px 18px rgba(26,29,30,.16)}
+.screens .screen-thumb img{border-radius:15px;object-fit:cover;object-position:top center}
+.screens .screen-card:hover .screen-thumb img{transform:none}
+.screens .screen-card figcaption{font-size:12px}.screens .screen-open-cue{font-size:11px}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
