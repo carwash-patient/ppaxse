@@ -33,5 +33,73 @@
     "mobile": false,
     "publishedOn": "2026-12-05",
     "status": "published"
+  },
+  {
+    "id": "d4bdd8a5d52",
+    "merchant": "제이우디테일링 서초",
+    "title": "제이우디테일링 서초 오픈 이벤트",
+    "benefit": "광택 패키지 50만 원(세단 기준) 외 3개 혜택",
+    "conditions": "12월 31일까지 · 사전 예약 권장(네이버 예약 또는 전화 010-8674-3353) · 세단 외 차종 가격은 업체에 문의 · 정상가는 업체 공고에 적힌 '상당' 금액 · 매장 주소: 서울 서초구 양재2동 242-6 1층",
+    "category": "디테일링샵",
+    "endsOn": "2026-12-31",
+    "contactUrl": "https://naver.me/5hoz3kev",
+    "sourceUrl": "https://www.instagram.com/p/Dgjs-4SSfGB/",
+    "courses": [
+      {
+        "name": "광택 패키지",
+        "sale": 500000,
+        "description": "세단 기준 · 프리미엄 세차 · 3스텝 광택 · 유리막 코팅 · 엔진룸 케어 · 실내 디테일링 세차 · 도어 엣지 PPF · 전체 유막 제거 및 유리 코팅",
+        "regular": 1000000,
+        "confirmedRegular": true
+      },
+      {
+        "name": "그래핀 유리막 코팅 패키지",
+        "sale": 1000000,
+        "description": "세단 기준 · 프리미엄 세차 · 3스텝 광택 · 그래핀 유리막 코팅 · 엔진룸 케어 · 실내 디테일링 세차 · 생활 보호 PPF 6종 · 전체 유막 제거 및 유리 코팅",
+        "regular": 2000000,
+        "confirmedRegular": true
+      },
+      {
+        "name": "유막 제거 및 유리 코팅 · 전면",
+        "sale": 50000,
+        "description": "",
+        "regular": 100000,
+        "confirmedRegular": true
+      },
+      {
+        "name": "유막 제거 및 유리 코팅 · 전면+1열",
+        "sale": 100000,
+        "description": "",
+        "regular": 150000,
+        "confirmedRegular": true
+      },
+      {
+        "name": "유막 제거 및 유리 코팅 · 전체",
+        "sale": 150000,
+        "description": "",
+        "regular": 250000,
+        "confirmedRegular": true
+      },
+      {
+        "name": "실내 클리닝",
+        "sale": 250000,
+        "description": "시트 탈거 후 진행 · 개조·특수 차량은 시트 탈거가 어려울 수 있음",
+        "regular": 400000,
+        "confirmedRegular": true
+      }
+    ],
+    "startsOn": "2026-12-06",
+    "ongoing": false,
+    "regionType": "매장",
+    "regions": [
+      "서울 서초구"
+    ],
+    "regionGroups": [
+      "서울"
+    ],
+    "mobile": false,
+    "publishedOn": "2026-12-06",
+    "updatedOn": "2026-12-06",
+    "status": "published"
   }
 ]
