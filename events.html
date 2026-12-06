@@ -396,7 +396,8 @@ function renderTrials() {
   const regs = [...new Set(all.filter(x => x.type === '방문형').map(tsido).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
   if(treg && !regs.includes(treg)) treg = '';
   // 지역을 고르면 그 시·도의 방문형 공고만 (택배·응모형은 지역과 관계없어 '전체 지역'에서 봄). 마감된 것도 그 지역 것은 모두 보여 줌
-  const byKind = x => (tkind === 'all' || (tkind === 'gift' ? isGift(x) : !isGift(x))) && (!treg || (x.type === '방문형' && tsido(x) === treg));
+  // 나누기 (대표 결정 2026-12-06): 전체 / 세차(매장에 가서 하는 방문형) / 용품(택배로 받는 체험단·증정 이벤트)
+  const byKind = x => (tkind === 'all' || (tkind === 'wash' ? x.type === '방문형' : x.type !== '방문형')) &&(!treg || (x.type === '방문형' && tsido(x) === treg));
   const on = all.filter(x => x.st === 'on' && byKind(x)).sort((a, b) => (endAt(a) || '9999') < (endAt(b) || '9999') ? -1 : 1);
   const past = all.filter(x => x.st !== 'on' && byKind(x)).sort((a, b) => (endAt(a) || a.checked || '') > (endAt(b) || b.checked || '') ? -1 : 1);
   const allPast = showAllPast || !!treg;
@@ -407,15 +408,16 @@ function renderTrials() {
   const upd = trials.updated ? `마지막 확인 ${md(trials.updated.slice(0, 10))} ${trials.updated.slice(11, 16)}` : '';
   document.getElementById('content').innerHTML = `
     ${bigTabs('tr')}
-    <div class="tabs">${chip('all', '전체')}${chip('trial', '체험단')}${chip('gift', '증정 이벤트')}</div>
+    <div class="tabs">${chip('all', '전체')}${chip('wash', '세차')}${chip('goods', '용품')}</div>
     ${regSel ? `<div class="dsel">${regSel}</div>` : ''}
-    <div class="sub">${treg ? `<b>${esc(treg)}</b> 매장에 직접 가서 하는 체험단이에요. 택배로 받는 체험단은 '원하는 지역 찾기'를 풀면 보여요.` : `세차·차량용품 브랜드의 체험단과 무료 증정 이벤트를 모았어요. 마감이 가까운 순이에요.`}${upd ? `<br>매일 업데이트 · ${upd}` : ''}</div>
+    <div class="sub">${treg ? `<b>${esc(treg)}</b> 매장에 직접 가서 하는 체험단이에요. 택배로 받는 용품 체험단은 '원하는 지역 찾기'를 풀면 보여요.` : `세차장 방문 체험단과 세차·차량용품 체험단, 무료 증정 이벤트를 모았어요. 마감이 가까운 순이에요.`}${upd ? `<br>매일 업데이트 · ${upd}` : ''}</div>
     ${on.length ? on.map(tcard).join('') : `<div class="empty">${treg ? `${esc(treg)}에서 지금 모집 중인 체험단이 없어요` : '지금 모집 중인 체험단이 없어요'}<br>새 공고는 매일 확인해서 올려요</div>`}
     ${recent.length ? `<div class="sec">${allPast ? '마감된 공고' : '최근 마감'}</div>${recent.map(tcard).join('')}` : ''}
     ${!allPast && past.length > recent.length ? `<button type="button" class="btn2" id="allPast" style="width:100%;background:none">마감된 공고 모두 보기 (${past.length})</button>` : ''}
     <p class="law">빡세는 모집 정보만 모아 안내해요. 체험단·이벤트의 주최는 각 업체이고, 신청·선정·물품 발송도 각 업체가 진행해요. 체험단 후기를 쓸 땐 "제품을 무료로 받았어요"처럼 대가를 꼭 밝혀야 해요(공정위 추천·보증 심사지침).<br>목록의 사진은 각 업체가 올린 공식 게시물의 사진이에요. 출처는 공고마다 표시하고, 빡세는 대가를 받지 않고 소개해요.<br>다른 체험단을 보셨거나 정보가 틀렸다면 '의견 보내기'로 알려 주세요.</p>`;
-  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tkind = b.dataset.k; renderTrials(); });
-  const rs = document.getElementById('treg'); if(rs) rs.onchange = () => { treg = rs.value; renderTrials(); };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tkind = b.dataset.k; if(tkind === 'goods') treg = ''; renderTrials(); });
+  // 용품(택배)은 지역과 관계없어서, 지역을 고르면 '전체'로 돌아감
+  const rs = document.getElementById('treg'); if(rs) rs.onchange = () => { treg = rs.value; if(treg && tkind === 'goods') tkind = 'all'; renderTrials(); };
   const ap = document.getElementById('allPast'); if(ap) ap.onclick = () => { showAllPast = true; renderTrials(); };
   if(!renderTrials.seen) { renderTrials.seen = 1; tclick('_list', 'view'); }
 }
