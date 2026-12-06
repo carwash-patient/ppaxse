@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-03 13:00",
- "built": "2026-12-03 13:05",
+ "built": "2026-12-06 15:33",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -22,7 +22,8 @@
    "apply": "https://dinnerqueen.net/taste/1676350",
    "post": "https://dinnerqueen.net/taste/1676350",
    "source": "디너의여왕 캠페인 페이지",
-   "checked": "2026-12-03 13:00"
+   "checked": "2026-12-03 13:00",
+   "img": "data/trials-img/goldwash-paju-20261201-reels"
   },
   {
    "id": "goldwash-paju-20261201-clip",
@@ -44,7 +45,8 @@
    "apply": "https://dinnerqueen.net/taste/1676349",
    "post": "https://dinnerqueen.net/taste/1676349",
    "source": "디너의여왕 캠페인 페이지",
-   "checked": "2026-12-03 13:00"
+   "checked": "2026-12-03 13:00",
+   "img": "data/trials-img/goldwash-paju-20261201-clip"
   },
   {
    "id": "goldwash-paju-20261201-blog",
@@ -66,7 +68,8 @@
    "apply": "https://dinnerqueen.net/taste/1676355",
    "post": "https://dinnerqueen.net/taste/1676355",
    "source": "디너의여왕 캠페인 페이지",
-   "checked": "2026-12-03 13:00"
+   "checked": "2026-12-03 13:00",
+   "img": "data/trials-img/goldwash-paju-20261201-blog"
   },
   {
    "id": "gooddetail-dongjak-20261128-clip",
@@ -88,7 +91,8 @@
    "apply": "https://dinnerqueen.net/taste/1661178",
    "post": "https://dinnerqueen.net/taste/1661178",
    "source": "디너의여왕 캠페인 페이지",
-   "checked": "2026-12-03 13:00"
+   "checked": "2026-12-03 13:00",
+   "img": "data/trials-img/gooddetail-dongjak-20261128-clip"
   },
   {
    "id": "gooddetail-ydp-20261127-clip",
@@ -110,7 +114,8 @@
    "apply": "https://dinnerqueen.net/taste/1648819",
    "post": "https://dinnerqueen.net/taste/1648819",
    "source": "디너의여왕 캠페인 페이지",
-   "checked": "2026-12-02 13:56"
+   "checked": "2026-12-02 13:56",
+   "img": "data/trials-img/gooddetail-ydp-20261127-clip"
   },
   {
    "id": "sonax-20261130-cleanstar",
