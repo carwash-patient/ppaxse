@@ -16,7 +16,12 @@ CATS = {'세차용품', '차량용품', '방문 체험', '무료 증정 이벤�
 TYPES = {'배송형', '방문형', '응모형'}
 # 신청·원본 링크로 허용하는 곳 (그 밖의 주소는 보류 → 대표에게 보고)
 DOMAINS = ('instagram.com', 'getcha.kr', 'naver.com', 'naver.me', 'forms.gle', 'docs.google.com', 'revu.net',
-           'reviewnote.co.kr', 'gangnam-mat.com', 'dinnerqueen.net', 'gyeon.co.kr', 'gyeonquartz.co.kr', 'sonax.co.kr', 'theclass.co.kr')
+           'reviewnote.co.kr', 'gangnam-mat.com', 'dinnerqueen.net', 'gyeon.co.kr', 'gyeonquartz.co.kr', 'sonax.co.kr', 'theclass.co.kr',
+           # 2026-12-07 대표 지시로 넓힘: 국내 체험단 모집 사이트 (접속·사이트 이름 확인함). 한글 주소는 퓨니코드로 적음
+           'xn--939au0g4vj8sq.net',      # 강남맛집.net (실제 신청 주소. gangnam-mat.com은 접속 안 됨)
+           'xn--o39a04kpnjo4k9hgflp.com', # 가보자체험단
+           'ddok.it', 'mrblog.net', 'seoulouba.co.kr', '4blog.net', 'reviewplace.co.kr', 'ringble.co.kr', 'chvu.co.kr',
+           'tble.kr', 'cometoplay.kr', 'modublog.co.kr', 'popomon.com', 'storyn.kr', 'dailyview.kr', 'real-review.kr')
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$')
 ID = re.compile(r'^[a-z0-9][a-z0-9-]{2,60}$')
 
