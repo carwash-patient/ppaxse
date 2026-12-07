@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-07 20:20",
- "built": "2026-12-07 19:57",
+ "built": "2026-12-07 20:02",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -268,7 +268,8 @@
    "apply": "https://xn--939au0g4vj8sq.net/cp/?id=2377176",
    "post": "https://xn--939au0g4vj8sq.net/cp/?id=2377176",
    "source": "강남맛집 캠페인 페이지",
-   "checked": "2026-12-07 20:20"
+   "checked": "2026-12-07 20:20",
+   "img": "data/trials-img/jasung-gapyeong-20261202"
   },
   {
    "id": "awc-siheung-20261202",
@@ -290,7 +291,8 @@
    "apply": "https://xn--939au0g4vj8sq.net/cp/?id=2376521",
    "post": "https://xn--939au0g4vj8sq.net/cp/?id=2376521",
    "source": "강남맛집 캠페인 페이지",
-   "checked": "2026-12-07 20:20"
+   "checked": "2026-12-07 20:20",
+   "img": "data/trials-img/awc-siheung-20261202"
   },
   {
    "id": "allthatwash-yongin-20261204",
@@ -312,7 +314,8 @@
    "apply": "https://xn--939au0g4vj8sq.net/cp/?id=2379356",
    "post": "https://xn--939au0g4vj8sq.net/cp/?id=2379356",
    "source": "강남맛집 캠페인 페이지",
-   "checked": "2026-12-07 20:20"
+   "checked": "2026-12-07 20:20",
+   "img": "data/trials-img/allthatwash-yongin-20261204"
   },
   {
    "id": "lupes-bigfoot-icheon-20261210",
