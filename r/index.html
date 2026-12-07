@@ -274,7 +274,7 @@ textarea:focus,.in:focus{border-color:var(--aqua)}
       <div class="big">🙌</div>
       <h2>고마워요!</h2>
       <p id="doneText">덕분에 세차장 지도가 한 칸 더 채워졌어요.</p>
-      <div id="evDone" style="text-align:left"></div>
+      <div id="evDone" style="text-align:left"></div><div id="evPrize"></div>
     </div>
     <div class="about">
       <div class="k">💧 빡세는 이런 곳이에요</div>
@@ -303,6 +303,7 @@ textarea:focus,.in:focus{border-color:var(--aqua)}
 <script src="../js/ppx.js?v=20261126d"></script>
 <script src="../js/feedback.js?v=20261126d" defer></script>
 <script src="../js/ev.js?v=20261126a"></script>
+<script src="../js/wx.js?v=20261207b"></script>
 <script src="../js/install.js?v=20261126a" defer></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -697,6 +698,8 @@ async function renderEvDone(ev) {
     h = `<p class="evnote">🎁 다음엔 한마디도 10자 이상 남겨 주세요. 매주 기프티콘 추첨에 응모돼요!</p>`;
   }
   $('evDone').innerHTML = h;
+  // 이번 주 회원 경품 소개 + 위더스 공식몰 (2026-12-07, 자리 이름 r-thanks로 셈)
+  if(window.ppxWx) ppxWx.prizeLine('r-thanks').then(el => { if(el) $('evPrize').replaceChildren(el); }).catch(() => {});
   try { evSt = await PPX.eventStatus(); renderEvent(); } catch(e) {}
   if(!me && ev.code && evSt) {
     $('evDone').innerHTML += `<div class="gift" style="margin-top:12px"><div class="ic">🎁</div>
