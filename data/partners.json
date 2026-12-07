@@ -1,0 +1,17 @@
+{
+  "_설명": "빡세의 시작을 함께한 브랜드 공개 목록. 브랜드가 공개에 동의하고 최종 미리보기를 확인한 뒤에만 brands에 넣고 visible을 true로. 연락처·동의서·내부 메모는 여기에 넣지 않음(공개 파일). 순서는 since(최초 협업 연·월) → 이름 순으로 화면이 정렬함. 금액·수량 순서 금지.",
+  "updated": "2026-12-07",
+  "brands": [
+    {
+      "id": "withus",
+      "name": "위더스 WITHUS",
+      "logoAlt": "위더스 로고",
+      "since": "2026-12",
+      "what": "주간 이벤트 경품 제품 협찬 (애니타월·애플패드·에코버핑타월·카보닉 유리타월)",
+      "status": "current",
+      "events": [],
+      "official": "https://withuskorea.kr",
+      "visible": true
+    }
+  ]
+}
