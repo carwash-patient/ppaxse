@@ -97,3 +97,13 @@ body.has-bnav{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .top.app .ttl{margin:0 0 0 auto;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:17px;line-height:1.4;color:#3F4C10;letter-spacing:-.3px;white-space:nowrap}
 /* 옆으로 더 있음 표시 » (2026-12-06) */
 .chips.more::after{content:"";position:sticky;right:0;flex:none;align-self:stretch;width:52px;margin-left:-52px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%23262B33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(242,241,236,0),#F2F1EC 45%)}
+
+/* 가이드 검색란 (2026-12-07) */
+.gsearch{position:relative;margin-top:14px}
+.gsearch input{width:100%;box-sizing:border-box;font-family:inherit;font-size:15px;padding:12px 42px 12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:#262B33;-webkit-appearance:none;appearance:none}
+.gsearch input:focus{outline:none;border-color:var(--aqua);box-shadow:0 0 0 3px rgba(181,201,95,.25)}
+.gsearch input::-webkit-search-cancel-button{display:none}
+.gsearch button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:rgba(38,43,51,.06);color:var(--foam);font-size:13px;cursor:pointer}
+.gq-msg{margin:10px 2px 0;font-size:13px;font-weight:700;color:var(--foam)}
+.gq-snip{margin-top:5px;font-size:12.5px;line-height:1.55;color:rgba(38,43,51,.72)}
+.gq-snip mark{background:rgba(181,201,95,.45);color:#262B33;border-radius:3px;padding:0 1px}

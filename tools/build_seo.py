@@ -168,7 +168,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 <link rel="icon" href="{up}icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="{up}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}css/seo.css?v=20261206c">{APP_FONT if bnav else ''}
+<link rel="stylesheet" href="{up}css/seo.css?v=20261207s">{APP_FONT if bnav else ''}
 {ld}
 </head>
 <body{' class="has-bnav"' if bnav else ''}>
@@ -427,6 +427,13 @@ def add_cards(slug, body):
     return body, og
 
 
+def plain_text(h):
+    """검색용: 원고 HTML 에서 태그·주석을 빼고 공백을 하나로"""
+    h = re.sub(r'<!--.*?-->|<script.*?</script>|<style.*?</style>', ' ', h, flags=re.S)
+    h = re.sub(r'<(br|/p|/li|/h\d|/div)\b[^>]*>', ' ', h)
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', h))).strip()
+
+
 def build_guides():
     src = os.path.join(ROOT, 'guide-src')
     shutil.rmtree(os.path.join(ROOT, 'guide'), ignore_errors=True)
@@ -454,6 +461,7 @@ def build_guides():
         GUIDE_LASTMOD[path] = meta.get('updated', date)
         posts.append({'date': date, 'slug': slug, 'title': title, 'category': meta.get('category', '').strip(),
                       'pin': int(pin) if pin.isdigit() else None,
+                      'text': plain_text(body),
                       '_w': (path, desc, body, jl, og)})
         urls.append(path)
     # 쓴 순서(날짜 → 파일 이름)대로 줄 세워 이전 글·다음 글을 정한 뒤 글 페이지를 씀
@@ -469,7 +477,13 @@ def build_guides():
     # 맨 위 '처음이라면 이것부터' = pin 숫자 순서, 나머지 = 최신순으로 보여 주되 번호는 먼저 쓴 글이 1번 (추천 글은 번호 없이 🔰)
     pinned = sorted([p for p in posts if p['pin'] is not None], key=lambda p: (p['pin'], p['date']))
     rest = sorted([p for p in posts if p['pin'] is None], key=lambda p: (p['date'], p['slug']), reverse=True)
-    body = ''
+    # 검색란 (2026-12-07): 제목·본문에 검색어가 들어간 글만 보여 줌. 본문은 guide/search.json 을 처음 검색할 때 받음
+    os.makedirs(os.path.join(ROOT, 'guide'), exist_ok=True)
+    with open(os.path.join(ROOT, 'guide', 'search.json'), 'w', encoding='utf-8') as f:
+        json.dump({p['slug']: p['text'] for p in posts}, f, ensure_ascii=False, separators=(',', ':'))
+    body = ('<div class="gsearch"><input type="search" id="gQ" placeholder="🔍 궁금한 단어로 글 찾기 (예: 유막, 철분)" '
+            'aria-label="세차 가이드 검색" autocomplete="off" enterkeyhint="search"><button type="button" id="gQx" aria-label="검색어 지우기" hidden>✕</button></div>'
+            '<p class="gq-msg" id="gQmsg" hidden></p>')
     cats = [c for c in CATEGORY_CLS if any(p['category'] == c for p in posts)]
     cats += sorted({p['category'] for p in posts if p['category'] and p['category'] not in CATEGORY_CLS})
     if len(cats) > 1:
@@ -481,14 +495,32 @@ def build_guides():
     if rest:
         body += '<div class="gsec">📚 전체 글 <small>최신순</small></div><ul class="glist">' + ''.join(
             guide_item(len(rest) - i, p, False) for i, p in enumerate(rest)) + '</ul>'
-    if len(cats) > 1:
-        # 분류 버튼: 그 분류 글만 보이기 (글이 하나도 없는 묶음은 제목도 숨김)
-        body += '''<script>
-(function(){var box=document.getElementById('gChips');if(!box)return;
-box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var c=b.getAttribute('data-c');
-box.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
-document.querySelectorAll('.glist').forEach(function(ul){var n=0;ul.querySelectorAll('li').forEach(function(li){var ok=!c||li.getAttribute('data-cat')===c;li.hidden=!ok;if(ok)n++});
-ul.hidden=!n;var h=ul.previousElementSibling;if(h&&h.classList.contains('gsec'))h.hidden=!n;});});})();
+    # 분류 버튼 + 검색어: 둘 다 맞는 글만 보이기 (글이 하나도 없는 묶음은 제목도 숨김)
+    # 띄어쓰기는 무시하고 찾음(유막제거 = 유막 제거). 본문에서 찾은 글은 찾은 곳 앞뒤 글을 한 줄 보여 줌
+    body += '''<script>
+(function(){var box=document.getElementById('gChips'),q=document.getElementById('gQ'),x=document.getElementById('gQx'),msg=document.getElementById('gQmsg');
+var cat='',word='',data=null,loading=null;
+function norm(t){return (t||'').toLowerCase().replace(/\\s+/g,'')}
+function load(){return loading||(loading=fetch('search.json?v='+(document.lastModified||'').replace(/\\D/g,'')).then(function(r){return r.json()}).then(function(j){data=j}).catch(function(){data={}}))}
+function snip(t,w){var m=[],k=0,i;for(i=0;i<t.length;i++)if(!/\\s/.test(t[i])){m.push(i)}var n=norm(t).indexOf(norm(w));if(n<0)return null;var a=m[n],b=m[n+norm(w).length-1]+1;
+var s=Math.max(0,a-28),e=Math.min(t.length,b+40);var d=document.createElement('div');d.className='gq-snip';
+d.append((s>0?'…':'')+t.slice(s,a));var mk=document.createElement('mark');mk.textContent=t.slice(a,b);d.append(mk,t.slice(b,e)+(e<t.length?'…':''));return d}
+function run(){var w=norm(word),total=0;
+document.querySelectorAll('.glist').forEach(function(ul){var n=0;ul.querySelectorAll('li').forEach(function(li){
+var old=li.querySelector('.gq-snip');if(old)old.remove();
+var ok=!cat||li.getAttribute('data-cat')===cat;
+if(ok&&w){var a=li.querySelector('a'),slug=(a.getAttribute('href')||'').replace(/\\/$/,''),title=li.querySelector('.t').textContent;
+if(norm(title).indexOf(w)<0){var t=data&&data[slug];var sn=t&&snip(t,word.trim());ok=!!sn;if(sn)a.querySelector('div').append(sn)}}
+li.hidden=!ok;if(ok)n++});
+ul.hidden=!n;var h=ul.previousElementSibling;if(h&&h.classList.contains('gsec'))h.hidden=!n;total+=n});
+if(w){msg.hidden=false;msg.textContent=total?'“'+word.trim()+'” 들어간 글 '+total+'개':'“'+word.trim()+'” 들어간 글이 없어요. 다른 단어로 찾아보세요.'}else msg.hidden=true;
+x.hidden=!word}
+if(box)box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;cat=b.getAttribute('data-c');
+box.querySelectorAll('button').forEach(function(y){y.classList.toggle('on',y===b)});run()});
+var tm;q.addEventListener('input',function(){word=q.value;clearTimeout(tm);tm=setTimeout(function(){if(norm(word))load().then(run);else run()},150)});
+q.addEventListener('focus',load,{once:true});
+q.addEventListener('keydown',function(e){if(e.key==='Enter')q.blur()});
+x.addEventListener('click',function(){q.value='';word='';run();q.focus()});})();
 </script>'''
     write('guide/', page('guide/', '세차 가이드 - 셀프세차 방법·순서·꿀팁 | 빡세',
                          '셀프세차 순서, 계절별 세차 방법, 세차장 고르는 법까지. 세차하는 사람들이 직접 쓰는 세차 가이드.',
