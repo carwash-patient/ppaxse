@@ -186,7 +186,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 </footer>
 {bottom_nav(up) if bnav else ''}
 {CHIP_HINT_JS if bnav else ''}{track_script()}
-<script src="{up}js/feedback.js?v=20261126d" defer></script><script src="{up}js/backexit.js?v=20261208a" defer></script>
+<script src="{up}js/feedback.js?v=20261126d" defer></script><script src="{up}js/backexit.js?v=20261208b" defer></script>
 </body>
 </html>
 '''

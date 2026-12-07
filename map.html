@@ -531,7 +531,7 @@ textarea.af-input{height:74px;padding:11px 14px;resize:none;line-height:1.5}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
 <script src="js/ppx.js?v=20261208a"></script>
-<script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208a" defer></script>
+<script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script>setTimeout(() => { if(window.PPX && PPX.thanks) PPX.thanks(); }, 1500);</script>
 <script src="js/ev.js?v=20261126a"></script>
 <script src="js/wx.js?v=20261208a"></script>
@@ -970,6 +970,7 @@ function openDetail(id) {
   const p = places.find(x => x.id===id);
   if(!p) return;
   if(window.PPX && PPX.trackMap) PPX.trackMap(id, 'detail');   // 2026-12-08 상세 연 기기 (같은 화면에서 같은 곳은 1번)
+  pushSheetHist();
   if(naverMap) naverMap.panTo(new naver.maps.LatLng(p.lat, p.lng));
   renderList(); renderNaverMarkers();
 
@@ -1065,7 +1066,31 @@ function openDetail(id) {
   setSheet('hidden');
 }
 
+// ── 뒤로가기로 상세창만 닫기 (2026-12-08, 대표 요청) ──
+// 상세를 열 때 방문 기록에 한 칸을 더해 두고, 뒤로가기가 오면 화면 이동 대신 상세창을 아래로 내려 닫음
+// ×·아래로 쓸기·지도 누르기로 닫으면 그 한 칸을 되돌려 지움 (뒤로가기 횟수가 꼬이지 않게)
+// ppxSheetIdx: js/backexit.js 가 '상세 닫기 뒤로가기'는 앱 나가기 횟수에 세지 않도록 알려 줌
+let sheetHist = false;
+function pushSheetHist() {
+  if(sheetHist) return;
+  try {
+    history.pushState({ ppxSheet: 1 }, '');
+    sheetHist = true;
+    window.ppxSheetIdx = (window.navigation && navigation.currentEntry) ? navigation.currentEntry.index : -1;
+  } catch(e) {}
+}
+window.addEventListener('popstate', () => {
+  if(!sheetHist) return;
+  sheetHist = false;
+  if(activeId === null) return;
+  const el = document.getElementById('detailPanel');
+  el.style.transition = 'transform .22s ease';
+  el.style.transform = 'translateY(100%)';
+  setTimeout(() => { closeDetail(); el.style.transition = ''; el.style.transform = ''; }, 220);
+});
+
 function closeDetail() {
+  if(sheetHist) { sheetHist = false; try { history.back(); } catch(e) {} }
   const wasOpen = activeId !== null;
   activeId = null;
   document.getElementById('detailPanel').classList.remove('open');
