@@ -66,13 +66,14 @@ def track_script():
     return '''<script>
 (function(){try{
 var ua=navigator.userAgent||'';
-if(navigator.webdriver||/bot|crawl|spider|slurp|yeti|daumoa|bingpreview|headless|lighthouse/i.test(ua)||localStorage.getItem('ppxNoTrack'))return;
+if(navigator.webdriver||/bot|crawl|spider|slurp|yeti|daumoa|bingpreview|headless|lighthouse/i.test(ua)||location.hostname!=='ppaxse.com')return;
 var v=localStorage.getItem('ppxVisitor');
 if(!v||!/^[0-9a-f-]{36}$/.test(v)){v=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,function(c){return(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)});localStorage.setItem('ppxVisitor',v);}
 var r=document.referrer,h='';try{h=r?new URL(r).hostname:''}catch(e){}
 var s=!r?'direct':/google\\./.test(h)?'google':/naver\\./.test(h)?'naver':/daum\\.|kakao/.test(h)?'daum':/bing\\./.test(h)?'bing':/ppaxse\\.com$/.test(h)?'ppaxse':'other';
 var t=(document.querySelector('h1')||{}).textContent||document.title,P=decodeURI(location.pathname);
 function rpc(f,b){return fetch('%s/rest/v1/rpc/'+f,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'%s',Authorization:'Bearer %s'},body:JSON.stringify(b)}).catch(function(){})}
+window.ppxRpc=rpc;window.ppxV=v;
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-cta]');if(a)rpc('ppx_track_click',{v:v,pth:P,b:a.getAttribute('data-cta')})});
 setTimeout(function(){rpc('ppx_track_page',{v:v,pth:P,s:s,t:t.slice(0,120)})},800);
 }catch(e){}})();
@@ -501,7 +502,9 @@ def build_guides():
     # 띄어쓰기는 무시하고 찾음(유막제거 = 유막 제거). 본문에서 찾은 글은 찾은 곳 앞뒤 글을 한 줄 보여 줌
     body += '''<script>
 (function(){var box=document.getElementById('gChips'),q=document.getElementById('gQ'),x=document.getElementById('gQx'),msg=document.getElementById('gQmsg');
-var cat='',word='',data=null,loading=null;
+var cat='',word='',data=null,loading=null,ct,lastW='';
+// 검색 숫자 (2026-12-08): 검색함·결과 0건·결과에서 글 엶만 셈. 검색어 원문은 보내지 않음
+function tk(k){if(window.ppxRpc&&window.ppxV)window.ppxRpc('ppx_track_search',{v:window.ppxV,k:k})}
 function norm(t){return (t||'').toLowerCase().replace(/\\s+/g,'')}
 function load(){return loading||(loading=fetch('search.json?v='+(document.lastModified||'').replace(/\\D/g,'')).then(function(r){return r.json()}).then(function(j){data=j}).catch(function(){data={}}))}
 function snip(t,w){var m=[],k=0,i;for(i=0;i<t.length;i++)if(!/\\s/.test(t[i])){m.push(i)}var n=norm(t).indexOf(norm(w));if(n<0)return null;var a=m[n],b=m[n+norm(w).length-1]+1;
@@ -516,13 +519,15 @@ if(norm(title).indexOf(w)<0){var t=data&&data[slug];var sn=t&&snip(t,word.trim()
 li.hidden=!ok;if(ok)n++});
 ul.hidden=!n;var h=ul.previousElementSibling;if(h&&h.classList.contains('gsec'))h.hidden=!n;total+=n});
 if(w){msg.hidden=false;msg.textContent=total?'“'+word.trim()+'” 들어간 글 '+total+'개':'“'+word.trim()+'” 들어간 글이 없어요. 다른 단어로 찾아보세요.'}else msg.hidden=true;
+clearTimeout(ct);if(w&&data)ct=setTimeout(function(){if(w===lastW)return;lastW=w;tk('search');if(!total)tk('zero')},1500);
 x.hidden=!word}
 if(box)box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;cat=b.getAttribute('data-c');
 box.querySelectorAll('button').forEach(function(y){y.classList.toggle('on',y===b)});run()});
 var tm;q.addEventListener('input',function(){word=q.value;clearTimeout(tm);tm=setTimeout(function(){if(norm(word))load().then(run);else run()},150)});
 q.addEventListener('focus',load,{once:true});
 q.addEventListener('keydown',function(e){if(e.key==='Enter')q.blur()});
-x.addEventListener('click',function(){q.value='';word='';run();q.focus()});})();
+x.addEventListener('click',function(){q.value='';word='';run();q.focus()});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.glist a');if(a&&norm(word))tk('open')});})();
 </script>'''
     write('guide/', page('guide/', '세차 가이드 - 셀프세차 방법·순서·꿀팁 | 빡세',
                          '셀프세차 순서, 계절별 세차 방법, 세차장 고르는 법까지. 세차하는 사람들이 직접 쓰는 세차 가이드.',

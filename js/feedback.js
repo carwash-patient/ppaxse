@@ -9,7 +9,7 @@
 // - js/ppx.js 가 없는 화면(가이드·지역 페이지 등)은 '보내기'를 누를 때만 config.js·supabase·ppx.js 를 불러옴
 //   (이때 ppx.js 의 방문자 세기는 끔: PPX_NO_TRACK). ppx.js 버전을 올리면 아래 PPX_SRC 도 같이 올릴 것
 (function () {
-  const PPX_SRC = 'ppx.js?v=20261126d';
+  const PPX_SRC = 'ppx.js?v=20261208a';
   const CFG_SRC = 'config.js?v=20261117';
   const SUPA_SRC = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
   const me = document.currentScript;

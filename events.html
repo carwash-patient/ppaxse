@@ -170,10 +170,10 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261126d"></script>
+<script src="js/ppx.js?v=20261208a"></script>
 <script src="js/feedback.js?v=20261126d" defer></script>
 <script src="js/ev.js?v=20261126a"></script>
-<script src="js/wx.js?v=20261207b"></script>
+<script src="js/wx.js?v=20261208a"></script>
 <script>
 const E = window.PPXEV || {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -327,6 +327,8 @@ function renderWeekly() {
     ${last ? `<a class="box" href="#round=${last.week}" style="display:block;text-decoration:none;color:inherit"><h3>지난 회차 →</h3>${md(last.draw_date)} 발표 · ${(last.winners || []).map(w => esc(w.code)).join(', ') || '당첨자 없음'}</a>` : ''}
     <div class="box dim" style="font-size:12px">당첨되면 응모한 기기로 빡세에 들어왔을 때 알려드려요. [내 정보]에서도 확인할 수 있어요.<br>연락처는 받지 않아요. 당첨자가 직접 메일로 연락해 주셔야 경품을 드려요.</div>
     <a class="btn" href="r/">💬 한마디 남기러 가기</a>`;
+  // 경품 링크가 화면에 보였는지도 셈 (2026-12-08, 클릭률 분모)
+  if(window.ppxWx && ppxWx.watch) document.querySelectorAll('#content .pz-lk[data-wx-place]').forEach(a => ppxWx.watch(a));
 }
 
 function renderClosed(w) {
@@ -441,7 +443,7 @@ function bigTabs(on) {
 function tclick(id, k) {
   try {
     const P = window.PPX, v = localStorage.getItem('ppxVisitor');
-    if(P && P.db && v && !localStorage.getItem('ppxNoTrack') && !navigator.webdriver) P.db.rpc('ppx_trial_click', { v, t: id, k }).then(() => {}, () => {});
+    if(P && P.db && v && location.hostname === 'ppaxse.com' && !navigator.webdriver) P.db.rpc('ppx_trial_click', { v, t: id, k }).then(() => {}, () => {});
   } catch(_) {}
 }
 function renderTrials() {

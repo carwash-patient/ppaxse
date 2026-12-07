@@ -567,6 +567,8 @@
     async enterEvent(commentId) {
       const { data, error } = await db.rpc('ppx_enter_event', { cid: commentId });
       if (error) throw error;
+      // 응모한 기기 표시 (2026-12-08): 같은 기기 번호로 '응모만 / 지도·가이드도 이용'을 나눠 봄
+      if (data && data.code && !data.already) PPX.track('entry');
       return data;
     },
     // 이번 주 참여 수(실제 숫자), 지난 회차 당첨 번호, 내 응모번호 (누구나)
@@ -693,7 +695,7 @@
       return data;
     },
     // 이 기기를 방문자 수에서 빼기 (운영자 기기)
-    noTrack() { try { localStorage.setItem('ppxNoTrack', '1'); } catch (e) {} },
+    noTrack() {},   // 2026-12-08부터 쓰지 않음 (운영자 기기도 셈)
 
     async adminAbuseSummary() {
       const { data, error } = await db.rpc('admin_abuse_summary');
@@ -834,13 +836,13 @@
   // ── 방문자 수 세기 ──
   // 기기마다 임의 번호 하나(개인을 알 수 있는 정보 아님)로 '오늘 이 화면을 봤다'만 남김.
   // 운영자 기기, 자동 프로그램은 세지 않음. 실패해도 화면에는 영향 없음.
-  try {
-    const path = location.pathname;
-    // 화면 이름: map.html → map, 폴더 주소(r/, owner/)는 폴더 이름, 맨 앞(/)은 index
-    const dir = path.replace(/index\.html$/, '');
-    const name = dir.endsWith('/') ? (dir.split('/').slice(-2)[0] || 'index') : ((dir.match(/([\w-]+)(\.html)?$/) || [, 'other'])[1]);   // /map 처럼 .html 없이 와도 같은 이름
-    const PAGE = { index: 'home', map: 'map', r: 'review', login: 'login', join: 'join', mypage: 'mypage' };
-    if (ready && name !== 'admin' && !window.PPX_NO_TRACK && !navigator.webdriver && !localStorage.getItem('ppxNoTrack')) {   // PPX_NO_TRACK: feedback.js 가 가이드·지역 페이지에서 불러올 때 (그 페이지는 따로 셈)
+  // 2026-12-08 대표 결정: 운영자 기기도 똑같이 셈(하루 1기기 1번이라 차이 없음) → 예전에 붙은 '세지 않음' 표시를 지움
+  try { localStorage.removeItem('ppxNoTrack'); } catch (e) {}
+  // 세지 않는 경우: 자동 프로그램·검색 로봇, ppaxse.com 이 아닌 곳(미리보기·시험 서버)
+  const trackOff = !ready || navigator.webdriver || location.hostname !== 'ppaxse.com'
+    || /bot|crawl|spider|slurp|yeti|daumoa|bingpreview|headless|lighthouse/i.test(navigator.userAgent || '');
+  function visitorId() {
+    try {
       let v = localStorage.getItem('ppxVisitor');
       if (!v || !/^[0-9a-f-]{36}$/.test(v)) {
         v = (crypto.randomUUID ? crypto.randomUUID()
@@ -848,7 +850,40 @@
               (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
         localStorage.setItem('ppxVisitor', v);
       }
-      setTimeout(() => { db.rpc('ppx_track', { v, p: PAGE[name] || 'other', r: myRef() }).then(() => {}, () => {}); }, 1200);
+      return v;
+    } catch (e) { return null; }   // 저장소를 못 쓰는 환경이면 세지 않음
+  }
+  // 방문 기록 한 줄 (화면 이름 p). 실패해도 화면에는 영향 없음
+  PPX.track = function (p) {
+    if (trackOff) return;
+    const v = visitorId();
+    if (v) db.rpc('ppx_track', { v, p, r: myRef() }).then(() => {}, () => {});
+  };
+  // 지도: 세차장 상세 열기(detail)·길찾기(route). 상세는 같은 화면에서 같은 세차장 한 번만
+  const mapSent = new Set();
+  PPX.trackMap = function (pid, k) {
+    if (trackOff || !pid) return;
+    if (k === 'detail') { if (mapSent.has(pid)) return; mapSent.add(pid); }
+    const v = visitorId();
+    if (v) db.rpc('ppx_track_map', { v, pid: +pid, k }).then(() => {}, () => {});
+  };
+
+  // ── 방문자 수 세기 ──
+  try {
+    const path = location.pathname;
+    // 화면 이름: map.html → map, 폴더 주소(r/, owner/)는 폴더 이름, 맨 앞(/)은 index
+    const dir = path.replace(/index\.html$/, '');
+    const name = dir.endsWith('/') ? (dir.split('/').slice(-2)[0] || 'index') : ((dir.match(/([\w-]+)(\.html)?$/) || [, 'other'])[1]);   // /map 처럼 .html 없이 와도 같은 이름
+    const PAGE = { index: 'home', map: 'map', r: 'review', login: 'login', join: 'join', mypage: 'mypage',
+                   goods: 'goods', events: 'events', community: 'community' };   // 2026-12-08 세차용품·이벤트·커뮤니티 따로
+    // Play 앱(TWA)으로 열면 첫 화면의 출처가 android-app:// → 그 창(세션) 동안 기억해 하루 1번 'twa' 표시
+    let twa = false;
+    try {
+      if (/^android-app:\/\//.test(document.referrer || '')) sessionStorage.setItem('ppxTwa', '1');
+      twa = sessionStorage.getItem('ppxTwa') === '1' || sessionStorage.getItem('ppxApp') === '1';   // ppxApp: feedback.js 가 같은 방법으로 남기는 표시
+    } catch (e) {}
+    if (name !== 'admin' && !window.PPX_NO_TRACK) {   // PPX_NO_TRACK: feedback.js 가 가이드·지역 페이지에서 불러올 때 (그 페이지는 따로 셈)
+      setTimeout(() => { PPX.track(PAGE[name] || 'other'); if (twa) PPX.track('twa'); }, 1200);
     }
   } catch (e) { /* 저장소를 못 쓰는 환경이면 세지 않음 */ }
 })();

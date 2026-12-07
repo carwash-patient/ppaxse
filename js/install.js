@@ -24,9 +24,7 @@
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   // 바탕화면 아이콘으로 연 방문은 'app'으로 한 번 더 기록 (운영자 방문 통계에서 따로 봄). 방문자 수는 늘지 않음
   if(standalone) try {
-    const v = localStorage.getItem('ppxVisitor');
-    if(window.PPX && PPX.db && !navigator.webdriver && !localStorage.getItem('ppxNoTrack') && /^[0-9a-f-]{36}$/.test(v || ''))
-      setTimeout(() => PPX.db.rpc('ppx_track', { v, p: 'app', r: null }).then(() => {}, () => {}), 1500);
+    if(window.PPX && PPX.track) setTimeout(() => PPX.track('app'), 1500);   // 로봇·미리보기는 PPX.track 이 거름 (2026-12-08 운영자 기기도 셈)
   } catch(_) {}
 
   let stored = null; try { stored = localStorage.getItem(KEY); } catch(_) {}

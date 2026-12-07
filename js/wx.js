@@ -8,7 +8,7 @@
   const C = window.PPX_CONFIG || {};
   const ua = navigator.userAgent || '';
   let off = !C.url || !C.key || navigator.webdriver || /bot|crawl|spider|slurp|yeti|daumoa|bingpreview|headless|lighthouse/i.test(ua);
-  try { if (localStorage.getItem('ppxNoTrack')) off = true; } catch (e) { off = true; }
+  if (location.hostname !== 'ppaxse.com') off = true;   // 미리보기·시험 서버는 세지 않음 (2026-12-08부터 운영자 기기는 셈)
 
   function vid() {
     try {
@@ -34,6 +34,17 @@
       body: JSON.stringify({ v, pl: place, pr: product, k: kind })
     }).catch(() => {});
   }
+
+  // 세차용품 화면은 ppx.js 를 안 불러서 방문을 여기서 셈 (2026-12-08, 화면 이름 goods. 하루 1기기 1줄)
+  if (!off && !window.PPX && /\/goods(\.html)?$/.test(location.pathname)) setTimeout(() => {
+    const v = vid(); if (!v) return;
+    const rpc = (p) => fetch(C.url + '/rest/v1/rpc/ppx_track', { method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', apikey: C.key, Authorization: 'Bearer ' + C.key },
+      body: JSON.stringify({ v, p, r: null }) }).catch(() => {});
+    rpc('goods');
+    try { if (/^android-app:\/\//.test(document.referrer || '')) sessionStorage.setItem('ppxTwa', '1');
+      if (sessionStorage.getItem('ppxTwa') === '1' || sessionStorage.getItem('ppxApp') === '1') rpc('twa'); } catch (e) {}
+  }, 1200);
 
   // 화면에 절반 이상 들어온 순간 'see'
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
@@ -138,5 +149,5 @@
 .wx-line-go{flex:none;padding:8px 10px;border-radius:10px;background:#262B33;color:#fff !important;font-size:12.5px;font-weight:900;text-decoration:none}`;
   document.head.append(css);
 
-  window.ppxWx = { fill, prizeLine };
+  window.ppxWx = { fill, prizeLine, watch };   // watch: 다른 화면이 만든 링크(data-wx-place·data-wx-product)도 '보였다'를 셈
 })();
