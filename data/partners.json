@@ -5,7 +5,8 @@
     {
       "id": "withus",
       "name": "위더스 WITHUS",
-      "logoAlt": "위더스 로고",
+      "logo": "img/partners/withus-ci-sq.png",
+      "logoAlt": "위더스 WITH US 로고",
       "since": "2026-12",
       "what": "주간 이벤트 경품 제품 협찬 (애니타월·애플패드·에코버핑타월·카보닉 유리타월)",
       "status": "current",

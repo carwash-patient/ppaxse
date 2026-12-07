@@ -98,6 +98,7 @@ p{text-wrap:pretty}
 .product .disclosure{color:#A85A16}
 .brand-card{display:flex;gap:10px;margin-bottom:8px}
 .brand-mark{font-size:16px;font-weight:900}
+.brand-mark.ci{width:56px;height:56px;padding:6px;background:#fff;border:1px solid var(--line);overflow:hidden}.brand-mark.ci img{width:100%;height:100%;object-fit:contain;display:block}
 .more{margin-top:8px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;color:var(--aqua);background:var(--card);font:inherit;font-size:13px;cursor:pointer}
 /* 2026-12-06 준비 중 화면: 내용은 흐리게, 안내 카드만 또렷하게. 주소 끝에 ?preview 를 붙이면 그대로 보임(운영자 확인용) */
 body.soon main.content{filter:blur(3.5px);opacity:.9;pointer-events:none;user-select:none}
@@ -584,6 +585,9 @@ async function loadThanks() {
     const mark = element('span','brand-mark',[...item.name.trim()][0]);
     mark.setAttribute('aria-hidden','true');
     const body = element('div');
+    // 브랜드 CI(정사각형 공식 로고)가 있으면 동그라미 안에 글자 대신 CI (2026-12-07)
+    const logoOk = typeof item.logo === 'string' && /^img\/partners\/[a-z0-9-]+\.(png|jpg|svg|webp)$/.test(item.logo);
+    if (logoOk) { const ci = document.createElement('img'); ci.src = item.logo; ci.alt = item.logoAlt || (item.name + ' 로고'); ci.width = 56; ci.height = 56; mark.replaceChildren(ci); mark.classList.add('ci'); mark.removeAttribute('aria-hidden'); }
     const tags = element('div','badges');
     tags.append(element('span','tag sp','이벤트 경품 제공'));
     if (item.status === 'current') tags.append(element('span','tag used','함께하는 중'));
