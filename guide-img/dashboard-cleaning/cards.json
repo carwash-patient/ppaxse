@@ -1,0 +1,67 @@
+{
+ "slug": "dashboard-cleaning",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "dashboard-cleaning-01.jpg",
+   "kind": "cover",
+   "head": "대시보드·실내 플라스틱 닦는 법 — 번들거림 없이 깔끔하게"
+  },
+  {
+   "file": "dashboard-cleaning-02.jpg",
+   "kind": "section",
+   "head": "대시보드 닦는 법 — 기본 순서"
+  },
+  {
+   "file": "dashboard-cleaning-03.jpg",
+   "kind": "section",
+   "head": "화면·버튼 주변은 물기 조심"
+  },
+  {
+   "file": "dashboard-cleaning-04.jpg",
+   "kind": "section",
+   "head": "번들거림은 왜 생길까요?"
+  },
+  {
+   "file": "dashboard-cleaning-05.jpg",
+   "kind": "section",
+   "head": "보호제, 쓸까 말까"
+  },
+  {
+   "file": "dashboard-cleaning-06.jpg",
+   "kind": "section",
+   "head": "보호제를 바르지 않는 곳"
+  },
+  {
+   "file": "dashboard-cleaning-07.jpg",
+   "kind": "section",
+   "head": "가죽이나 천으로 감싼 대시보드라면"
+  },
+  {
+   "file": "dashboard-cleaning-08.jpg",
+   "kind": "section",
+   "head": "피아노 블랙(반짝이는 검은 플라스틱) 닦기"
+  },
+  {
+   "file": "dashboard-cleaning-09.jpg",
+   "kind": "section",
+   "head": "손때가 많은 곳"
+  },
+  {
+   "file": "dashboard-cleaning-10.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "dashboard-cleaning-11.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "dashboard-cleaning-12.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

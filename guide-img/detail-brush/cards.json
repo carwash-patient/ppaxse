@@ -1,0 +1,67 @@
+{
+ "slug": "detail-brush",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "detail-brush-01.jpg",
+   "kind": "cover",
+   "head": "엠블럼·그릴·틈새 닦는 법 — 디테일 브러시 쓰는 요령"
+  },
+  {
+   "file": "detail-brush-02.jpg",
+   "kind": "section",
+   "head": "디테일 브러시란?"
+  },
+  {
+   "file": "detail-brush-03.jpg",
+   "kind": "section",
+   "head": "브러시 고르는 기준"
+  },
+  {
+   "file": "detail-brush-04.jpg",
+   "kind": "section",
+   "head": "엠블럼 청소·틈새 닦는 순서"
+  },
+  {
+   "file": "detail-brush-05.jpg",
+   "kind": "section",
+   "head": "그릴 청소, 조심할 곳"
+  },
+  {
+   "file": "detail-brush-06.jpg",
+   "kind": "section",
+   "head": "고압수 거리와 센서 주변"
+  },
+  {
+   "file": "detail-brush-07.jpg",
+   "kind": "section",
+   "head": "주유구·충전구 둘레"
+  },
+  {
+   "file": "detail-brush-08.jpg",
+   "kind": "section",
+   "head": "틈새에 하얀 자국이 남았다면"
+  },
+  {
+   "file": "detail-brush-09.jpg",
+   "kind": "section",
+   "head": "브러시 관리법"
+  },
+  {
+   "file": "detail-brush-10.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "detail-brush-11.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "detail-brush-12.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

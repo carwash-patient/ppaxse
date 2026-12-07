@@ -1,0 +1,62 @@
+{
+ "slug": "towel-by-use",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "towel-by-use-01.jpg",
+   "kind": "cover",
+   "head": "세차 타월 용도별로 나누기 — 도장·유리·휠·실내, 섞어 쓰면 생기는 문제"
+  },
+  {
+   "file": "towel-by-use-02.jpg",
+   "kind": "section",
+   "head": "세차 타월을 섞어 쓰면 생기는 문제"
+  },
+  {
+   "file": "towel-by-use-03.jpg",
+   "kind": "section",
+   "head": "세차 타월 구분 — 이렇게 나눠요"
+  },
+  {
+   "file": "towel-by-use-04.jpg",
+   "kind": "section",
+   "head": "극세사 타월 용도, 결로도 나눠요"
+  },
+  {
+   "file": "towel-by-use-05.jpg",
+   "kind": "section",
+   "head": "헷갈리지 않게 구분하는 법"
+  },
+  {
+   "file": "towel-by-use-06.jpg",
+   "kind": "section",
+   "head": "낡은 타월은 '내려 쓰기'"
+  },
+  {
+   "file": "towel-by-use-07.jpg",
+   "kind": "section",
+   "head": "세차 타월 세탁 요령"
+  },
+  {
+   "file": "towel-by-use-08.jpg",
+   "kind": "section",
+   "head": "모두 나누기 어렵다면"
+  },
+  {
+   "file": "towel-by-use-09.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "towel-by-use-10.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "towel-by-use-11.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}

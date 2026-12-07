@@ -1,0 +1,62 @@
+{
+ "slug": "roof-washing",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "roof-washing-01.jpg",
+   "kind": "cover",
+   "head": "차 지붕(루프) 닦는 법 — 키 큰 SUV·루프랙 있는 차"
+  },
+  {
+   "file": "roof-washing-02.jpg",
+   "kind": "section",
+   "head": "차 지붕 세차, 왜 맨 처음에 할까요?"
+  },
+  {
+   "file": "roof-washing-03.jpg",
+   "kind": "section",
+   "head": "손이 안 닿을 때 쓰는 방법"
+  },
+  {
+   "file": "roof-washing-04.jpg",
+   "kind": "section",
+   "head": "루프 세차 순서"
+  },
+  {
+   "file": "roof-washing-05.jpg",
+   "kind": "section",
+   "head": "루프랙·가로바가 있는 차"
+  },
+  {
+   "file": "roof-washing-06.jpg",
+   "kind": "section",
+   "head": "루프박스·자전거 거치대가 있는 차"
+  },
+  {
+   "file": "roof-washing-07.jpg",
+   "kind": "section",
+   "head": "루프랙·루프박스 있는 차, 자동세차는?"
+  },
+  {
+   "file": "roof-washing-08.jpg",
+   "kind": "section",
+   "head": "겨울, 지붕 위 눈과 얼음"
+  },
+  {
+   "file": "roof-washing-09.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "roof-washing-10.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "roof-washing-11.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
