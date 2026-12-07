@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "com.ppaxse.app",
       "sha256_cert_fingerprints": [
-        "5B:AC:45:76:DE:45:2E:31:4F:1E:B5:D0:78:B2:69:7E:28:C9:08:75:5B:34:E0:AC:28:AF:E1:6E:9C:EB:FB:E3"
+        "5B:AC:45:76:DE:45:2E:31:4F:1E:B5:D0:78:B2:69:7E:28:C9:08:75:5B:34:E0:AC:28:AF:E1:6E:9C:EB:FB:E3",
+        "8B:B9:EC:9C:C4:CD:00:C1:4D:0A:32:FC:C5:06:28:EA:E9:23:18:C1:C2:5C:2C:B3:65:4F:60:22:DE:F6:88:EB"
       ]
     }
   }
