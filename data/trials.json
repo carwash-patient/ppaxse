@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-07 20:40",
- "built": "2026-12-07 20:27",
+ "updated": "2026-12-07 20:50",
+ "built": "2026-12-07 20:51",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -337,6 +337,28 @@
    "source": "똑똑리워드 캠페인 페이지",
    "checked": "2026-12-07 20:40",
    "img": "data/trials-img/lupes-bigfoot-icheon-20261210"
+  },
+  {
+   "id": "carbo-yamamoto-20261123",
+   "brand": "야마모토 세차 (오사카 CARBO)",
+   "account": "detailing_carbo",
+   "title": "야마모토 세차 카샴푸·케미컬 체험단",
+   "category": "세차용품",
+   "type": "배송형",
+   "item": "카 샴푸 3종(중성·약알칼리·발수 샴푸), 타이어 코팅제, 철분 제거제, 유리 세정제, 버그킬러",
+   "start": "2026-11-23",
+   "end": "2026-12-07",
+   "announce": "2026-12-14",
+   "announce_how": "인스타 발표(추첨)",
+   "people": 2,
+   "channel": "인스타",
+   "how": "체험단 모집 릴스 시청 → 계정 팔로우 → 게시물 공유 → 댓글로 '야마모토 세차' 남기기",
+   "condition": "추첨으로 2명 선정. 크리스마스 전까지 받아 볼 수 있게 준비한다고 안내",
+   "apply": "https://www.instagram.com/p/DgESEm8kmNl/",
+   "post": "https://www.instagram.com/p/DgESEm8kmNl/",
+   "source": "인스타그램 @detailing_carbo",
+   "checked": "2026-12-07 20:50",
+   "img": "data/trials-img/carbo-yamamoto-20261123"
   }
  ]
 }
