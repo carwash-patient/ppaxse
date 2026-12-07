@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-07 20:20",
- "built": "2026-12-07 20:02",
+ "updated": "2026-12-07 20:40",
+ "built": "2026-12-07 20:27",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -326,9 +326,7 @@
    "region": "경기 이천시 백사면 청백리로 98 (모전리)",
    "item": "루페스 셀프 세차 개러지 3시간 이용권",
    "start": "2026-12-07",
-   "end": "2026-12-10",
-   "announce": "2026-12-11",
-   "announce_how": "똑똑리워드 발표",
+   "end": "2026-12-11",
    "people": 1,
    "channel": "네이버 블로그",
    "mission": "방문 체험 후 네이버 블로그 리뷰",
@@ -337,7 +335,8 @@
    "apply": "https://ddok.it/campaigns/09b1c85e-fc18-4bb9-a5d5-d376d5eaa049",
    "post": "https://ddok.it/campaigns/09b1c85e-fc18-4bb9-a5d5-d376d5eaa049",
    "source": "똑똑리워드 캠페인 페이지",
-   "checked": "2026-12-07 20:20"
+   "checked": "2026-12-07 20:40",
+   "img": "data/trials-img/lupes-bigfoot-icheon-20261210"
   }
  ]
 }
