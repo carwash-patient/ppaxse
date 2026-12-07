@@ -481,14 +481,16 @@ def build_guides():
     os.makedirs(os.path.join(ROOT, 'guide'), exist_ok=True)
     with open(os.path.join(ROOT, 'guide', 'search.json'), 'w', encoding='utf-8') as f:
         json.dump({p['slug']: p['text'] for p in posts}, f, ensure_ascii=False, separators=(',', ':'))
-    body = ('<div class="gsearch"><input type="search" id="gQ" placeholder="🔍 궁금한 단어로 글 찾기 (예: 유막, 철분)" '
+    sbox = ('<div class="gsearch"><input type="search" id="gQ" placeholder="🔍 궁금한 단어로 글 찾기 (예: 유막, 철분)" '
             'aria-label="세차 가이드 검색" autocomplete="off" enterkeyhint="search"><button type="button" id="gQx" aria-label="검색어 지우기" hidden>✕</button></div>'
             '<p class="gq-msg" id="gQmsg" hidden></p>')
+    body = ''
     cats = [c for c in CATEGORY_CLS if any(p['category'] == c for p in posts)]
     cats += sorted({p['category'] for p in posts if p['category'] and p['category'] not in CATEGORY_CLS})
     if len(cats) > 1:
         body += '<div class="chips" id="gChips"><button type="button" class="on" data-c="">전체</button>' + ''.join(
             f'<button type="button" data-c="{esc(c)}">{esc(c)}</button>' for c in cats) + '</div>'
+    body += sbox   # 검색란은 분류 캡슐 밑 (대표 지시 2026-12-07)
     if pinned:
         body += '<div class="gsec">🔰 처음이라면 이것부터</div><ul class="glist">' + ''.join(
             guide_item(i + 1, p, True) for i, p in enumerate(pinned)) + '</ul>'
