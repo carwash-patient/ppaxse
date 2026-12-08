@@ -326,6 +326,18 @@ textarea.af-input{height:74px;padding:11px 14px;resize:none;line-height:1.5}
 .dp-btn.ghost{background:rgba(38,43,51,.042);border:1px solid rgba(38,43,51,.08);color:#262B33}
 .write-review-btn{width:100%;min-height:50px;border:2px dashed rgba(150,170,60,.32);border-radius:15px;background:transparent;color:var(--sky);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
 
+/* 주유소 오늘 기름값 (오피넷, 2026-12-08 대표 결정 A안: 상세창에만) */
+.fuel{margin:0 0 14px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.fuel-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#262B33}
+.fuel-h small{font-weight:600;font-size:12px;color:var(--muted)}
+.fuel-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.fuel-i{padding:10px 4px;border-radius:12px;background:rgba(38,43,51,.05);text-align:center;min-width:0}
+.fuel-i.g{background:rgba(181,201,95,.18)}
+.fuel-i span{display:block;font-size:12px;color:var(--muted)}
+.fuel-i b{display:block;font-size:18px;font-weight:900;color:#262B33;margin-top:2px}
+.fuel-i em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);opacity:.8;margin-top:2px}
+.fuel-f{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.fuel-f a{color:inherit}
 /* 정보 확인 · 출처 */
 .dp-check{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 14px;font-size:12px;color:var(--muted)}
 .dp-check b{color:#2E7D4F;font-weight:900}
@@ -965,6 +977,43 @@ function dpHead(p) {
     <div class="dp-addr"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#pin"/></svg> ${esc(p.addr)}</div>
   </div>`;
 }
+// ── 주유소 오늘 기름값 (한국석유공사 오피넷, 2026-12-08 대표 결정) ──
+// 상세창을 열 때만 서버 함수(fuel-price)에 물어봄. 서버가 3시간 동안 저장해 두고, 오피넷 하루 한도도 지킴
+// 받아 오지 못하거나 오피넷에 없는 곳이면 칸을 아예 안 보여줌. 가격은 바꾸지 않고 그대로 표시 (출처 표시 필수)
+const FUEL_NAMES = { B027:'휘발유', D047:'경유', B034:'고급휘발유', K015:'LPG' };
+const fuelMemo = {};
+function isGasPlace(p) { return /주유소|충전소/.test(p.name || ''); }
+function fuelTime(d, t) {
+  if(!d || d.length < 8) return '';
+  const now = new Date(), today = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  if(d !== today) return `${+d.slice(4,6)}/${+d.slice(6,8)}`;
+  const h = +(t || '').slice(0,2), m = (t || '').slice(2,4);
+  return isNaN(h) ? '오늘' : `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${m}`;
+}
+function renderFuel(id, r) {
+  const el = document.getElementById('dpFuel');
+  if(!el || activeId !== id) return;
+  const list = (r && r.ok && r.prices || []).filter(x => FUEL_NAMES[x.c] && x.p > 0)
+    .sort((a, b) => Object.keys(FUEL_NAMES).indexOf(a.c) - Object.keys(FUEL_NAMES).indexOf(b.c)).slice(0, 3);
+  if(!list.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="fuel">
+    <div class="fuel-h"><span>⛽ 오늘 기름값</span><small>오피넷</small></div>
+    <div class="fuel-g" style="grid-template-columns:repeat(${list.length},1fr)">${list.map((x, k) =>
+      `<div class="fuel-i${k ? '' : ' g'}"><span>${FUEL_NAMES[x.c]}</span><b>${x.p.toLocaleString('ko-KR')}</b><em>${esc(fuelTime(x.d, x.t))}</em></div>`).join('')}</div>
+    <div class="fuel-f">원/L · 주유소가 값을 바꾼 직후엔 실제와 다를 수 있어요<br>출처: 한국석유공사 오피넷</div>
+  </div>`;
+}
+async function loadFuel(p) {
+  if(fuelMemo[p.id]) return renderFuel(p.id, fuelMemo[p.id]);
+  if(!window.PPX || !PPX.db || !PPX.db.functions) return;
+  try {
+    const { data, error } = await PPX.db.functions.invoke('fuel-price', { body: { id: p.id } });
+    if(error) return;
+    if(data && data.ok) fuelMemo[p.id] = data;
+    renderFuel(p.id, data);
+  } catch(e) { /* 기름값이 없어도 상세창은 그대로 */ }
+}
+
 function openDetail(id) {
   activeId = id;
   const p = places.find(x => x.id===id);
@@ -1022,6 +1071,7 @@ function openDetail(id) {
     ${dpHead(p)}
     ${typesOf(p).every(t => t === 'wash') ? `<div class="dp-more" style="margin:-4px 0 12px;text-align:left;color:#9A4F12">🔍 어떤 세차장인지 확인하고 있어요. 곧 구분될 예정이에요.<br>다녀오셨다면 <b>정보 추가하기</b>에서 종류를 골라 주세요!</div>` : ''}
     <div class="dp-check" id="dpCheck">${checked}</div>
+    ${isGasPlace(p) ? `<div id="dpFuel"></div>` : ''}
     <div class="dp-badges">
       ${p.foam?'<span class="badge b">💨 폼건</span>':''}
       ${p.under?'<span class="badge b">⬇️ 하부세차</span>':''}
@@ -1060,6 +1110,7 @@ function openDetail(id) {
       <a class="naver-btn" href="https://map.naver.com/p/search/${encodeURIComponent(p.name + ' ' + p.region)}" target="_blank" rel="noopener noreferrer"><span class="n">N</span>네이버에서 리뷰 보기 <span class="s">네이버 지도로 이동</span></a>
     </div>`;
   loadComments(p.id);
+  if(isGasPlace(p)) loadFuel(p);
 
   document.getElementById('detailPanel').classList.add('open');
   if(sheetState !== 'hidden') sheetBeforeDetail = sheetState;
