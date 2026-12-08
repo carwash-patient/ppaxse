@@ -120,6 +120,12 @@ body:not(.soon) .soon-box{display:none}
 .topbar-title{margin:0 0 0 auto;display:block;font-family:'Black Han Sans',sans-serif;font-size:17px;font-weight:400;color:#3F4C10;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .topbar-title em{color:inherit;font-style:normal}
 .content{padding-top:84px}
+/* 실사진 (2026-12-08 대표 "올려", 사진 빡시 AI 제작 21장) */
+.detail .lead{font-weight:800;color:#262B33;margin-bottom:4px}
+.photo-note{margin-top:12px;font-size:11px;color:var(--muted)}
+.tile{min-height:0}
+.step-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:8px;background:#E9E6DD}
+.tile-photo{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-bottom:4px;background:#E9E6DD}
 </style>
 </head>
 <body>
@@ -140,61 +146,69 @@ body:not(.soon) .soon-box{display:none}
 <section id="panel-start" role="tabpanel" aria-labelledby="tab-start">
   <p class="intro">처음엔 3가지면 충분해요. 셀프세차장 고압수로 흙먼지를 먼저 헹군 뒤 쓰면 돼요. 나머지는 "이게 아쉽다" 싶을 때 하나씩 더해요.</p>
   <ol class="steps">
-    <li class="step"><span class="step-num" aria-hidden="true">1</span><div><h2>처음 살 때 — 이 3가지</h2><p>카샴푸 · 세차 미트 · 드라잉 타월<br>미트로 닦기 전에 고압수로 흙먼지를 먼저 헹궈요. 카샴푸는 개인 용품을 쓸 수 있는 세차장에서 쓰고, 큰 타월로 물기를 빨리 닦아요.</p><div class="guides"><a class="guide-link" href="guide/car-wash-supplies/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>세차용품 기본 구성</a><a class="guide-link" href="guide/drying-towel/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>드라잉 타월</a><a class="guide-link pick" href="#use/mitt"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#goods"/></svg>세차 미트 고르기</a></div></div></li>
-    <li class="step"><span class="step-num" aria-hidden="true">2</span><div><h2>그다음 있으면 편한 것</h2><p>버킷 2개·그릿가드 · 휠 솔 · 유리용·실내용 타월<br>휠 도구와 차체 도구는 꼭 따로 써요.</p><div class="guides"><a class="guide-link" href="guide/car-wash-supplies/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>버킷 2개 쓰는 이유</a><a class="guide-link" href="guide/wheel-tire-cleaning/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>휠 세척 순서</a><a class="guide-link pick" href="#use/towel"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#goods"/></svg>유리·버핑 타월 고르기</a></div></div></li>
-    <li class="step"><span class="step-num" aria-hidden="true">3</span><div><h2>익숙해지면 더하는 것</h2><p>왁스·코팅제 · 철분·타르 제거제 · 유막 제거제<br>필요한 오염이 생겼을 때 하나씩 골라요.</p><div class="guides"><a class="guide-link" href="guide/liquid-vs-paste-wax/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>물왁스·고체왁스</a><a class="guide-link" href="#dirt"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#arrow"/></svg>오염별로 찾기</a></div></div></li>
+    <li class="step"><span class="step-num" aria-hidden="true">1</span><div><img class="step-photo" src="img/goods/start-1.jpg" alt="" loading="lazy" width="1200" height="675"><h2>처음 살 때 — 이 3가지</h2><p>카샴푸 · 세차 미트 · 드라잉 타월<br>미트로 닦기 전에 고압수로 흙먼지를 먼저 헹궈요. 카샴푸는 개인 용품을 쓸 수 있는 세차장에서 쓰고, 큰 타월로 물기를 빨리 닦아요.</p><div class="guides"><a class="guide-link" href="guide/car-wash-supplies/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>세차용품 기본 구성</a><a class="guide-link" href="guide/drying-towel/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>드라잉 타월</a><a class="guide-link pick" href="#use/mitt"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#goods"/></svg>세차 미트 고르기</a></div></div></li>
+    <li class="step"><span class="step-num" aria-hidden="true">2</span><div><img class="step-photo" src="img/goods/start-2.jpg" alt="" loading="lazy" width="1200" height="675"><h2>그다음 있으면 편한 것</h2><p>버킷 2개·그릿가드 · 휠 솔 · 유리용·실내용 타월<br>휠 도구와 차체 도구는 꼭 따로 써요.</p><div class="guides"><a class="guide-link" href="guide/car-wash-supplies/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>버킷 2개 쓰는 이유</a><a class="guide-link" href="guide/wheel-tire-cleaning/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>휠 세척 순서</a><a class="guide-link pick" href="#use/towel"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#goods"/></svg>유리·버핑 타월 고르기</a></div></div></li>
+    <li class="step"><span class="step-num" aria-hidden="true">3</span><div><img class="step-photo" src="img/goods/start-3.jpg" alt="" loading="lazy" width="1200" height="675"><h2>익숙해지면 더하는 것</h2><p>왁스·코팅제 · 철분·타르 제거제 · 유막 제거제<br>필요한 오염이 생겼을 때 하나씩 골라요.</p><div class="guides"><a class="guide-link" href="guide/liquid-vs-paste-wax/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>물왁스·고체왁스</a><a class="guide-link" href="#dirt"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#arrow"/></svg>오염별로 찾기</a></div></div></li>
   </ol>
   <p class="intro" style="margin-top:12px">처음 가는 날이라면 <a class="guide-link" href="guide/self-wash-first-time/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>셀프세차장 처음 가는 날</a></p>
+  <p class="photo-note">사진은 이해를 돕기 위한 AI 예시 이미지예요.</p>
 </section>
 <section id="panel-use" role="tabpanel" aria-labelledby="tab-use" hidden>
   <h2 class="panel-title">용도별로 고르기</h2>
   <div class="tile-grid"><button class="tile" type="button" aria-expanded="false" aria-controls="use-detail-0">
-  <span class="tile-icon" aria-hidden="true">🫧</span><span><strong>프리워시</strong><small>문지르기 전에 먼지 불리기 · 차 표면별로 달라요</small></span>
+  <img class="tile-photo" src="img/goods/use-prewash.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>프리워시</strong></span>
 </button>
 <div class="detail" id="use-detail-0" hidden>
+  <p class="lead">문지르기 전에 먼지 불리기 · 차 표면별로 달라요</p>
   <p>물이나 프리워시로 겉먼지를 먼저 느슨하게 만들어요. 본세차 전에 헹궈 내면 미트에 묻는 모래를 줄일 수 있어요.</p><p class="tip"><b>처음이라면</b> 고압수로 충분히 헹구는 것부터 시작해 보세요.</p>
   <div class="guides"><a class="guide-link" href="guide/car-wash-supplies/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>세차용품 준비 가이드</a></div><div data-use="프리워시" hidden></div>
 </div>
 <button class="tile" type="button" aria-expanded="false" aria-controls="use-detail-1">
-  <span class="tile-icon" aria-hidden="true">🧴</span><span><strong>카샴푸</strong><small>산성·중성·알칼리, 쓰임새가 달라요</small></span>
+  <img class="tile-photo" src="img/goods/use-shampoo.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>카샴푸</strong></span>
 </button>
 <div class="detail" id="use-detail-1" hidden>
+  <p class="lead">산성·중성·알칼리, 쓰임새가 달라요</p>
   <p>카샴푸는 도장에 묻은 오염을 씻고 미트가 부드럽게 움직이도록 도와줘요. 평소 세차에는 중성, 기름기·벌레 자국처럼 찌든 때에는 알칼리성, 물때에는 산성 제품을 주로 써요. 산성·알칼리는 왁스·코팅을 약하게 할 수 있어 표면과 사용법을 꼭 확인해요.</p><p class="tip"><b>처음이라면</b> 중성 카샴푸의 표시 희석비부터 따라 보세요.</p>
   <div class="guides"><a class="guide-link" href="guide/car-wash-supplies/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>세차용품 준비 가이드</a></div><div data-use="카샴푸" hidden></div>
 </div>
 <button class="tile" data-key="mitt" type="button" aria-expanded="false" aria-controls="use-detail-2">
-  <span class="tile-icon" aria-hidden="true">🧤</span><span><strong>세차 미트</strong><small>셔닐·극세사·양모, 무엇을 쓸까</small></span>
+  <img class="tile-photo" src="img/goods/use-mitt.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>세차 미트</strong></span>
 </button>
 <div class="detail" id="use-detail-2" hidden>
+  <p class="lead">셔닐·극세사·양모, 무엇을 쓸까</p>
   <p>미트는 샴푸 물을 머금어 도장면을 부드럽게 닦는 도구예요. 셔닐(굵은 털 뭉치)은 물을 많이 머금고, 극세사는 관리가 쉽고, 양모는 부드럽지만 세탁·건조가 까다로워요. 패널을 닦을 때마다 묻은 모래를 헹궈 주세요.</p><p class="tip"><b>처음이라면</b> 관리하기 쉬운 극세사 미트 한 장부터 써 보세요.</p>
   <div data-sp="use-mitt" hidden></div>
   <div class="guides"><a class="guide-link" href="guide/car-wash-supplies/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>세차용품 준비 가이드</a></div><div data-use="세차 미트" hidden></div>
 </div>
 <button class="tile" type="button" aria-expanded="false" aria-controls="use-detail-3">
-  <span class="tile-icon" aria-hidden="true">🪣</span><span><strong>버킷·그릿가드</strong><small>버킷이 왜 2개, 가드는 왜 필요?</small></span>
+  <img class="tile-photo" src="img/goods/use-bucket.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>버킷·그릿가드</strong></span>
 </button>
 <div class="detail" id="use-detail-3" hidden>
+  <p class="lead">버킷이 왜 2개, 가드는 왜 필요?</p>
   <p>한 통은 샴푸 물, 다른 통은 미트 헹굼에 써요. 그릿가드는 바닥에 가라앉은 오염과 미트가 다시 닿는 일을 줄여요.</p><p class="tip"><b>처음이라면</b> 버킷 두 개를 구분해서 놓고 써 보세요.</p>
   <div class="guides"><a class="guide-link" href="guide/car-wash-supplies/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>세차용품 준비 가이드</a></div><div data-use="버킷·그릿가드" hidden></div>
 </div>
 <button class="tile" type="button" aria-expanded="false" aria-controls="use-detail-4">
-  <span class="tile-icon" aria-hidden="true">🖌️</span><span><strong>세차솔·브러시</strong><small>디테일 워시용 브러시 종류</small></span>
+  <img class="tile-photo" src="img/goods/use-brush.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>세차솔·브러시</strong></span>
 </button>
 <div class="detail" id="use-detail-4" hidden>
+  <p class="lead">디테일 워시용 브러시 종류</p>
   <p>가는 브러시는 엠블럼이나 틈새처럼 손이 닿기 어려운 곳을 닦을 때 편해요. 휠에 쓴 브러시는 도장용과 나눠요.</p><p class="tip"><b>처음이라면</b> 부드러운 브러시로 눈에 덜 띄는 곳부터 가볍게 닦아 보세요.</p>
   <div class="guides"><a class="guide-link" href="guide/foam-brush/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>세차장 솔 사용법</a></div><div data-use="세차솔·브러시" hidden></div>
 </div>
 <button class="tile" type="button" aria-expanded="false" aria-controls="use-detail-5">
-  <span class="tile-icon" aria-hidden="true">🛞</span><span><strong>휠·타이어 클리너</strong><small>중성·철분 제거·산성, 무엇이 다를까</small></span>
+  <img class="tile-photo" src="img/goods/use-wheel.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>휠·타이어 클리너</strong></span>
 </button>
 <div class="detail" id="use-detail-5" hidden>
+  <p class="lead">중성·철분 제거·산성, 무엇이 다를까</p>
   <p>휠에는 브레이크 분진이, 타이어에는 도로 오염이 붙어요. 중성은 평소 세척용, 철분 제거형은 브레이크 쇳가루를 녹이는 용도, 산성은 찌든 때에 강하지만 휠 마감을 상하게 할 수 있어 조심해서 써요. 내 휠 재질에 써도 되는지 먼저 확인해요.</p><p class="tip"><b>처음이라면</b> 식은 휠에 사용 가능한 중성 제품부터 살펴보세요.</p>
   <div class="guides"><a class="guide-link" href="guide/wheel-tire-cleaning/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>휠·타이어 세정</a><a class="guide-link" href="guide/tire-shine/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>타이어 광택제</a></div><div data-use="휠·타이어 클리너" hidden></div>
 </div>
 <button class="tile" data-key="towel" type="button" aria-expanded="false" aria-controls="use-detail-6">
-  <span class="tile-icon" aria-hidden="true">🧺</span><span><strong>타월 종류</strong><small>물기·유리·버핑, 상황마다 따로</small></span>
+  <img class="tile-photo" src="img/goods/use-towel.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>타월 종류</strong></span>
 </button>
 <div class="detail" id="use-detail-6" hidden>
+  <p class="lead">물기·유리·버핑, 상황마다 따로</p>
   <p>타월은 쓰는 곳마다 따로 둬요. 지금 내 상황에 맞는 줄을 보세요.</p>
   <div class="sit"><h4>💧 차체에 물기가 많이 남아요</h4><p>물을 많이 머금는 큰 드라잉 타월로 눌러 닦아요. 물기를 빨리 닦을수록 물자국이 덜 생겨요.</p>
     <div class="guides"><a class="guide-link" href="guide/drying-towel/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>드라잉 타월 고르기</a></div></div>
@@ -207,90 +221,103 @@ body:not(.soon) .soon-box{display:none}
   <div data-use="타월 종류" hidden></div>
 </div>
 <button class="tile" data-key="wax" type="button" aria-expanded="false" aria-controls="use-detail-7">
-  <span class="tile-icon" aria-hidden="true">✨</span><span><strong>왁스·코팅제</strong><small>물왁스·고체왁스·셀프 코팅</small></span>
+  <img class="tile-photo" src="img/goods/use-wax.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>왁스·코팅제</strong></span>
 </button>
 <div class="detail" id="use-detail-7" hidden>
+  <p class="lead">물왁스·고체왁스·셀프 코팅</p>
   <p>왁스와 코팅제는 세차 뒤 표면을 관리하는 용품이에요. 물기가 있어도 되는지, 마른 뒤에 바르는지 제품마다 달라요.</p><p class="tip"><b>처음이라면</b> 사용 조건이 맞는 쉬운 제품 하나를 골라 얇게 발라 보세요.</p>
   <div data-sp="use-wax" hidden></div>
   <div class="guides"><a class="guide-link" href="guide/liquid-vs-paste-wax/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>물왁스·고체왁스</a><a class="guide-link" href="guide/wet-coating/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>물기 있는 차에 코팅</a><a class="guide-link" href="guide/diy-paint-coating/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>셀프 도장 코팅</a></div><div data-use="왁스·코팅제" hidden></div>
 </div>
 <button class="tile" data-key="glass" type="button" aria-expanded="false" aria-controls="use-detail-8">
-  <span class="tile-icon" aria-hidden="true">🪟</span><span><strong>유리</strong><small>세정제·유막 제거·발수 코팅</small></span>
+  <img class="tile-photo" src="img/goods/use-glass.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>유리</strong></span>
 </button>
 <div class="detail" id="use-detail-8" hidden>
+  <p class="lead">세정제·유막 제거·발수 코팅</p>
   <p>유리 세정은 먼지나 손자국을 씻는 일이고, 유막 제거와 발수 코팅은 각기 다른 작업이에요. 유리 상태에 맞춰 순서를 정해요.</p><p class="tip"><b>처음이라면</b> 유리 세정제와 전용 타월로 먼저 닦아 보세요.</p>
   <div data-sp="use-glass" hidden></div>
   <div class="guides"><a class="guide-link" href="guide/glass-oil-film-water-repellent/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>유막 제거·발수 코팅</a></div><div data-use="유리" hidden></div>
 </div>
 <button class="tile" data-key="inside" type="button" aria-expanded="false" aria-controls="use-detail-9">
-  <span class="tile-icon" aria-hidden="true">🧽</span><span><strong>실내</strong><small>플라스틱·가죽·패브릭, 소재별로</small></span>
+  <img class="tile-photo" src="img/goods/use-interior.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>실내</strong></span>
 </button>
 <div class="detail" id="use-detail-9" hidden>
+  <p class="lead">플라스틱·가죽·패브릭, 소재별로</p>
   <p>실내는 부드러운 솔이나 청소기로 먼지를 걷고, 소재에 맞는 세정제로 남은 오염을 닦아요. 전자장치나 이음새에 세정액이 고이지 않게 해요.</p><p class="tip"><b>처음이라면</b> 눈에 덜 띄는 곳에 적은 양으로 먼저 확인해 보세요.</p>
   <div data-sp="use-inside" hidden></div>
   <div class="guides"><a class="guide-link" href="guide/interior-cleaning/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>차량 실내 청소</a><a class="guide-link" href="guide/leather-seat-care/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>가죽 시트 관리</a></div><div data-use="실내" hidden></div>
 </div></div>
+  <p class="photo-note">사진은 이해를 돕기 위한 AI 예시 이미지예요.</p>
 </section>
 <section id="panel-dirt" role="tabpanel" aria-labelledby="tab-dirt" hidden>
   <h2 class="panel-title">오염별로 고르기</h2>
   <div class="tile-grid"><button class="tile" type="button" aria-expanded="false" aria-controls="dirt-detail-0">
-  <span class="tile-icon" aria-hidden="true">🐦</span><span><strong>새똥</strong><small>빨리, 불려서</small></span>
+  <img class="tile-photo" src="img/goods/dirt-bird.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>새똥</strong></span>
 </button>
 <div class="detail" id="dirt-detail-0" hidden>
+  <p class="lead">빨리, 불려서</p>
   <p>물에 적신 부드러운 타월을 잠깐 얹어요. 오염이 느슨해지면 들어 올리듯 걷고 물로 헹궈요. 자국이 남으면 가이드에서 다음 조치를 확인해요.</p><p class="tip"><b>주의할 점</b> 마른 상태로 긁거나 문지르면 도장이 긁힐 수 있어요.</p>
   <div class="guides"><a class="guide-link" href="guide/bird-droppings-sap-bugs/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>새똥·수액·벌레 자국 제거</a></div>
 </div>
 <button class="tile" data-key="bug" type="button" aria-expanded="false" aria-controls="dirt-detail-1">
-  <span class="tile-icon" aria-hidden="true">🦟</span><span><strong>벌레 자국</strong><small>여름 고속도로 뒤</small></span>
+  <img class="tile-photo" src="img/goods/dirt-bug.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>벌레 자국</strong></span>
 </button>
 <div class="detail" id="dirt-detail-1" hidden>
+  <p class="lead">여름 고속도로 뒤</p>
   <p>표면을 식히고 물로 먼저 불려요. 남은 곳은 사용 가능한 전용 세정제를 표시대로 써요. 자국이 느슨해지면 물로 헹궈요.</p><p class="tip"><b>주의할 점</b> 세정제가 뜨거운 도장 위에서 마르지 않도록 해요.</p>
   <div data-sp="dirt-bug" hidden></div>
   <div class="guides"><a class="guide-link" href="guide/bird-droppings-sap-bugs/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>새똥·수액·벌레 자국 제거</a></div>
 </div>
 <button class="tile" type="button" aria-expanded="false" aria-controls="dirt-detail-2">
-  <span class="tile-icon" aria-hidden="true">💧</span><span><strong>물때·물자국</strong><small>하얀 점·동그란 얼룩</small></span>
+  <img class="tile-photo" src="img/goods/dirt-water.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>물때·물자국</strong></span>
 </button>
 <div class="detail" id="dirt-detail-2" hidden>
+  <p class="lead">하얀 점·동그란 얼룩</p>
   <p>먼지를 먼저 씻고 물기를 닦아 상태를 봐요. 남은 얼룩은 표면에 맞는 전용 제품으로 작은 구역부터 다뤄요. 표시대로 헹궈요.</p><p class="tip"><b>주의할 점</b> 산성 제품을 오래 두거나 연마제로 세게 문지르지 마세요.</p>
   <div class="guides"><a class="guide-link" href="guide/water-spots/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>물자국 제거</a></div>
 </div>
 <button class="tile" type="button" aria-expanded="false" aria-controls="dirt-detail-3">
-  <span class="tile-icon" aria-hidden="true">🧲</span><span><strong>철분(쇳가루)</strong><small>오돌토돌·주황색 점</small></span>
+  <img class="tile-photo" src="img/goods/dirt-iron.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>철분(쇳가루)</strong></span>
 </button>
 <div class="detail" id="dirt-detail-3" hidden>
+  <p class="lead">오돌토돌·주황색 점</p>
   <p>일반 세차로 겉오염을 씻어요. 식은 표면에 사용 가능한 철분 제거제를 표시대로 써요. 물로 충분히 헹궈요.</p><p class="tip"><b>주의할 점</b> 도장과 휠 마감에 사용 가능한지 먼저 확인하고 약제를 말리지 마세요.</p>
   <div class="guides"><a class="guide-link" href="guide/iron-tar-remover/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>철분·타르 제거</a></div>
 </div>
 <button class="tile" type="button" aria-expanded="false" aria-controls="dirt-detail-4">
-  <span class="tile-icon" aria-hidden="true">⚫</span><span><strong>타르·아스팔트</strong><small>차 옆 아래 검은 점</small></span>
+  <img class="tile-photo" src="img/goods/dirt-tar.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>타르·아스팔트</strong></span>
 </button>
 <div class="detail" id="dirt-detail-4" hidden>
+  <p class="lead">차 옆 아래 검은 점</p>
   <p>먼지를 씻은 뒤 검은 점만 찾아요. 타르 제거제를 제품 안내대로 국소 사용해요. 잔여물을 씻어 내요.</p><p class="tip"><b>주의할 점</b> 플라스틱·고무에도 사용 가능한 제품인지 확인하고 세게 문지르지 마세요.</p>
   <div class="guides"><a class="guide-link" href="guide/iron-tar-remover/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>철분·타르 제거</a></div>
 </div>
 <button class="tile" type="button" aria-expanded="false" aria-controls="dirt-detail-5">
-  <span class="tile-icon" aria-hidden="true">🌲</span><span><strong>나무 수액·송진</strong><small>끈적한 방울</small></span>
+  <img class="tile-photo" src="img/goods/dirt-sap.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>나무 수액·송진</strong></span>
 </button>
 <div class="detail" id="dirt-detail-5" hidden>
+  <p class="lead">끈적한 방울</p>
   <p>먼지부터 헹군 뒤 물에 적셔 상태를 봐요. 남은 수액은 도장에 사용 가능한 전용 제품으로 조금씩 제거해요. 처리한 부분을 씻어요.</p><p class="tip"><b>주의할 점</b> 굳은 덩어리를 손톱이나 딱딱한 도구로 긁지 마세요.</p>
   <div class="guides"><a class="guide-link" href="guide/bird-droppings-sap-bugs/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>새똥·수액·벌레 자국 제거</a></div>
 </div>
 <button class="tile" data-key="oilfilm" type="button" aria-expanded="false" aria-controls="dirt-detail-6">
-  <span class="tile-icon" aria-hidden="true">🌧️</span><span><strong>유막</strong><small>비 오는 밤 앞이 번질 때</small></span>
+  <img class="tile-photo" src="img/goods/dirt-oilfilm.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>유막</strong></span>
 </button>
 <div class="detail" id="dirt-detail-6" hidden>
+  <p class="lead">비 오는 밤 앞이 번질 때</p>
   <p>유리를 세정해 모래나 먼지를 씻어요. 유리에 맞는 유막 제거제를 제품 표시대로 써요. 잔여물을 충분히 씻고 와이퍼도 확인해요.</p><p class="tip"><b>주의할 점</b> 코팅된 유리와 특수 유리는 연마 제품 사용 가능 여부를 먼저 확인해요.</p>
   <p class="sp-link"><a href="#use/towel">🪟 닦을 땐 유리 전용 타월 → 타월 종류에서 보기</a></p>
   <div class="guides"><a class="guide-link" href="guide/glass-oil-film-water-repellent/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>유막 제거·발수 코팅</a></div>
 </div>
 <button class="tile" type="button" aria-expanded="false" aria-controls="dirt-detail-7">
-  <span class="tile-icon" aria-hidden="true">🧂</span><span><strong>제설제(염화칼슘)</strong><small>겨울 하부·휠</small></span>
+  <img class="tile-photo" src="img/goods/dirt-salt.jpg" alt="" loading="lazy" width="800" height="800"><span><strong>제설제(염화칼슘)</strong></span>
 </button>
 <div class="detail" id="dirt-detail-7" hidden>
+  <p class="lead">겨울 하부·휠</p>
   <p>영상 기온에 세차할 수 있을 때 하부와 휠 주변을 물로 헹궈요. 바깥 표면을 세차하고 남은 세정액을 씻어 내요. 문틈과 고무 몰딩 물기를 닦아요.</p><p class="tip"><b>주의할 점</b> 영하에는 문틈·잠금장치가 얼 수 있어요. 추운 날엔 실내 세차장을 찾거나, 기온이 영상이고 물이 얼지 않는 때에 해요.</p>
   <div class="guides"><a class="guide-link" href="guide/indoor-self-wash/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>실내 셀프세차장</a><a class="guide-link" href="guide/underbody-wash/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>하부 세차</a><a class="guide-link" href="guide/winter-self-wash/"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg>겨울 셀프세차</a></div>
 </div></div>
+  <p class="photo-note">사진은 이해를 돕기 위한 AI 예시 이미지예요.</p>
 </section>
 <section id="panel-thanks" role="tabpanel" aria-labelledby="tab-thanks" hidden>
   <h2 class="panel-title">빡세와 함께한 브랜드</h2>
