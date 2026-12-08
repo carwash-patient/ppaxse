@@ -136,7 +136,7 @@ def app_title(h1=False):
     return f'<{tag} class="ttl">📖 세차 가이드</{tag}>'
 
 
-def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=None, ttl_h1=False):
+def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=None, ttl_h1=False, teal=False):
     url = f"{SITE}/{quote(path)}"
     depth = path.count('/')  # 'wash/인천/' → 2
     up = '../' * depth
@@ -169,7 +169,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 <link rel="icon" href="{up}icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="{up}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}css/seo.css?v=20261207s">{APP_FONT if bnav else ''}
+<link rel="stylesheet" href="{up}css/seo.css?v=20261207s">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}
 {ld}
 </head>
 <body{' class="has-bnav"' if bnav else ''}>
@@ -531,7 +531,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 </script>'''
     write('guide/', page('guide/', '세차 가이드 - 셀프세차 방법·순서·꿀팁 | 빡세',
                          '셀프세차 순서, 계절별 세차 방법, 세차장 고르는 법까지. 세차하는 사람들이 직접 쓰는 세차 가이드.',
-                         body, (), bnav=True, ttl_h1=True))
+                         body, (), bnav=True, ttl_h1=True, teal=True))
     if GUIDE_LASTMOD:
         GUIDE_LASTMOD['guide/'] = max(GUIDE_LASTMOD.values())
     urls.append('guide/')

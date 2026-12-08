@@ -35,6 +35,8 @@
     if (/Email not confirmed/i.test(m)) return '메일함에서 인증 링크를 먼저 눌러주세요';
     if (/already registered|already been registered/i.test(m)) return '이미 가입된 이메일이에요. 로그인해 주세요';
     if (/Password should be at least/i.test(m)) return '비밀번호가 너무 짧아요';
+    // 2026-12-08: 유출된 적 있는 흔한 비밀번호 거절(Supabase 보안 기능) — 영어 그대로 뜨던 것
+    if (/known to be weak|easy to guess|pwned|weak_password/i.test(m) || (err && err.code === 'weak_password')) return '너무 흔하거나 유출된 적 있는 비밀번호예요. 다른 비밀번호로 바꿔 주세요';
     if (/rate limit|too many/i.test(m)) return '잠시 후 다시 시도해 주세요';
     if (/Failed to fetch|NetworkError/i.test(m)) return '인터넷 연결을 확인해 주세요';
     if (/Anonymous sign-ins are disabled/i.test(m)) return '지금은 가입 없이 보낼 수 없어요. 로그인해 주세요';

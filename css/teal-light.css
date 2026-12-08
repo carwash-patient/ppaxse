@@ -1,0 +1,56 @@
+/* 2026-12-08 시안 (Claude) — 빡시 B안 색감: 밝은 바탕 + 진한 청록 강조. 페이지 원래 스타일 뒤에 덮어씀 */
+:root{--deep:#F2F5F3;--sky:#192927;--aqua:#11675D;--foam:#2E3F3B;--line:#C9D7D3;--muted:#495E59;--card:#FFFFFF}
+html,body{color:#192927}
+p,article li{color:rgba(25,41,39,.88)}
+/* 위 메뉴·로고 */
+.top{background:rgba(242,245,243,.92)}
+.top .brand,.logo-text{color:#192927}
+.top .brand em,.logo-text em{color:#AD551E}
+.top .bm,.logo-icon{background:#14302C;color:#6FDCCD}
+.top .go{background:#11675D;color:#fff}.top .go .ic{color:#fff}
+.top.app .ttl,.topbar-title{color:#0F4A44}
+/* 캡슐: 안 고른 것 흰 바탕 + 회청색 테두리, 고른 것 옅은 청록 + 진한 청록 */
+.chips button,.tabs button{background:#FFFFFF;border-color:#A9BBB6;color:#495E59}
+.chips button.on,.tabs .on,.dsel select.treg.on{background:#D2ECE6;border-color:#11675D;color:#0F4A44}
+.chips.more::after,.tabs.more::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%230F4A44' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(242,245,243,0),#F2F5F3 45%)}
+.bigtabs{background:rgba(25,41,39,.06)}
+.bigtabs a.on{color:#0F4A44}
+.bigtabs .cnt,.new{color:#AD551E}
+/* 검색칸 */
+.gsearch input{border-color:#A9BBB6}
+.gsearch input:focus{border-color:#11675D;box-shadow:0 0 0 3px rgba(17,103,93,.16)}
+.gq-snip mark{background:rgba(111,220,205,.42);color:#192927}
+/* 가이드 목록 */
+.gl{border-color:#DCE6E3}
+.gl.start{background:#FFFFFF;border-color:#C9D7D3;box-shadow:inset 4px 0 0 #11675D}
+.gl.start .no{background:#11675D;color:#fff}
+.gl .no.pin{background:#D2ECE6}
+.gn-b.list{border-color:rgba(17,103,93,.35)}
+.cat.c3{background:#D2ECE6;color:#0F4A44}
+.bd.t{background:#D2ECE6;color:#0F4A44}
+.acts a.main{background:#D2ECE6;color:#0F4A44;border-color:#11675D}
+.cta{box-shadow:inset 4px 0 0 #11675D}
+.cta a{background:#11675D;color:#fff}
+.cta a.sub{background:transparent;color:#0F4A44;border-color:#738B85}
+/* 아래 탭 */
+.bnav a{color:rgba(25,41,39,.55)}
+.bnav a.on,.nav-item.active{color:#0F4A44}
+.bnav a.on i,.nav-item.active .nav-item-icon{background:#D2ECE6}
+/* 이벤트 화면 */
+.bg{background:radial-gradient(ellipse 60% 45% at 20% 5%,rgba(111,220,205,.16),transparent 55%),radial-gradient(ellipse 50% 40% at 85% 90%,rgba(111,220,205,.12),transparent 50%)}
+.ev .th,.tr .th{background:#D2ECE6}
+.st.on{background:#D2ECE6;color:#0F4A44;border:1px solid rgba(17,103,93,.45)}
+.hero{background:linear-gradient(135deg,rgba(111,220,205,.22),rgba(124,58,237,.10));border-color:rgba(17,103,93,.3)}
+.hero.win{background:linear-gradient(135deg,rgba(229,154,79,.22),rgba(111,220,205,.14));border-color:rgba(173,85,30,.4)}
+.hero.sp{background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(111,220,205,.16))}
+.myinfo,.mine{background:rgba(17,103,93,.07)}
+.mine{border-color:rgba(17,103,93,.3)}
+.btn{background:#11675D;color:#fff}
+.btn2{border-color:#A9BBB6;color:#0F4A44}
+.prize .pz-lb{color:#0F4A44;background:#D2ECE6}
+/* 2026-12-09 지도·세차용품·내 정보 (Claude) */
+.chip.on{background:#D2ECE6;border-color:#11675D;color:#0F4A44}
+.add-btn{background:#11675D;color:#fff}.add-btn .ic{color:#fff}
+.list-toggle{background:#14302C;color:#F2F5F3}
+.logo-text em{color:#AD551E}
+.g-btn.primary,.reward-btn{background:#11675D;color:#fff}
