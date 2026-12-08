@@ -1,0 +1,62 @@
+{
+ "slug": "sunroof-cleaning",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "sunroof-cleaning-01.jpg",
+   "kind": "cover",
+   "head": "선루프 유리·고무 몰딩 닦는 법 — 배수구 막힘과 물 샘까지"
+  },
+  {
+   "file": "sunroof-cleaning-02.jpg",
+   "kind": "section",
+   "head": "선루프는 어떻게 생겼나요 — 유리, 고무 몰딩, 물길"
+  },
+  {
+   "file": "sunroof-cleaning-03.jpg",
+   "kind": "section",
+   "head": "선루프 유리 바깥 닦기"
+  },
+  {
+   "file": "sunroof-cleaning-04.jpg",
+   "kind": "section",
+   "head": "선루프 배수구·물길 닦기 — 열어서 확인해요"
+  },
+  {
+   "file": "sunroof-cleaning-05.jpg",
+   "kind": "section",
+   "head": "선루프 고무 몰딩 닦는 법"
+  },
+  {
+   "file": "sunroof-cleaning-06.jpg",
+   "kind": "section",
+   "head": "선루프 유리 안쪽과 가림막 닦기"
+  },
+  {
+   "file": "sunroof-cleaning-07.jpg",
+   "kind": "section",
+   "head": "물 샘이 의심되는 신호"
+  },
+  {
+   "file": "sunroof-cleaning-08.jpg",
+   "kind": "section",
+   "head": "선루프 있는 차, 자동세차는 괜찮을까요"
+  },
+  {
+   "file": "sunroof-cleaning-09.jpg",
+   "kind": "section",
+   "head": "얼마나 자주 볼까요"
+  },
+  {
+   "file": "sunroof-cleaning-10.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "sunroof-cleaning-11.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
