@@ -1,14 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#F2F1EC">
+<meta name="theme-color" content="#F2F5F3">
 <meta name="apple-mobile-web-app-title" content="빡세">
 <title>세차장지도 빡세</title>
 <meta name="naver-site-verification" content="865dfeb7020d66e3c38eedd45356b9da84554246" />
@@ -23,379 +23,528 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/ww.css?v=20261126b">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{
-  --deep:#F2F1EC;--deep2:#FFFFFF;--water:#262B33;--ocean:#262B33;
-  --sky:#262B33;--cyan:#3A404A;--aqua:#56661A;--foam:#3D434C;
-  --mist:#262B33;--white:#262B33;
-  --line:rgba(38,43,51,.12);--glass:rgba(255,255,255,.86);--muted:rgba(38,43,51,.62);
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;font-family:'Noto Sans KR',sans-serif;color:var(--white);background:var(--deep);overflow-x:hidden}
-/* 한글 줄바꿈: 낱말 중간에서 끊지 않고(keep-all), 제목은 줄 길이를 고르게(balance), 문단은 마지막 줄에 한두 글자만 남지 않게(pretty) */
-body{word-break:keep-all;overflow-wrap:break-word}
-h1,h2,.hero-sub,.feat-name,.cta-box-title{text-wrap:balance}
-p,.feat-desc,.cta-box-sub{text-wrap:pretty}
+/* 2026-12-10 Claude: 새 홈(대표 "올려"). 2026-12-09: 빡시 PPAXSE_App_Home_Search_Handoff.md 구성 + 빡세 로고·아이콘·색 */
+:root{--bg:#F2F5F3;--ink:#192927;--sub:#495E59;--teal:#18766B;--teal-d:#0F4A44;--teal-l:#DDF3EE;--line:#C9D7D3;--ban:#173633;--pt:#AD551E;--logo:#14302C}
+*{box-sizing:border-box}
+html,body{margin:0;background:#DFE9E5}
+body{color:var(--ink);font:15px/1.5 'Pretendard Variable',Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.app{position:relative;max-width:430px;min-height:100dvh;margin:auto;background:var(--bg);padding-bottom:86px}
 
-/* ── BG MESH ── */
-.bg{position:fixed;inset:0;z-index:0;overflow:hidden}
-/* 2026-11-26 B안: 아이보리 바탕 + 은은한 라임·오렌지 빛 */
-.bg-gradient{position:absolute;inset:0;background:
-  radial-gradient(ellipse 70% 45% at 10% -5%,rgba(181,201,95,.22) 0%,transparent 60%),
-  radial-gradient(ellipse 55% 40% at 95% 100%,rgba(229,154,79,.12) 0%,transparent 60%),
-  #F2F1EC}
-.bg-grid{display:none}
+/* 위 줄: 빡세 로고 */
+.bar{position:sticky;top:0;z-index:20;background:rgba(242,245,243,.94);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:21px;letter-spacing:-.5px}
+.brand .bm{width:34px;height:34px;border-radius:11px;background:var(--logo);display:grid;place-items:center}
+.brand .bm svg{width:22px;height:22px;--car-body:#6FDCCD;--car-win:#14302C}
+.brand em{font-style:normal;color:var(--pt)}
+.replay{background:#fff;border:1px solid #A4B7B0;border-radius:999px;padding:5px 10px;color:#36554E;font-size:12px}
 
-/* 물방울 애니메이션 (B안에서는 끔) */
-.drops{display:none}
-.drop{position:absolute;border-radius:50% 50% 50% 0;transform:rotate(-45deg);animation:dropFall linear infinite;opacity:0}
-.drop:nth-child(1){width:6px;height:6px;left:8%;animation-duration:9s;animation-delay:0s;background:rgba(181,201,95,.455)}
-.drop:nth-child(2){width:10px;height:10px;left:22%;animation-duration:13s;animation-delay:2s;background:rgba(181,201,95,.39)}
-.drop:nth-child(3){width:5px;height:5px;left:40%;animation-duration:8s;animation-delay:5s;background:rgba(181,201,95,.52)}
-.drop:nth-child(4){width:8px;height:8px;left:62%;animation-duration:11s;animation-delay:1s;background:rgba(38,43,51,.113)}
-.drop:nth-child(5){width:7px;height:7px;left:80%;animation-duration:10s;animation-delay:3s;background:rgba(181,201,95,.39)}
-.drop:nth-child(6){width:4px;height:4px;left:92%;animation-duration:7s;animation-delay:6s;background:rgba(181,201,95,.52)}
-@keyframes dropFall{
-  0%{opacity:0;top:-20px}
-  10%{opacity:.8}
-  80%{opacity:.4}
-  100%{opacity:0;top:110vh}
-}
+.content{padding:4px 16px 0}
+/* 1. 통합검색창 */
+.search{display:flex;gap:8px}
+.search label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--teal);border-radius:14px;padding:0 12px;height:50px;box-shadow:0 3px 12px rgba(24,118,107,.10)}
+.search label svg{flex:0 0 auto;color:var(--teal)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
+.search input::-webkit-search-cancel-button{display:none}
+.search button{flex:0 0 auto;background:var(--teal);color:#fff;border:0;border-radius:14px;padding:0 16px;font-weight:800;font-size:15px}
 
-/* ── NAV ── */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(242,241,236,.6);border-bottom:1px solid var(--line)}
-.nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.nav-logo{width:38px;height:38px;border-radius:12px;background:#262B33;display:flex;align-items:center;justify-content:center;color:#B5C95F}
-.nav-logo svg{width:22px;height:22px}
-.nav-name{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:20px;color:var(--white);letter-spacing:-.5px}
-.nav-name em{color:#E08A3C;font-style:normal}
-.ic{width:18px;height:18px;flex:none;vertical-align:-3px}
-.nav-links{display:flex;gap:8px}
-.nav-btn{padding:8px 18px;border-radius:12px;font-size:13px;font-weight:700;font-family:inherit;text-decoration:none;cursor:pointer;border:none;transition:.2s}
-.nav-btn.ghost{background:#FFFFFF;border:1px solid var(--line);color:#262B33}
-.nav-btn{border-radius:999px;display:inline-flex;align-items:center;gap:6px}
-.nav-btn.fill{background:#262B33;color:#F2F1EC}
-.nav-btn.fill .ic{color:#B5C95F;width:16px;height:16px}
+/* 2·3. 메뉴 4×2 */
+.menus{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{position:relative;display:grid;justify-items:center;align-content:center;gap:7px;min-height:84px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 1px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.4px}
+.tile i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#EDF4F1;color:#14564F}
+.tile i svg{width:21px;height:21px}
+.tile.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tile.primary i{background:#DFF3ED;color:var(--teal-d)}
+.tile .hot{position:absolute;top:4px;right:4px;background:#F07A2B;color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px}
 
-/* ── MAIN ── */
-main{position:relative;z-index:5}
+/* 4. 고정 배너 한 장 */
+.banner{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ban);color:#fff;border-radius:16px;padding:14px 16px;overflow:hidden;position:relative}
+.banner small{display:block;color:#A8EDE2;font-size:12px;font-weight:700}
+.banner b{font-size:16px;letter-spacing:-.3px}
+.banner img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 auto}
 
-/* ── HERO ── */
-.inst-top{max-width:420px;margin:0 auto;padding:80px 20px 0}
-.pi-on .hero{min-height:calc(100vh - 160px);padding-top:30px}
-.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:110px 24px 60px;text-align:center}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:#FFFFFF;border:1px solid var(--line);font-size:12px;font-weight:700;color:#262B33;letter-spacing:.5px;margin-bottom:28px;animation:fadeUp .7s ease both}
-.hero-eyebrow i{width:8px;height:8px;border-radius:50%;background:#B5C95F}
-.hero-title{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:clamp(36px,8vw,64px);line-height:1.1;letter-spacing:-1px;margin-bottom:20px;animation:fadeUp .7s .1s ease both}
-.hero-title .t1{display:block;color:var(--white)}
-.hero-title .t2{display:block;color:#262B33}
-.hero-title .hl{background:linear-gradient(transparent 62%,#DCE8A6 62%);padding:0 2px}
-.hero-sub{font-size:16px;line-height:1.8;color:var(--muted);max-width:440px;margin:0 auto 40px;font-weight:400;animation:fadeUp .7s .2s ease both}
-.hero-sub b{color:var(--foam);font-weight:700}
-.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fadeUp .7s .3s ease both}
-.cta-btn{display:flex;align-items:center;gap:11px;padding:8px 22px 8px 8px;border-radius:999px;font-size:15px;font-weight:900;font-family:inherit;text-decoration:none;cursor:pointer;border:none;transition:.25s}
-.cta-btn.primary{background:#262B33;color:#F2F1EC;box-shadow:0 12px 30px rgba(38,43,51,.18)}
-.cta-btn .ci{width:40px;height:40px;border-radius:50%;background:#B5C95F;color:#262B33;display:flex;align-items:center;justify-content:center;flex:none}
-.cta-btn .ci .ic{width:20px;height:20px}
-.cta-btn .ca{color:#B5C95F;margin-left:4px}
-.cta-btn.primary:active{transform:scale(.97)}
-.cta-btn.outline{background:rgba(38,43,51,.035);border:1px solid rgba(38,43,51,.128);color:var(--white)}
+/* 5. 세차 날씨 */
+.card{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{font-size:17px;margin:0;display:flex;align-items:center;gap:6px}
+.wx-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.wx-row .em{font-size:30px;line-height:1}
+.wx-row .t{font-weight:800;font-size:15px}
+.wx-row .w{font-size:12px;color:var(--sub)}
+.wx-days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.wx-days div{background:#F5F8F7;border-radius:10px;text-align:center;padding:6px 0;font-size:11.5px;color:var(--sub)}
+.wx-days div b{display:block;color:var(--ink);font-size:12px}
+.wx-days div i{display:block;font-style:normal;font-size:18px;line-height:1.4}
+.wx-days .good,.wx-days .clear{background:#E4F5EF}
+.soft{border:0;border-radius:10px;background:var(--teal-l);color:#14564F;padding:8px 12px;font-weight:700;font-size:13.5px}
+.wx-sel{display:flex;gap:6px;margin-top:10px}
+.wx-sel select{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 8px;color:var(--ink);font-size:13.5px}
+.note{font-size:11px;color:#7C8E89;margin-top:8px}
 
-.hero-kpi{display:flex;gap:28px;justify-content:center;margin-top:56px;animation:fadeUp .7s .45s ease both;flex-wrap:wrap}
-.kpi-item{text-align:center;padding:0 8px}
-.kpi-num{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:30px;color:var(--white)}
-.kpi-num span{color:var(--aqua)}
-.kpi-label{font-size:11px;color:var(--muted);font-weight:700;margin-top:4px;letter-spacing:.5px}
-.hero-kpi.mid{margin:0 0 36px;animation:fadeUp .7s .25s ease both}
-.hero{justify-content:flex-start;padding-top:96px;padding-bottom:48px;min-height:auto}
-.pi-on .hero{padding-top:24px;min-height:auto}
-.odo-title{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:12px}
-.odo{display:inline-flex;gap:4px;align-items:flex-end;min-height:48px}
-.odo-d{width:32px;height:48px;overflow:hidden;background:#FFFFFF;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 6px rgba(38,43,51,.06)}
-.odo-d>div{transition:transform .8s cubic-bezier(.2,.8,.2,1);will-change:transform}   /* 2026-11-25: 1.6초→0.8초 (다 돌기 전에 지도로 넘어가는 일 줄이기) */
-.odo-d span,.odo-c{display:block;height:48px;line-height:48px;font-family:'Noto Sans KR',sans-serif;font-size:30px;font-weight:900;color:#262B33;font-variant-numeric:tabular-nums}
-.odo-c{display:inline-block;padding:0 1px}
-.odo-live{font-size:12px;color:#2E7D4F;font-weight:700;margin-top:14px}
-.odo-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:6px;vertical-align:1px;animation:odoPulse 1.6s infinite}
-@keyframes odoPulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}100%{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
-@media (max-width:360px){.odo-d{width:28px;height:42px}.odo-d span,.odo-c{height:42px;line-height:42px;font-size:26px}}
-@media (prefers-reduced-motion:reduce){.odo-d>div{transition:none}.odo-dot{animation:none}}
+/* 6·7. 오너 / 협찬 / 기타 */
+.links{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:2px 14px}
+.links a,.links summary{display:flex;align-items:center;gap:10px;padding:13px 0;font-weight:700}
+.links a+a{border-top:1px solid #DDE7E3}
+.links a svg{width:20px;height:20px;color:var(--teal);flex:0 0 auto}
+.links a span{flex:1}
+.links a small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
+.links .go{color:#9AAEA9;font-size:18px}
+details.links summary{list-style:none;cursor:pointer}
+details.links summary::-webkit-details-marker{display:none}
+details.links summary::after{content:'＋';margin-left:auto;color:#9AAEA9}
+details.links[open] summary::after{content:'－'}
+details.links a{font-weight:500;border-top:1px solid #DDE7E3}
 
-/* ── FEATURES ── */
-.section{padding:88px 20px;max-width:1000px;margin:0 auto}
-.sec-kicker{font-size:11px;font-weight:700;color:var(--aqua);letter-spacing:2px;text-align:center;margin-bottom:10px}
-.sec-title{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:clamp(22px,4vw,34px);text-align:center;letter-spacing:-.5px;margin-bottom:48px}
-.sec-title em{color:var(--aqua);font-style:normal}
+/* 통합검색 결과 (메뉴 자리에 표시) */
+.results{margin-top:12px}
+.results .head{display:flex;align-items:center;gap:8px}
+.results h2:focus{outline:0}
+.results h2{font-size:18px;margin:0;flex:1;letter-spacing:-.4px}
+.results .sum{color:var(--sub);margin:6px 0 0;font-size:13.5px}
+.syn{margin-top:8px;font-size:12.5px;color:var(--teal-d);background:var(--teal-l);padding:7px 11px;border-radius:10px}
+.ftabs{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:0 16px;scrollbar-width:none}
+.ftabs::-webkit-scrollbar{display:none}
+.ftabs button{flex:0 0 auto;border:1px solid #A9BBB6;background:#fff;color:var(--sub);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
+.ftabs button b{margin-left:3px;color:var(--pt)}
+.ftabs button.on{background:#D2ECE6;border-color:var(--teal);color:var(--teal-d)}
+.result{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:12px 13px}
+.result .bd{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:800;margin-bottom:4px}
+.result .bd.place{background:#DDF3EE;color:#14564F}
+.result .bd.guide{background:#E7F0FF;color:#2453B3}
+.result .bd.goods{background:#F1ECFF;color:#5B3FC4}
+.result .bd.event{background:#FFF0E5;color:#B4541A}
+.result .bd.talk{background:#FFF6D9;color:#8A6500}
+.result b{display:block;font-size:15px;line-height:1.4}
+.result span{display:block;color:var(--sub);margin-top:3px;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.result mark{background:#FFE3CC;color:inherit;border-radius:3px}
+.more{display:block;width:100%;margin:4px 0 8px;border:1px dashed #A9BBB6;background:none;border-radius:12px;padding:9px;color:var(--teal-d);font-weight:700;font-size:13px}
+.empty{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:10px;color:var(--sub);font-size:14px}
+.empty .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.empty .chips button{border:1px solid #A9BBB6;background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
+.loading{padding:30px 0;text-align:center;color:var(--sub);font-size:13px}
 
-/* 4칸: 휴대폰 1줄에 1칸 → 넓은 휴대폰·태블릿 2칸씩(2×2) → PC 4칸 한 줄 (3칸+1칸으로 떨어지지 않게) */
-.feat-grid{display:grid;grid-template-columns:1fr;gap:16px}
-@media(min-width:560px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:960px){.feat-grid{grid-template-columns:repeat(4,1fr)}.feat-card{padding:26px 20px}}
-.feat-card{padding:30px 26px;border-radius:24px;background:#FFFFFF;border:1px solid var(--line);position:relative;overflow:hidden;transition:.3s}
-.feat-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(38,43,51,.1)}
-.feat-icon-wrap{width:52px;height:52px;border-radius:16px;background:#EBE9E3;color:#262B33;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
-.feat-icon-wrap .ic{width:26px;height:26px}
-.feat-card:nth-child(odd) .feat-icon-wrap{background:#E6EFBE}
-.feat-card:nth-child(even) .feat-icon-wrap{background:#F8E1CB}
-.feat-name{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:18px;margin-bottom:9px;letter-spacing:-.1px}
-.feat-desc{font-size:13px;color:var(--muted);line-height:1.7;font-weight:400}
+/* 아래 고정 메뉴 */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30}
+.nav .wrap{max-width:430px;margin:auto;background:rgba(255,255,255,.97);border-top:1px solid #DDE7E3;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+.nav a{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:#8A9C97}
+.nav a svg{width:23px;height:23px}
+.nav a.on{color:var(--teal-d)}
 
-/* ── ROADMAP ── */
+/* 시작 화면 */
+.splash{position:fixed;inset:0;z-index:50;width:100%;border:0;color:#fff;background:#020305 url(img/hero/splash-teal-v4.jpg) center bottom/cover no-repeat;display:flex;flex-direction:column;align-items:center;padding:clamp(90px,22vh,210px) 16px 16px;transition:opacity .45s}
+.splash[hidden]{display:none}
+.splash.fade{opacity:0}
+.intro{text-align:center;animation:rise .5s ease both}
+.intro span{display:block;color:#A8EDE2;font-size:18px;font-weight:600;letter-spacing:-.3px}
+.intro h1{font-size:32px;font-weight:900;margin:4px 0 18px;letter-spacing:-1px}
+.intro .brand{display:inline-flex;color:#fff;border:1px solid #526963;border-radius:14px;padding:6px 14px 6px 8px;background:rgba(16,28,29,.85)}
+.intro .brand em{color:#F0B27A}
+.splash .tap{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:11.5px;color:rgba(255,255,255,.45)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.foot{margin-top:18px;padding:6px 0 4px;text-align:center;font-size:11.5px;line-height:1.9;color:#6B7D78}.foot a{color:#4A5F5A;text-decoration:underline;text-underline-offset:2px}.foot span{opacity:.85}
+.nav a.has-dot{position:relative}.nav a.has-dot::after{content:"";position:absolute;top:6px;left:calc(50% + 9px);width:7px;height:7px;border-radius:50%;background:#E5483B}
+.badge-draft{position:fixed;bottom:76px;right:8px;z-index:60;background:#F07A2B;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;opacity:.9;pointer-events:none}
 
-/* ── SKILL BADGES ── */
-.skill-section{padding:88px 20px;max-width:960px;margin:0 auto;text-align:center}
-.skill-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:32px}
-.skill-chip{display:flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--foam);backdrop-filter:blur(12px)}
-.skill-dot{width:8px;height:8px;border-radius:50%;background:var(--aqua)}
+/* v4c: 검색 줄 아래 칩, 시작 화면 광고 카드, 홈 광고창 */
+.bar{border-bottom:0}
+.qc{display:flex;align-items:center;gap:8px;margin:10px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.qc::-webkit-scrollbar{display:none}
+.qc>span{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--sub)}
+.qc #hqChips{display:flex;gap:6px}
+.qc button{flex:0 0 auto;border:1px solid #A9BBB6;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.results[hidden]+*{}
+.sp-ad{position:absolute;left:16px;right:16px;bottom:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:16px;padding:14px 14px 14px 18px;text-align:left;animation:rise .5s .25s ease both;max-width:398px;margin:auto}
+.sp-ad small{display:block;font-size:11.5px;font-weight:800;color:var(--teal)}
+.sp-ad b{font-size:16px;line-height:1.35;letter-spacing:-.4px}
+.sp-ad img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:0 0 auto}
+.splash .tap{bottom:20px}
+.pop{position:fixed;inset:0;z-index:45}
+.pop[hidden]{display:none}
+/* 스크롤 막대는 숨김(앱처럼), 시작 화면·광고창이 떠 있는 동안은 뒤 화면이 안 움직이게 잠금 (12/10 대표 의견) */
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+html.lock,html.lock body{overflow:hidden}
+.pop-dim{position:absolute;inset:0;background:rgba(10,20,18,.55);animation:fadeIn .25s ease both}
+.pop-sheet{position:absolute;left:0;right:0;bottom:0;max-width:430px;margin:auto;border-radius:20px 20px 0 0;overflow:hidden;background:#222;animation:up .32s cubic-bezier(.2,.8,.2,1) both}
+.pop-track{display:flex;transition:transform .35s ease;touch-action:pan-y}
+.pop-s{flex:0 0 100%;display:block;color:#fff}
+.pop-s .im{position:relative;aspect-ratio:1/1;background:#EEF4F2 center/cover no-repeat}
+.pop-s .im::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.0) 45%,rgba(0,0,0,.55) 100%)}
+.pop-s .tx{position:absolute;left:20px;right:20px;bottom:18px;z-index:1}
+.pop-s .tx small{display:inline-block;background:rgba(255,255,255,.92);color:var(--teal-d);font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+.pop-s .tx b{display:block;font-size:25px;line-height:1.3;font-weight:900;letter-spacing:-.8px;margin-top:8px;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pop-s .cta{display:block;text-align:center;font-weight:800;font-size:15.5px;padding:14px 10px}
+.pop-n{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.pop-foot{display:flex;justify-content:space-between;background:#2A2F2E;padding:4px 8px calc(6px + env(safe-area-inset-bottom))}
+.pop-foot button{border:0;background:none;color:#C7CFCD;font-size:13.5px;padding:10px 12px}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
-/* ── BOTTOM CTA ── */
-.cta-section{padding:88px 20px;text-align:center}
-.cta-box{max-width:580px;margin:0 auto;padding:48px 30px;border-radius:32px;background:#FFFFFF;border:1px solid var(--line);position:relative;overflow:hidden}
-.cta-box::before{content:'';position:absolute;top:-40%;right:-15%;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(181,201,95,.28),transparent 65%);pointer-events:none}
-.cta-box-title{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:26px;letter-spacing:-.5px;margin-bottom:14px}
-.cta-box-sub{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:30px;font-weight:300}
-
-footer{position:relative;z-index:5;padding:28px 20px;text-align:center;font-size:11px;color:rgba(38,43,51,.5);font-weight:700;letter-spacing:.5px;border-top:1px solid var(--line)}
-
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-@media(max-width:480px){
-  .hero-kpi{gap:16px}.kpi-num{font-size:24px}
-  .hero-cta{flex-direction:column;align-items:center}.cta-btn{width:100%;justify-content:center}
-  .nav-btn.ghost{display:none}
-}
-
-/* ── 2026-12-08 검정 배경 + 청록 차 사진(빡시 제작, AI) — 배경은 화면에 고정, 글만 스크롤. 강조색 청록 ── */
-:root{--deep:#020305;--white:#FFFFFF;--foam:#FFFFFF;--aqua:#6FDCCD;--muted:rgba(255,255,255,.74);--line:rgba(255,255,255,.14);--tl:#6FDCCD;--tl-btn:#4CC6B6;--glass:rgba(10,22,24,.62);--glass-line:rgba(111,220,205,.22)}
-html,body{background:#020305}
-.bg-gradient{background:#020305 url(img/hero/car-m.jpg) center bottom/135% auto no-repeat}
-.bg-gradient::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,3,5,.55) 0%,rgba(2,3,5,0) 45%,rgba(2,3,5,0) 100%)}
-@media(min-width:700px){.bg-gradient{background:#020305 url(img/hero/car-pc.jpg) center bottom/cover no-repeat}}
-nav{background:rgba(2,3,5,.55);border-bottom-color:rgba(255,255,255,.08)}
-.nav-logo{background:#12201F}
-.nav-btn.fill{background:rgba(111,220,205,.12);border:1px solid rgba(111,220,205,.32);color:#DDF7F3}
-.nav-btn.fill .ic{color:var(--tl)}
-.nav-btn.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);color:#fff}
-/* 캡슐: 청록 테두리 + 옅은 청록 바탕 */
-.hero-eyebrow{background:rgba(111,220,205,.10);border-color:rgba(111,220,205,.38);color:#D6F5F0}
-.hero-eyebrow i{background:var(--tl);box-shadow:0 0 8px rgba(111,220,205,.8)}
-.hero-title .t2{color:#fff}
-.hero-title .hl{background:linear-gradient(transparent 62%,rgba(76,198,182,.5) 62%)}
-.odo-live{color:#7FE6D8}
-.odo-c{color:#fff}
-.hero{padding-bottom:34vh}
-.cta-btn.primary{background:var(--tl-btn);color:#04120F;box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 0 1px rgba(111,220,205,.4)}
-.cta-btn.primary .ci{background:#04120F;color:var(--tl)}
-.cta-btn.primary .ca{color:#04120F}
-.cta-btn.outline{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);color:#fff}
-.sec-kicker{color:var(--tl)}
-.sec-title em{color:var(--tl)}
-/* 날씨·사용법·아래 상자: 반투명 유리 — 뒤 차가 살짝 비침 */
-.ww,.feat-card,.cta-box{background:var(--glass);border:1px solid var(--glass-line);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:#F2F6F6;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.feat-card,.cta-box{--white:#FFFFFF;--muted:rgba(255,255,255,.74);--line:var(--glass-line)}
-.feat-card:hover{box-shadow:0 18px 40px rgba(0,0,0,.5);border-color:rgba(111,220,205,.45)}
-.feat-card:nth-child(odd) .feat-icon-wrap{background:rgba(111,220,205,.16);color:#8DEADE}
-.feat-card:nth-child(even) .feat-icon-wrap{background:rgba(240,178,122,.16);color:#F5C394}
-.cta-box::before{background:radial-gradient(circle,rgba(111,220,205,.22),transparent 65%)}
-.cta-box-sub b{color:#fff}
-/* 날씨 상자 안 색 */
-.ww{--ww-line:rgba(255,255,255,.12);--ww-muted:rgba(255,255,255,.68);--ww-aqua:#8DEADE}
-.ww-sel{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
-.ww-sel option{color:#262B33;background:#fff}
-.ww-gps{background:rgba(111,220,205,.14);color:#D6F5F0;border:1px solid rgba(111,220,205,.4)}
-.ww-gps .ic{color:var(--tl)}
-.ww-sum b{color:#fff}.ww-sum b.g{color:#8DEADE}
-.ww-day{background:rgba(255,255,255,.045)}
-.ww-day.today{border-color:var(--tl)}
-.ww-day.good{background:rgba(111,220,205,.20)}
-.ww-day.good .ww-t,.ww-legend .good{color:#8DEADE}
-.ww-day.soso{background:rgba(255,255,255,.08)}
-.ww-day.skip{background:rgba(240,150,80,.20)}
-.ww-day.skip .ww-t{color:#F7B884}
-.ww-day.cold{background:rgba(130,170,230,.20)}
-.ww-day.rain{background:rgba(148,163,184,.12)}
-.ww-day.clear{background:rgba(255,255,255,.035)}
-.ww-day.empty{background:none}
-.ww-wd.sun,.ww-hi{color:#FF8F87}.ww-wd.sat,.ww-lo{color:#8DEADE}
-.ww-g1{color:#86B6FF}.ww-g2{color:#7FE3A4}.ww-g3{color:#F2B56F}.ww-g4{color:#FF8F87}
-.ww-note{color:rgba(255,255,255,.55)}
-#ppxInstall .pi-card{background:rgba(10,22,24,.78);border-color:rgba(111,220,205,.38)}
-#ppxInstall .pi-t b{color:#fff}
-#ppxInstall .pi-t span,#ppxInstall .pi-x{color:rgba(255,255,255,.65)}
-#ppxInstall .pi-go{background:var(--tl-btn);color:#04120F}
-footer{color:rgba(255,255,255,.5);background:rgba(2,3,5,.72)}
-footer a[href="owner/"]{color:#F5C394!important;border-color:rgba(240,178,122,.45)!important;background:rgba(240,178,122,.08)}
-footer a[href="ad-partnership/"]{color:#D6F5F0!important;border-color:rgba(111,220,205,.38)!important;background:rgba(111,220,205,.08)}
+/* v4d: 시작 화면 — 로고·아이콘 없이 슬로건만 (2026-12-10 대표 결정: '세차하기 전, 빡세') */
+.splash{align-items:flex-start;padding:clamp(110px,21vh,200px) 32px 16px}
+.splash .intro{text-align:left;animation:none;width:100%;max-width:380px;margin:0 auto}
+.intro .bar1{display:block;width:34px;height:4px;border-radius:2px;background:#46B4A5;margin-bottom:18px;transform-origin:left;animation:barIn .4s .05s cubic-bezier(.2,.8,.2,1) both}
+.intro .l1{margin:0;font-size:34px;font-weight:800;letter-spacing:-1.4px;line-height:1.15;color:rgba(255,255,255,.92);animation:rise .45s .12s ease both}
+.intro .l2{margin:6px 0 0 -2px;font-size:var(--l2fs,72px);font-weight:900;letter-spacing:-3px;line-height:1;display:flex}
+.intro .l2 span{font-size:inherit;font-weight:inherit;letter-spacing:inherit;display:inline-block;position:relative;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.intro .l2 .b{color:#fff;animation-delay:.42s}
+.intro .l2 .s{color:#F07A2B;animation-delay:.52s}
+.intro .l2 .b,.intro .l2 .s{background-image:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);background-size:250% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-position:150% 0}
+.intro .l2 .b{-webkit-text-fill-color:#fff}
+.intro .l2 .s{-webkit-text-fill-color:#F07A2B}
+.intro .l2::after{content:'';position:absolute}
+.intro .l2{position:relative;overflow:visible}
+.intro .gl{position:absolute;inset:-6px -10px;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);mix-blend-mode:overlay;transform:translateX(-120%);animation:sweep .7s .95s ease-out both}
+@keyframes sweep{to{transform:translateX(120%)}}
+@keyframes pop{0%{opacity:0;transform:translateY(24px) scale(.86)}100%{opacity:1;transform:none}}
+.intro .l1,.intro .l2{width:max-content}
+@keyframes barIn{from{transform:scaleX(0)}to{transform:none}}
+.sp-ad{display:none}
+.spad .sp-ad{display:flex}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "빡세", "alternateName": ["Ppaxse", "세차장지도 빡세"], "url": "https://ppaxse.com/"}</script>
 </head>
 <body>
-<div class="bg">
-  <div class="bg-gradient"></div>
-  <div class="bg-grid"></div>
-  <div class="drops">
-    <div class="drop"></div><div class="drop"></div><div class="drop"></div>
-    <div class="drop"></div><div class="drop"></div><div class="drop"></div>
+<main class="app">
+<header class="bar">
+  <a class="brand" href="./"><span class="bm"><svg aria-hidden="true"><use href="icons/ui.svg#logo-car"/></svg></span>빡<em>세</em></a>
+</header>
+<div class="content">
+  <!-- 1. 통합검색 -->
+  <form class="search" id="search" role="search">
+    <label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="query" type="search" enterkeyhint="search" autocomplete="off" aria-label="빡세 통합검색" placeholder="세차장, 물때, 세차용품 검색"></label>
+    <button type="submit">검색</button>
+  </form>
+  <div class="qc" id="qc"><span>이렇게 찾아요</span><div id="hqChips"></div></div>
+
+  <section class="results" id="results" hidden aria-label="통합검색 결과">
+    <div class="head"><h2 id="rTitle" tabindex="-1"></h2><button class="soft" id="back" type="button">홈으로</button></div>
+    <p class="sum" id="rSum"></p>
+    <div id="rSyn"></div>
+    <div class="ftabs" id="rTabs"></div>
+    <div id="rList"></div>
+  </section>
+
+  <div id="home">
+    <div id="ppxInstall" class="inst-top" hidden data-key="main" data-icon="icons/icon-192.png" data-title="바탕화면에 빡세 추가" data-sub="아이콘 한 번에 세차장 지도"></div>
+    <!-- 2·3. 메뉴 -->
+    <nav class="menus" aria-label="주요 메뉴">
+      <a class="tile primary" href="map.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i>세차장 찾기</a>
+      <a class="tile" href="guide/"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5.5C5.5 4.5 9 4.5 12 6.5c3-2 6.5-2 9-1V19c-2.5-1-6-1-9 1-3-2-6.5-2-9-1z"/><path d="M12 6.5V20"/></svg></i>세차 가이드</a>
+      <a class="tile" href="goods.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v3H9zM8 6h6l1 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9z"/><path d="M14 4h3l2 2"/></svg></i>세차용품</a>
+      <a class="tile" href="events.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="12.5" rx="1.5"/><path d="M2.5 8h19M12 8v12.5M12 8C9 8 7 6.8 7 5.2S9.5 3 12 8c2.5-5 5-4.4 5-2.8S15 8 12 8z"/></svg></i>이벤트</a>
+      <a class="tile" href="events.html#trials"><span class="hot" id="trialN" hidden></span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1z"/><path d="M16 9a3.5 3.5 0 0 1 0 6M18.5 6.5a7 7 0 0 1 0 11"/></svg></i>체험단 소식</a>
+      <a class="tile" href="events.html#deals"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></i>할인 · 혜택</a>
+      <a class="tile" href="goods.html#thanks"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></i>도움주는 업체</a>
+      <a class="tile" href="mypage.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></i>내 정보</a>
+    </nav>
+
+    <!-- 4. 고정 배너 한 장 -->
+    <a class="banner" href="events.html"><span><small>빡세 이벤트</small><b>한마디 남기고 세차용품 받기</b></span><img src="img/prizes/anytowel-24pack.jpg" alt="" onerror="this.remove()"></a>
+
+    <!-- 5. 세차 날씨 -->
+    <section class="card" aria-label="세차 날씨">
+      <h2>☀ 세차 날씨</h2>
+      <div class="wx-row"><span class="em" id="wxEm">⏳</span><div><div class="t" id="wxLine">날씨를 불러오는 중…</div><div class="w" id="wxWhere"></div></div></div>
+      <div class="wx-days" id="wxDays"></div>
+      <div class="wx-sel"><select id="wxSido" aria-label="시·도"></select><select id="wxSgg" aria-label="시·군·구"></select><button class="soft" id="wxGps" type="button">내 위치</button></div>
+      <div class="note">예보 기준이라 바뀔 수 있어요 · 날씨 정보: Open-Meteo</div>
+    </section>
+
+    <!-- 6. 오너 / 협찬 -->
+    <section class="links">
+      <a href="owner/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9.5 5 4h14l2 5.5M3 9.5h18M3 9.5c0 1.5 1.3 2.5 3 2.5s3-1 3-2.5c0 1.5 1.3 2.5 3 2.5s3-1 3-2.5c0 1.5 1.3 2.5 3 2.5s3-1 3-2.5M5 12v8h14v-8M10 20v-5h4v5"/></svg><span>세차장 오너 페이지<small>매장 정보·가격·사진을 직접 알려 주세요</small></span><em class="go">›</em></a>
+      <a href="ad-partnership/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1z"/><path d="M16 9a3.5 3.5 0 0 1 0 6"/></svg><span>광고 · 제품 협찬 문의<small>세차 브랜드·업체 제휴 안내</small></span><em class="go">›</em></a>
+    </section>
+    <!-- 7. 기타 -->
+    <details class="links"><summary>기타</summary><a href="#" aria-disabled="true" onclick="return false" style="color:#7C8E89">공지사항 · 페이지 준비 중</a><a href="mailto:ppaxse@gmail.com">서비스 문의 · ppaxse@gmail.com</a></details>
+    <footer class="foot">
+      <a href="wash/">지역별 세차장</a> · <a href="guide/">세차 가이드</a><br>
+      © 2026 빡세(Ppaxse) · <a href="privacy.html">개인정보처리방침</a> · <a href="delete-account.html">계정 삭제</a><br>
+      <span>세차장 기본 정보: 행정안전부 전국세차장표준데이터(공공데이터포털) · 이용자 제보<br>시작 화면 차 사진은 AI로 만든 예시 이미지예요</span>
+    </footer>
   </div>
 </div>
 
-<nav>
-  <a href="./" class="nav-brand">
-    <div class="nav-logo"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#logo-car"/></svg></div>
-    <div class="nav-name">빡<em>세</em></div>
-  </a>
-  <div class="nav-links" id="navLinks">
-    <a href="login.html" class="nav-btn ghost">로그인</a>
-    <a href="map.html" class="nav-btn fill"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#map"/></svg>지도 열기</a>
+<nav class="nav" aria-label="아래 메뉴"><div class="wrap">
+  <a class="on" href="./"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 3 10.4V20a1 1 0 0 0 1 1h5.5v-6h5v6H20a1 1 0 0 0 1-1v-9.6z"/></svg>홈</a>
+  <a href="map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>지도</a>
+  <a href="guide/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 5.5C5.5 4.5 9 4.5 12 6.5c3-2 6.5-2 9-1V19c-2.5-1-6-1-9 1-3-2-6.5-2-9-1z"/><path d="M12 6.5V20"/></svg>가이드</a>
+  <a class="nav-item" data-ev href="events.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="12.5" rx="1.5"/><path d="M2.5 8h19M12 8v12.5M12 8C9 8 7 6.8 7 5.2S9.5 3 12 8c2.5-5 5-4.4 5-2.8S15 8 12 8z"/></svg>이벤트</a>
+  <a href="mypage.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>내 정보</a>
+</div></nav>
+
+
+<div class="pop" id="pop" hidden>
+  <div class="pop-dim" id="popDim"></div>
+  <div class="pop-sheet" role="dialog" aria-label="빡세 소식">
+    <div class="pop-track" id="popTrack"></div>
+    <span class="pop-n" id="popN"></span>
+    <div class="pop-foot"><button type="button" id="popToday">오늘 그만 보기</button><button type="button" id="popClose">닫기</button></div>
   </div>
-</nav>
-
-<main>
-  <div id="ppxInstall" class="inst-top" hidden data-key="main" data-icon="icons/icon-192.png"
-       data-title="바탕화면에 빡세 추가" data-sub="아이콘 한 번에 세차장 지도"></div>
-  <section class="hero">
-    <div class="hero-eyebrow">
-      <i></i>
-      전국 세차장 지도 · 같이 채워가요
-    </div>
-    <h1 class="hero-title">
-      <span class="t1">우리 동네 세차장,</span>
-      <span class="t2"><span class="hl">빡세게</span> 정리했어요.</span>
-    </h1>
-    <p class="hero-sub">
-      셀프세차·노터치·손세차를 <b>지도</b>에서 바로 찾고<br>
-      <b>폼건·온수·하부세차</b>처럼 세차하는 사람만 아는 정보를 함께 채워가요
-    </p>
-    <div class="hero-kpi mid">
-      <div class="kpi-item odo-wrap">
-        <div class="odo-title">빡세 누적 세차장</div>
-        <div class="odo" id="placeCount" role="img" aria-label="지도에 있는 세차장 수"></div>
-        <div class="odo-live" id="placeLive" hidden><span class="odo-dot"></span>실시간 업데이트 중</div>
-      </div>
-    </div>
-    <div class="hero-cta">
-      <a href="map.html" class="cta-btn primary" id="heroCta"><span class="ci"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#map"/></svg></span><span>내 주변 세차장 찾기</span><span class="ca"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#arrow"/></svg></span></a>
-    </div>
-  </section>
-
-  <section class="ww" id="washWeather" aria-label="세차하기 좋은 날">
-    <div class="ww-head">
-      <h2 class="ww-title"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#sun"/></svg> 세차하기 좋은 날</h2>
-      <span class="ww-where" id="wwWhere"></span>
-    </div>
-    <div class="ww-loc">
-      <select id="wwSido" class="ww-sel" aria-label="시·도 고르기"></select>
-      <select id="wwSgg" class="ww-sel" aria-label="시·군·구 고르기"></select>
-      <button type="button" id="wwGps" class="ww-gps"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#locate"/></svg> 내 위치</button>
-    </div>
-    <div class="ww-sum" id="wwSum"></div>
-    <div class="ww-grid" id="wwGrid"></div>
-    <div class="ww-dust" id="wwDust"></div>
-    <div class="ww-legend"><span class="good">✨ 추천: 7일 안에 비 없음</span><span>⛅ 보통: 4~7일 뒤 비</span><span>🙅 비추: 1~3일 뒤 비</span><span>☔ 비·눈</span><span>🥶 영하 5도 이하</span><span>☀️ 맑음: 예보가 짧아 7일 뒤는 아직 몰라요</span><span><i class="ww-lo">최저</i>/<i class="ww-hi">최고</i> 기온(℃)</span></div>
-    <p class="ww-note">예보 기준이라 바뀔 수 있어요. 미세먼지는 예측 모델 값이라 에어코리아 발표와 조금 다를 수 있어요 · 날씨 정보: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
-  </section>
-
-  <section class="section">
-    <div class="sec-kicker">HOW IT WORKS</div>
-    <h2 class="sec-title">빡세는 <em>이렇게</em> 써요</h2>
-    <div class="feat-grid">
-      <div class="feat-card">
-        <div class="feat-icon-wrap"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#map"/></svg></div>
-        <div class="feat-name">전국 세차장을 한 지도에</div>
-        <div class="feat-desc">브랜드 상관없이 전국 세차장을 네이버 지도에서 한눈에. 셀프·노터치·손세차·디테일링을 여러 개 골라 걸러 보고, 시·군·구로 바로 이동해요.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon-wrap"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#drop"/></svg></div>
-        <div class="feat-name">세차하는 사람이 궁금한 정보</div>
-        <div class="feat-desc">폼건 되는지, 온수 나오는지, 하부세차·에어건·실내 베이가 있는지, 기본 요금은 얼마인지. 다녀온 사람들이 알려준 정보로 채워요.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon-wrap"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#thumb"/></svg></div>
-        <div class="feat-name">가입 없이, 버튼 몇 번</div>
-        <div class="feat-desc">다녀온 세차장 정보가 맞으면 ‘정보가 맞아요’, 새로 알게 된 건 ‘정보 추가하기’. 아는 것만 누르면 돼요. 가격표 사진 한 장이면 더 좋아요.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon-wrap"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#check"/></svg></div>
-        <div class="feat-name">언제 확인된 정보인지 보여요</div>
-        <div class="feat-desc">‘최근 확인 3일 전’처럼 정보가 얼마나 최신인지 함께 보여드려요. 정보 제보는 운영자가 확인한 뒤 반영되고, 한마디는 바로 보여요.</div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cta-section">
-    <div class="cta-box">
-      <h2 class="cta-box-title">단골 세차장을 알려주세요</h2>
-      <p class="cta-box-sub">지도에 없는 세차장은 <b>＋ 세차장 제보</b>로,<br>정보가 다르면 세차장을 눌러 알려주세요.</p>
-      <a href="map.html" class="cta-btn primary" id="bottomCta" style="max-width:240px;margin:0 auto"><span class="ci"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#map"/></svg></span><span>지도 열기</span><span class="ca"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#arrow"/></svg></span></a>
-    </div>
+</div>
+<button class="splash" id="splash" type="button" aria-label="시작 화면 건너뛰기">
+  <div class="intro" aria-label="세차하기 전, 빡세">
+    <i class="bar1" aria-hidden="true"></i>
+    <p class="l1">세차하기 전,</p>
+    <p class="l2"><span class="b">빡</span><span class="s">세</span><em class="gl" aria-hidden="true"></em></p>
   </div>
+  <a class="sp-ad" id="spAd" href="events.html" onclick="event.stopPropagation()"><span><small>이번 주 빡세 경품</small><b>위더스 애니타월<br>매주 기프티콘 추첨</b></span><img src="img/prizes/anytowel-24pack.jpg" alt=""></a>
+  <div class="tap">화면을 누르면 바로 시작해요</div>
+</button>
 </main>
-
-<footer><a href="owner/" style="display:inline-block;margin-bottom:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(229,154,79,.4);color:#9A4F12;text-decoration:none;font-size:12px;letter-spacing:0">🏪 세차장 사장님이세요? 매장 정보 직접 알려주기</a> <a href="ad-partnership/" style="display:inline-block;margin-bottom:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(38,43,51,.18);color:var(--muted);text-decoration:none;font-size:12px;letter-spacing:0">🤝 광고·제품 협찬 제휴</a><br><a href="wash/" style="color:var(--muted);text-decoration:none">📍 지역별 세차장</a> &nbsp;·&nbsp; <a href="guide/" style="color:var(--muted);text-decoration:none">📖 세차 가이드</a><br>© 2026 빡세(Ppaxse) · <a href="privacy.html" style="color:inherit">개인정보처리방침</a> · <a href="delete-account.html" style="color:inherit">계정 삭제</a><br><span style="opacity:.6">세차장 기본 정보: 행정안전부 전국세차장표준데이터 (공공데이터포털) · 이용자 제보<br>배경 사진은 AI로 만든 예시 이미지예요</span></footer>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
 <script src="js/ppx.js?v=20261208b"></script>
-<script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/ev.js?v=20261126a"></script>
+<script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/install.js?v=20261208a" defer></script>
-<script src="js/ww-regions.js?v=20261120a" defer></script>
-<script src="js/ww-core.js?v=20261125a" defer></script>
-<script src="js/wash-weather.js?v=20261120h" defer></script>
+<script src="js/ww-regions.js?v=20261120a"></script>
+<script src="js/ww-core.js?v=20261125a"></script>
 <script>
-// 등록 세차장 수 = 지도에 올라간(승인된) 세차장 수를 계기판처럼 굴려서 표시 (예: 11,602)
-// DB에서 정확한 수를 읽었을 때만 '실시간 업데이트 중' 표시
-// DB를 못 읽어 places.json(예전 사본)으로 대신할 때는 100단위 버림 + '+' 붙이고 '실시간' 표시 안 함
-(async () => {
-  const el = document.getElementById('placeCount'), live = document.getElementById('placeLive');
-  let n = 0, exact = false;
-  try {
-    if(window.PPX && PPX.ready) {
-      const { count, error } = await PPX.db.from('places').select('id', { count: 'exact', head: true }).eq('status', 'approved');
-      if(!error && count) { n = count; exact = true; }
-    }
-    if(!n) n = (await fetch('places.json').then(r => r.json())).length;
-  } catch(e) {}
-  if(!n) { el.textContent = '…'; return; }
-  if(!exact) n = Math.floor(n / 100) * 100;
-  const str = n.toLocaleString('ko-KR');
-  el.setAttribute('aria-label', '지도에 있는 세차장 ' + str + (exact ? '곳' : '곳 이상'));
-  const cols = [];
-  str.split('').forEach((ch, i) => {
-    if(ch === ',') { const c = document.createElement('span'); c.className = 'odo-c'; c.textContent = ','; el.appendChild(c); return; }
-    const box = document.createElement('div'); box.className = 'odo-d';
-    const col = document.createElement('div'); let h = '';
-    for(let k = 0; k < 10; k++) h += '<span>' + k + '</span>';   // 0→숫자까지 한 바퀴만
-    col.innerHTML = h; col.style.transitionDelay = (i * 50) + 'ms'; col.dataset.d = ch;
-    box.appendChild(col); el.appendChild(box); cols.push(col);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = new Date(Date.now() + 9*3600e3).toISOString().slice(0,10);
+let db = null;
+try { db = (window.PPX && PPX.db) || supabase.createClient(PPX_CONFIG.url, PPX_CONFIG.key); } catch (e) {}
+// ════════ 통합 검색 (시안) ════════
+// 비슷한 말 묶음: 하나만 쳐도 묶음 전체로 찾음. 쓰면서 계속 늘림
+const SYN = [
+  ['물때','물떼','물자국','워터스팟','물얼룩','물 자국'], ['노터치','터치리스','노 터치','notouch'], ['셀프','셀프세차','셀프 세차'], ['손세차','핸드워시','손 세차'],
+  ['자동세차','기계세차','터널식','주유소 세차'], ['디테일링','디테일링샵','디테일'], ['폼건','폼랜스','거품','폼'], ['하부','하부세차','언더바디','하부 세차'],
+  ['24시','24시간','심야'], ['실내베이','실내 베이','실내세차장'], ['광택','폴리싱','폴리시','컴파운드'], ['코팅','유리막','유리막코팅','세라믹'],
+  ['실내','실내세차','실내 청소','내부세차'], ['유막','유리 유막','유막제거'], ['발수','발수코팅','발수 코팅'], ['철분','철분제거','아이언','브레이크 분진'],
+  ['타르','아스팔트','타르 제거'], ['새똥','새 배설물','조류 배설물'], ['수액','나무 수액'], ['벌레','벌레 자국'], ['염화칼슘','제설제','겨울 세차','겨울'],
+  ['전기차','ev','전기 차'], ['에바','에바크리닝','에어컨 냄새','에어컨'], ['스팀','스팀세차'], ['ppf','피피에프','보호필름'], ['썬팅','틴팅','선팅'],
+  ['타월','수건','드라잉타월','드라잉 타월'], ['미트','세차장갑','세차 장갑','워시미트'], ['카샴푸','샴푸','세정제'], ['왁스','물왁스','고체왁스'], ['휠','타이어','휠 세척'],
+  ['체험단','체험','협찬'], ['할인','쿠폰','이벤트 할인','혜택'],
+];
+const TYPE = {'셀프': 'self', '손세차': 'hand', '노터치': 'notouch', '자동세차': 'auto', '디테일링': 'detail'};
+const FEAT = {'폼건': 'foam', '하부': 'under', '24시': 'h24', '실내베이': 'indoor'};
+const SVC = {'광택': 'polish', '코팅': 'coat', '실내': 'interior', 'ppf': 'ppf', '썬팅': 'tint'};
+const TYPE_KO = {self: '셀프', hand: '손세차', notouch: '노터치', auto: '자동세차', detail: '디테일링', wash: '세차장', etc: '기타'};
+const POPULAR = ['물때 제거', '폼건 되는 곳', '노터치', '겨울 세차', '유리 유막', '하부세차', '광택', '전기차 세차', '체험단'];
+const clean = s => s.replace(/[,()%*\\.:'"<>]/g, ' ').trim();
+// 검색어 → 단어별 묶음 [{key, words}]
+function parse(q) {
+  return clean(q).toLowerCase().split(/\s+/).filter(Boolean).map(w => {
+    const g = SYN.find(g => g.some(x => x === w || (w.length >= 2 && x.replace(/\s/g, '') === w)) ) || SYN.find(g => g.some(x => w.length >= 2 && w.includes(x.replace(/\s/g, '')) && x.length >= 2));
+    return g ? {key: g[0], words: [...new Set([w, ...g])]} : {key: w, words: [w]};
   });
-  if(!exact) { const p = document.createElement('span'); p.className = 'odo-c'; p.textContent = '+'; el.appendChild(p); }
-  else if(live) live.hidden = false;
-  // 지도 버튼에도 세차장 수를 바로 보여 줌 (숫자가 다 돌기 전에 눌러도 수를 볼 수 있게)
-  const cta = document.getElementById('heroCta');
-  if(cta) cta.innerHTML = cta.innerHTML.replace(/<span>내 주변 세차장 찾기<\/span>/, '<span>전국 <b>' + str + (exact ? '' : '+') + '곳</b>에서 내 주변 찾기</span>');   // 버튼은 칸 사이를 벌리는 모양이라 글을 한 덩어리로
-  const roll = () => {
-    const H = el.querySelector('.odo-d span').offsetHeight || 48;
-    cols.forEach(c => c.style.transform = 'translateY(-' + ((+c.dataset.d) * H) + 'px)');
+}
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const mk = (txt, words) => { let h = esc(txt); const re = new RegExp('(' + words.map(w => reEsc(esc(w))).join('|') + ')', 'gi'); return h.replace(re, '<mark>$1</mark>'); };
+// 찾은 단어 주변만 잘라 보여 주기
+function snip(txt, words, n = 70) {
+  txt = String(txt || '').replace(/\s+/g, ' ');
+  const low = txt.toLowerCase(); let at = -1;
+  for (const w of words) { const i = low.indexOf(w.toLowerCase()); if (i >= 0 && (at < 0 || i < at)) at = i; }
+  if (at < 0) return mk(txt.slice(0, n) + (txt.length > n ? '…' : ''), words);
+  const s = Math.max(0, at - 24); return mk((s ? '…' : '') + txt.slice(s, s + n) + (s + n < txt.length ? '…' : ''), words);
+}
+const hasAll = (txt, groups) => { const t = String(txt || '').toLowerCase(); return groups.every(g => g.words.some(w => t.includes(w.toLowerCase()))); };
+
+// 한 번만 불러 두는 자료 (가이드·용품·체험단·할인)
+let LOCAL = null;
+async function loadLocal() {
+  if (LOCAL) return LOCAL;
+  const get = (u, f) => fetch(u, {cache: 'no-cache'}).then(r => r.ok ? r[f]() : null).catch(() => null);
+  const [sj, gi, gh, tr, dl] = await Promise.all([get('guide/search.json', 'json'), get('guide/', 'text'), get('goods.html', 'text'), get('data/trials.json', 'json'), get('data/deals.json', 'json')]);
+  const guides = [];
+  if (sj) {
+    const titles = {}; if (gi) new DOMParser().parseFromString(gi, 'text/html').querySelectorAll('a.gl').forEach(a => { const slug = (a.getAttribute('href') || '').replace(/\/$/, ''); const t = a.querySelector('.t'); if (slug && t) titles[slug] = t.textContent.trim(); });
+    for (const [slug, text] of Object.entries(sj)) guides.push({slug, title: titles[slug] || slug, text: typeof text === 'string' ? text : JSON.stringify(text)});
+  }
+  const goods = [];
+  if (gh) {
+    const doc = new DOMParser().parseFromString(gh, 'text/html');
+    for (const [pid, tab] of [['panel-start', 'start'], ['panel-use', 'use'], ['panel-dirt', 'dirt']]) {
+      const p = doc.getElementById(pid); if (!p) continue;
+      p.querySelectorAll('li.step').forEach(li => { const h = li.querySelector('h2'); goods.push({title: h ? h.textContent.trim() : '시작하기', text: li.textContent, img: (li.querySelector('img') || {}).getAttribute?.('src'), href: 'goods.html#' + tab}); });
+      p.querySelectorAll('button.tile').forEach(b => { const d = doc.getElementById(b.getAttribute('aria-controls')); const k = b.dataset.key; goods.push({title: b.textContent.trim(), text: b.textContent + ' ' + (d ? d.textContent : ''), img: (b.querySelector('img') || {}).getAttribute?.('src'), href: 'goods.html#' + tab + (k ? '/' + k : '')}); });
+    }
+  }
+  const events = [];
+  for (const x of (tr && tr.items) || []) if (!x.end || x.end >= today) events.push({kind: '체험단', title: `${x.brand} · ${x.title}`, text: [x.brand, x.title, x.category, x.region, x.item, x.mission].join(' '), img: x.img ? x.img + '-s.jpg' : '', href: 'events.html#t=' + encodeURIComponent(x.id), meta: `${x.region || ''} · ${x.end ? x.end.slice(5).replace('-', '/') + ' 마감' : ''}`});
+  for (const x of dl || []) if (!x.endsOn || x.endsOn >= today) events.push({kind: '할인', title: `${x.merchant} · ${x.title}`, text: [x.merchant, x.title, x.benefit, x.category, x.conditions, (x.courses || []).map(c => c.name + ' ' + (c.description || '')).join(' ')].join(' '), img: '', href: 'events.html#d=' + encodeURIComponent(x.id), meta: x.endsOn ? x.endsOn.slice(5).replace('-', '/') + '까지' : ''});
+  return LOCAL = {guides, goods, events};
+}
+
+async function searchPlaces(groups) {
+  if (!db) return {items: [], n: 0};
+  const run = async withSvc => {
+    let q = db.from('places').select('id,name,region,addr,types,price_note,foam,under,h24,indoor,info,comment_count', {count: 'exact'}).eq('status', 'approved');
+    for (const g of groups) {
+      const ors = [];
+      for (const w of g.words) { const v = clean(w); if (v.length < 1) continue; for (const c of ['name', 'region', 'addr', 'price_note']) ors.push(`${c}.ilike.%${v}%`); }
+      if (TYPE[g.key]) ors.push(`types.cs.{${TYPE[g.key]}}`);
+      if (FEAT[g.key]) ors.push(`${FEAT[g.key]}.is.true`);
+      if (withSvc && SVC[g.key]) ors.push(`info->svc.cs.["${SVC[g.key]}"]`);
+      q = q.or(ors.join(','));
+    }
+    return q.order('comment_count', {ascending: false, nullsFirst: false}).limit(30);
   };
-  if('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => { if(es[0].isIntersecting) { io.disconnect(); setTimeout(roll, 100); } }, { threshold: 0.4 });
-    io.observe(el);
-  } else roll();
+  let r = await run(true); if (r.error) r = await run(false);
+  if (r.error) return {items: [], n: 0};
+  return {items: r.data || [], n: r.count || 0};
+}
+async function searchTalks(groups) {
+  if (!db) return {items: [], n: 0};
+  let q = db.from('place_comments').select('id,body,nickname,created_at,place_id,place:places!place_comments_place_id_fkey(name,region)', {count: 'exact'}).eq('hidden', false);
+  for (const g of groups) q = q.or(g.words.map(w => `body.ilike.%${clean(w)}%`).join(','));
+  const r = await q.order('created_at', {ascending: false}).limit(20);
+  return r.error ? {items: [], n: 0} : {items: r.data || [], n: r.count || 0};
+}
+
+
+// ── 시작 화면: 1.5초 뒤 240ms 동안 사라짐, 누르면 바로. 모션 줄이기는 CSS에서 처리 ──
+const splash = document.getElementById('splash');
+let tA, tH;
+var finish = function () { clearTimeout(tA); clearTimeout(tH); splash.classList.add('fade'); tH = setTimeout(() => { splash.hidden = true; }, 450); }
+function startSplash() { clearTimeout(tA); clearTimeout(tH); splash.hidden = false; splash.classList.remove('fade'); const c = splash.querySelector('.intro'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; if (!/[?&]hold=1/.test(location.search)) tA = setTimeout(() => finish(), 2650); }
+
+// '빡세' 글자 폭이 '세차하기 전,' 폭을 넘지 않게 맞춤 (12/10 대표 의견)
+function fitL2() { const a = splash.querySelector('.l1'), b = splash.querySelector('.l2'); if (!a || !b) return; b.style.setProperty('--l2fs', '100px'); const w = b.offsetWidth; if (w) b.style.setProperty('--l2fs', Math.floor(100 * a.offsetWidth * 0.96 / w) + 'px'); }
+fitL2(); document.fonts && document.fonts.ready.then(fitL2);
+splash.addEventListener('click', () => finish());
+if (/[?&]spad=1/.test(location.search)) splash.classList.add('spad');
+// 시작 화면은 앱(창)을 처음 열 때 한 번만. 다른 화면 갔다가 홈으로 돌아올 때는 안 띄움. ?intro 로 다시 보기
+let spSeen = false; try { spSeen = sessionStorage.getItem('ppxSplash') === '1'; sessionStorage.setItem('ppxSplash', '1'); } catch (e) {}
+if (/[?&](q|nointro)=/.test(location.search) || (spSeen && !/[?&]intro/.test(location.search))) splash.hidden = true; else startSplash();
+
+// 체험단 모집 수 (실제 데이터)
+fetch('data/trials.json', {cache: 'no-cache'}).then(r => r.json()).then(j => {
+  const n = (j.items || []).filter(x => !x.end || x.end >= today).length;
+  if (n) { const b = document.getElementById('trialN'); b.textContent = n + '건'; b.hidden = false; }
+}).catch(() => {});
+
+// ── 세차 날씨 (지금 홈과 같은 판정) ──
+(() => {
+  const R = WW.regions, top = n => n.split(' ')[0], WD = ['일','월','화','수','목','금','토'];
+  const sido = document.getElementById('wxSido'), sgg = document.getElementById('wxSgg');
+  sido.innerHTML = [...new Set(R.map(r => top(r[0])))].map(s => `<option>${esc(s)}</option>`).join('');
+  const fill = s => { sgg.innerHTML = R.filter(r => top(r[0]) === s).map(r => `<option value="${esc(r[0])}">${esc(r[0].split(' ').slice(1).join(' ') || r[0])}</option>`).join(''); };
+  async function set(name, viaGps) {
+    const r = WW.find(name) || R[0]; sido.value = top(r[0]); fill(sido.value); sgg.value = r[0]; WW.saveRegion(r[0], viaGps);
+    document.getElementById('wxWhere').textContent = r[0] + ' · 오늘';
+    try {
+      const d = (await WW.load(r, false)).d, line = WW.todayLine(d);
+      document.getElementById('wxLine').textContent = line.text;
+      document.getElementById('wxEm').textContent = line.j.icon;
+      document.getElementById('wxDays').innerHTML = d.time.slice(0, 5).map((t, i) => {
+        const j = WW.judge(d, i), dt = new Date(t + 'T00:00:00+09:00');
+        return `<div class="${j.k}"><b>${i ? dt.getDate() + '일' : '오늘'}</b>${WD[dt.getDay()]}<i>${j.icon}</i>${Math.round(d.temperature_2m_min[i])}/${Math.round(d.temperature_2m_max[i])}°</div>`;
+      }).join('');
+    } catch (e) { document.getElementById('wxLine').textContent = '날씨를 못 불러왔어요'; }
+  }
+  sido.onchange = () => { fill(sido.value); set(sgg.value, false); };
+  sgg.onchange = () => set(sgg.value, false);
+  document.getElementById('wxGps').onclick = () => navigator.geolocation && navigator.geolocation.getCurrentPosition(p => set(WW.nearest(p.coords.latitude, p.coords.longitude)[0], true), () => alert('위치를 알 수 없어요. 지역을 직접 골라 주세요'), {timeout: 10000, maximumAge: 600000});
+  set((WW.savedRegion() || WW.find('서울 중구') || R[0])[0], false);
 })();
 
-// 로그인한 사람에게는 '로그인 / 무료 가입' 대신 '지도 열기 / 마이페이지'
-(async () => {
-  if(!(window.PPX && PPX.ready)) return;
-  let me = null;
-  try { me = await PPX.me(); } catch(e) {}
-  if(!me) return;
-  document.getElementById('navLinks').innerHTML =
-    '<a href="mypage.html" class="nav-btn ghost">내 정보</a>' +
-    '<a href="map.html" class="nav-btn fill"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#map"/></svg>지도 열기</a>';
-})();
+// ── 통합검색: 검색창은 위에 남고, 메뉴 자리에 결과 ──
+const $ = id => document.getElementById(id);
+const CATS = [['place', '세차장'], ['guide', '세차 가이드'], ['goods', '세차용품'], ['event', '이벤트·체험단'], ['talk', '한마디']];
+let RES = null, TAB = 'all', seq = 0;
+const cnt = k => k === 'place' || k === 'talk' ? RES[k].n : RES[k].length;
+const list = k => RES[k].items || RES[k];
+// 유형 배지 → 제목 → 짧은 설명
+function card(k, x, w) {
+  const name = CATS.find(c => c[0] === k)[1];
+  let href, title, desc;
+  if (k === 'place') {
+    const tags = [...(x.types || []).filter(t => TYPE_KO[t] && t !== 'wash' && t !== 'etc').map(t => TYPE_KO[t]), x.foam ? '폼건' : '', x.under ? '하부세차' : '', x.h24 ? '24시' : ''].filter(Boolean);
+    href = 'map.html?p=' + x.id; title = mk(x.name, w);
+    desc = (x.price_note && hasAll(x.price_note, RES.groups.filter(g => !TYPE[g.key] && !FEAT[g.key])) ? snip(x.price_note, w) : esc([x.region, tags.join('·')].filter(Boolean).join(' · ')));
+  } else if (k === 'guide') { href = 'guide/' + x.slug + '/'; title = mk(x.title, w); desc = snip(x.text, w); }
+  else if (k === 'goods') { href = x.href; title = mk(({dirt: '오염별', use: '종류별', start: '처음 살 때'}[(x.href.split('#')[1] || '').split('/')[0]] || '세차용품') + ' · ' + x.title, w); desc = snip(x.text.replace(x.title, ''), w); }
+  else if (k === 'event') { href = x.href; title = mk(x.title, w); desc = esc(x.kind + (x.meta ? ' · ' + x.meta : '')); }
+  else { href = 'map.html?p=' + x.place_id; title = esc(x.place ? x.place.name : '세차장'); desc = snip(x.body, w, 90); }
+  return `<a class="result" href="${esc(href)}"><span class="bd ${k}">${name}</span><b>${title}</b><span>${desc}</span></a>`;
+}
+function render() {
+  const w = RES.groups.flatMap(g => g.words), total = CATS.reduce((s, [k]) => s + cnt(k), 0);
+  $('rTitle').textContent = '“' + RES.q + '” 검색 결과';
+  const syn = RES.groups.filter(g => g.words.length > 1);
+  $('rSyn').innerHTML = syn.length ? `<div class="syn">${syn.map(g => g.words.slice(0, 4).map(esc).join('·')).join(' / ')}까지 같이 찾았어요</div>` : '';
+  if (!total) {
+    $('rSum').textContent = ''; $('rTabs').innerHTML = '';
+    $('rList').innerHTML = `<div class="empty">찾은 결과가 없어요. 짧은 단어로 다시 검색해 보세요.<div class="chips">${['물때', '세차장', '체험단', '폼건', '노터치'].map(x => `<button type="button" data-q="${x}">${x}</button>`).join('')}</div></div>`;
+    return;
+  }
+  $('rSum').textContent = CATS.filter(([k]) => cnt(k)).map(([k, n]) => `${n} ${cnt(k).toLocaleString()}`).join(' · ');
+  $('rTabs').innerHTML = `<button type="button" data-tab="all" class="${TAB === 'all' ? 'on' : ''}">전체<b>${total.toLocaleString()}</b></button>` + CATS.filter(([k]) => cnt(k)).map(([k, n]) => `<button type="button" data-tab="${k}" class="${TAB === k ? 'on' : ''}">${n}<b>${cnt(k).toLocaleString()}</b></button>`).join('');
+  let h = '';
+  // 전체: 가이드·용품처럼 제목에 바로 맞는 글을 먼저, 그다음 세차장·이벤트·한마디
+  const order = TAB === 'all' ? ['guide', 'goods', 'place', 'event', 'talk'] : [TAB];
+  for (const k of order) {
+    const arr = list(k); if (!arr.length) continue;
+    const show = TAB === 'all' ? arr.slice(0, k === 'place' ? 3 : 2) : arr;
+    h += show.map(x => card(k, x, w)).join('');
+    if (TAB === 'all' && cnt(k) > show.length) h += `<button class="more" type="button" data-tab="${k}">${CATS.find(c => c[0] === k)[1]} ${cnt(k).toLocaleString()}건 모두 보기 ›</button>`;
+  }
+  if (TAB === 'place' && RES.place.n > 30) h += '<p class="note">많이 찾는 곳 30곳만 보여요. 지역 이름을 더하면 좁혀져요 (예: 강남 노터치)</p>';
+  $('rList').innerHTML = h;
+}
+async function doSearch(q) {
+  q = (q ?? $('query').value).trim(); if (!q) return;
+  $('query').value = q;
+  const my = ++seq, groups = parse(q);
+  $('home').hidden = true; $('results').hidden = false;
+  $('rTitle').textContent = '“' + q + '” 검색 결과'; $('rSum').textContent = ''; $('rSyn').innerHTML = ''; $('rTabs').innerHTML = '';
+  $('rList').innerHTML = '<div class="loading">찾는 중…</div>';
+  const [L, P, T] = await Promise.all([loadLocal(), searchPlaces(groups), searchTalks(groups)]);
+  if (my !== seq) return;
+  const score = (title, text) => groups.reduce((s, g) => s + g.words.reduce((a, x) => a + (String(title).toLowerCase().includes(x) ? 5 : 0) + Math.min(3, String(text).toLowerCase().split(x).length - 1), 0), 0);
+  const pick = (arr, f) => arr.filter(x => hasAll(f(x), groups)).map(x => ({...x, _s: score(x.title, f(x))})).sort((a, b) => b._s - a._s);
+  RES = {q, groups, place: P, talk: T, guide: pick(L.guides, x => x.title + ' ' + x.text), goods: pick(L.goods, x => x.text), event: pick(L.events, x => x.text)};
+  TAB = 'all'; render(); $('rTitle').focus({preventScroll: true}); scrollTo(0, 0);
+}
+$('search').addEventListener('submit', e => { e.preventDefault(); $('query').blur(); doSearch(); });
+$('back').onclick = () => { $('results').hidden = true; $('home').hidden = false; $('query').value = ''; $('query').focus(); };
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; render(); scrollTo(0, 0); return; }
+  const c = e.target.closest('[data-q]'); if (c) doSearch(c.dataset.q);
+});
+
+// 검색 줄 아래 '이렇게 찾아요' 칩
+$('hqChips').innerHTML = ['물때', '폼건', '노터치', '광택·코팅', '겨울 세차', '유리 유막', '24시 셀프'].map(w => `<button type="button" data-q="${w === '광택·코팅' ? '광택' : w}">${w}</button>`).join('');
+const hideHomeExtras = h => { $('qc').hidden = h; };
+new MutationObserver(() => hideHomeExtras(!$('results').hidden)).observe($('results'), {attributes: true});
+
+// ── 홈 광고창: 아래에서 올라옴. 여러 장(최대 4) 넘김, 3.5초마다 자동. 지금은 빡세 자체 홍보 ──
+// 나중에 광고를 받으면 한 장을 {ad:true, ...}로 넣으면 됨. '오늘 그만 보기'는 이 기기에서 오늘만 숨김
+const POPS = [
+  {tag: '매주 기프티콘', title: '이번 주 경품,<br>응모하고 받아 가세요', img: 'img/prizes/anytowel-24pack.jpg', cta: '이번 주 응모하러 가기 ›', href: 'events.html', bg: '#18766B'},
+  {tag: '체험단 소식', title: '세차장 체험단<br><span id="popTrial">모집 중</span>', img: 'data/trials-img/allthatwash-yongin-20261204-s.jpg', cta: '체험단 소식 보기 ›', href: 'events.html#trials', bg: '#AD551E'},
+  {tag: '세차장 지도', title: '폼건·온수 되는지<br>가기 전에 확인', img: 'img/goods/use-prewash.jpg', cta: '내 주변 세차장 찾기 ›', href: 'map.html', bg: '#173633'},
+].slice(0, 4);
+let pi = 0, pT = null;
+function popGo(i) { pi = (i + POPS.length) % POPS.length; $('popTrack').style.transform = `translateX(-${pi * 100}%)`; $('popN').textContent = (pi + 1) + ' / ' + POPS.length; }
+function popOpen() {
+  $('popTrack').innerHTML = POPS.map(p => `<a class="pop-s" href="${p.href}"><div class="im" style="background-image:url('${p.img}')"><div class="tx"><small>${p.ad ? 'AD · ' : ''}${p.tag}</small><b>${p.title}</b></div></div><span class="cta" style="background:${p.bg}">${p.cta}</span></a>`).join('');
+  fetch('data/trials.json').then(r => r.json()).then(j => { const n = (j.items || []).filter(x => !x.end || x.end >= today).length; const e = document.getElementById('popTrial'); if (e && n) e.textContent = '지금 ' + n + '건 모집 중'; }).catch(() => {});
+  $('pop').hidden = false; popGo(0); clearInterval(pT); pT = setInterval(() => popGo(pi + 1), 3500);
+}
+function popClose() { clearInterval(pT); $('pop').hidden = true; }
+$('popClose').onclick = popClose; $('popDim').onclick = popClose;
+$('popToday').onclick = () => { try { localStorage.setItem('ppxPopOff', today); } catch (e) {} popClose(); };
+{ let x0 = null; const t = $('popTrack');
+  t.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; clearInterval(pT); }, {passive: true});
+  t.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) popGo(pi + (dx < 0 ? 1 : -1)); x0 = null; pT = setInterval(() => popGo(pi + 1), 3500); }); }
+// 시작 화면이 끝나면 띄움 (오늘 그만 보기 안 했을 때). ?pop=1 이면 항상
+const popWanted = () => /[?&]pop=1/.test(location.search) || (() => { try { return localStorage.getItem('ppxPopOff') !== today; } catch (e) { return true; } })();
+const _finish = finish;
+finish = function () { const first = !splash.hidden && !splash.classList.contains('fade'); _finish(); if (first && popWanted() && !window._popShown && !/[?&]q=/.test(location.search)) { window._popShown = true; setTimeout(popOpen, 260); } };
+if (splash.hidden && /[?&]pop=1/.test(location.search)) { window._popShown = true; popOpen(); }
+
+
+// 시작 화면이나 광고창이 떠 있으면 뒤 화면 스크롤 잠금
+{ const pop = document.getElementById('pop'); const sync = () => document.documentElement.classList.toggle('lock', !splash.hidden || !pop.hidden);
+  const mo = new MutationObserver(sync); mo.observe(splash, {attributes: true, attributeFilter: ['hidden']}); mo.observe(pop, {attributes: true, attributeFilter: ['hidden']}); sync(); }
+{ const m = location.search.match(/[?&]q=([^&]+)/); if (m) doSearch(decodeURIComponent(m[1])); }
 </script>
-</body>
-</html>
+</body></html>
