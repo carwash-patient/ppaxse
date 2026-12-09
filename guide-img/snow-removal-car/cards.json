@@ -1,0 +1,67 @@
+{
+ "slug": "snow-removal-car",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "snow-removal-car-01.jpg",
+   "kind": "cover",
+   "head": "차에 쌓인 눈 치우는 법 — 흠집 없이, 지붕 눈까지 순서대로"
+  },
+  {
+   "file": "snow-removal-car-02.jpg",
+   "kind": "section",
+   "head": "시동 걸기 전에 배기구부터 확인"
+  },
+  {
+   "file": "snow-removal-car-03.jpg",
+   "kind": "section",
+   "head": "시동 걸고 서리 제거 켜 두기"
+  },
+  {
+   "file": "snow-removal-car-04.jpg",
+   "kind": "section",
+   "head": "자동차 눈 제거 도구 — 무엇으로 치울까요?"
+  },
+  {
+   "file": "snow-removal-car-05.jpg",
+   "kind": "section",
+   "head": "차 지붕 눈 — 꼭 치우고 출발하기"
+  },
+  {
+   "file": "snow-removal-car-06.jpg",
+   "kind": "section",
+   "head": "얇은 눈은 남겨도 될까요? — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "snow-removal-car-07.jpg",
+   "kind": "section",
+   "head": "유리·라이트·번호판·센서 순서"
+  },
+  {
+   "file": "snow-removal-car-08.jpg",
+   "kind": "section",
+   "head": "얼어붙은 와이퍼·문은 이렇게"
+  },
+  {
+   "file": "snow-removal-car-09.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "snow-removal-car-10.jpg",
+   "kind": "section",
+   "head": "눈 치운 뒤, 세차는 언제?"
+  },
+  {
+   "file": "snow-removal-car-11.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "snow-removal-car-12.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
