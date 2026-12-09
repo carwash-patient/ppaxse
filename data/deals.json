@@ -101,5 +101,35 @@
     "publishedOn": "2026-12-06",
     "updatedOn": "2026-12-06",
     "status": "published"
+  },
+  {
+    "id": "dbc5ea0a93e",
+    "merchant": "나지올 프로클럽 송파점",
+    "title": "12월 한 달간 베이직 손세차 특별 이벤트",
+    "benefit": "전 차종 베이직 손세차 40,000원 (경차부터 대형 SUV·카니발까지 같은 가격)",
+    "conditions": "12월 31일까지 · 소요 약 1시간(차량 오염도에 따라 더 걸릴 수 있음) · 예약·문의는 전화(010-5264-5233, 010-4768-4707) 또는 인스타그램 DM · 매장 주소: 서울 송파구 문정동 33-10",
+    "category": "손세차",
+    "endsOn": "2026-12-31",
+    "contactUrl": "tel:01052645233",
+    "sourceUrl": "https://www.instagram.com/p/Dgq5m_VyKyi/",
+    "courses": [
+      {
+        "name": "베이직 손세차 (전 차종)",
+        "sale": 40000,
+        "description": "외부: 1차 프리워시 · 스노우폼 · 미트 손세차 · 휠 세정 · 습식 코팅 · 타이어 코팅 / 실내: 기본 진공청소 · 손자국·얼룩 제거 · 약 1시간"
+      }
+    ],
+    "startsOn": "2026-12-01",
+    "ongoing": false,
+    "regionType": "매장",
+    "regions": [
+      "서울 송파구 문정동"
+    ],
+    "regionGroups": [
+      "서울"
+    ],
+    "mobile": false,
+    "publishedOn": "2026-12-09",
+    "status": "published"
   }
 ]
