@@ -112,3 +112,11 @@ body.has-bnav{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .sr-ttl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0!important;padding:0!important}
 .bnav span{white-space:nowrap}
 .bnav a.home{color:#0F4A44}.bnav a.home span{font-weight:800}
+/* 위·아래 줄을 지도·세차용품Tip·이벤트 화면과 똑같이 (12/10 대표) */
+.top.app{background:rgba(242,241,236,.92);border-bottom:1px solid #C9D7D3;min-height:65px;box-sizing:border-box;line-height:normal}
+.top.app .brand,.top.app .me-btn{line-height:normal}
+.bnav{border-top:1px solid #C9D7D3;line-height:normal}
+nav.bnav a{color:rgba(38,43,51,.5)}
+nav.bnav a.on{color:#0F4A44}
+nav.bnav a.home{color:#0F4A44}
+.bnav span{line-height:normal}
