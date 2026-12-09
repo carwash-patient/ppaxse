@@ -107,3 +107,8 @@ body.has-bnav{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .gq-msg{margin:10px 2px 0;font-size:13px;font-weight:700;color:var(--foam)}
 .gq-snip{margin-top:5px;font-size:12.5px;line-height:1.55;color:rgba(38,43,51,.72)}
 .gq-snip mark{background:rgba(181,201,95,.45);color:#262B33;border-radius:3px;padding:0 1px}
+/* 2026-12-10 위 줄 통일: 오른쪽 '내 정보' + 화면 이름은 숨김(읽는 프로그램·검색용) */
+.top.app .me-btn{margin-left:auto;display:grid;justify-items:center;gap:1px;color:#36554E;font-size:10.5px;font-weight:700;text-decoration:none;flex-shrink:0}.top.app .me-btn .ic{width:24px;height:24px}
+.sr-ttl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0!important;padding:0!important}
+.bnav span{white-space:nowrap}
+.bnav a.home{color:#0F4A44}.bnav a.home span{font-weight:800}

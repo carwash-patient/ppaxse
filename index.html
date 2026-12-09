@@ -23,6 +23,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%EB%B9%A1%EC%84%B8&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 2026-12-10 Claude: 새 홈(대표 "올려"). 2026-12-09: 빡시 PPAXSE_App_Home_Search_Handoff.md 구성 + 빡세 로고·아이콘·색 */
@@ -37,7 +38,8 @@ button,input,select{font:inherit;cursor:pointer}
 
 /* 위 줄: 빡세 로고 */
 .bar{position:sticky;top:0;z-index:20;background:rgba(242,245,243,.94);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:21px;letter-spacing:-.5px}
+.me{display:grid;justify-items:center;gap:1px;color:#36554E;font-size:10.5px;font-weight:700}.me svg{width:24px;height:24px}
+.brand{display:flex;align-items:center;gap:8px;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:17px;letter-spacing:-.3px}   /* 12/10: 다른 화면 위 줄과 같은 글꼴·크기 */
 .brand .bm{width:34px;height:34px;border-radius:11px;background:var(--logo);display:grid;place-items:center}
 .brand .bm svg{width:22px;height:22px;--car-body:#6FDCCD;--car-win:#14302C}
 .brand em{font-style:normal;color:var(--pt)}
@@ -220,7 +222,8 @@ html.lock,html.lock body{overflow:hidden}
 <body>
 <main class="app">
 <header class="bar">
-  <a class="brand" href="./"><span class="bm"><svg aria-hidden="true"><use href="icons/ui.svg#logo-car"/></svg></span>빡<em>세</em></a>
+  <a class="brand" href="./"><span class="bm"><svg aria-hidden="true"><use href="icons/ui.svg#logo-car"/></svg></span><span>빡<em>세</em></span></a>
+  <a class="me" href="mypage.html" aria-label="내 정보"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>내 정보</span></a>
 </header>
 <div class="content">
   <!-- 1. 통합검색 -->
@@ -244,12 +247,12 @@ html.lock,html.lock body{overflow:hidden}
     <nav class="menus" aria-label="주요 메뉴">
       <a class="tile primary" href="map.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i>세차장 찾기</a>
       <a class="tile" href="guide/"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5.5C5.5 4.5 9 4.5 12 6.5c3-2 6.5-2 9-1V19c-2.5-1-6-1-9 1-3-2-6.5-2-9-1z"/><path d="M12 6.5V20"/></svg></i>세차 가이드</a>
-      <a class="tile" href="goods.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v3H9zM8 6h6l1 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9z"/><path d="M14 4h3l2 2"/></svg></i>세차용품</a>
+      <a class="tile" href="goods.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v3H9zM8 6h6l1 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9z"/><path d="M14 4h3l2 2"/></svg></i>세차용품Tip</a>
       <a class="tile" href="events.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="12.5" rx="1.5"/><path d="M2.5 8h19M12 8v12.5M12 8C9 8 7 6.8 7 5.2S9.5 3 12 8c2.5-5 5-4.4 5-2.8S15 8 12 8z"/></svg></i>이벤트</a>
       <a class="tile" href="events.html#trials"><span class="hot" id="trialN" hidden></span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1z"/><path d="M16 9a3.5 3.5 0 0 1 0 6M18.5 6.5a7 7 0 0 1 0 11"/></svg></i>체험단 소식</a>
       <a class="tile" href="events.html#deals"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></i>할인 · 혜택</a>
       <a class="tile" href="goods.html#thanks"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></i>도움주는 업체</a>
-      <a class="tile" href="mypage.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></i>내 정보</a>
+      <a class="tile" href="map.html?add=1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 6.5v6M9 9.5h6"/></svg></i>세차장 제보</a>
     </nav>
 
     <!-- 4. 고정 배너 한 장 -->
@@ -280,11 +283,11 @@ html.lock,html.lock body{overflow:hidden}
 </div>
 
 <nav class="nav" aria-label="아래 메뉴"><div class="wrap">
-  <a class="on" href="./"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 3 10.4V20a1 1 0 0 0 1 1h5.5v-6h5v6H20a1 1 0 0 0 1-1v-9.6z"/></svg>홈</a>
   <a href="map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>지도</a>
-  <a href="guide/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 5.5C5.5 4.5 9 4.5 12 6.5c3-2 6.5-2 9-1V19c-2.5-1-6-1-9 1-3-2-6.5-2-9-1z"/><path d="M12 6.5V20"/></svg>가이드</a>
+  <a href="guide/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 5.5C5.5 4.5 9 4.5 12 6.5c3-2 6.5-2 9-1V19c-2.5-1-6-1-9 1-3-2-6.5-2-9-1z"/><path d="M12 6.5V20"/></svg>세차 가이드</a>
+  <a class="on" href="./"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 3 10.4V20a1 1 0 0 0 1 1h5.5v-6h5v6H20a1 1 0 0 0 1-1v-9.6z"/></svg>홈</a>
+  <a href="goods.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v3H9zM8 6h6l1 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9z"/><path d="M14 4h3l2 2"/></svg>세차용품Tip</a>
   <a class="nav-item" data-ev href="events.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="12.5" rx="1.5"/><path d="M2.5 8h19M12 8v12.5M12 8C9 8 7 6.8 7 5.2S9.5 3 12 8c2.5-5 5-4.4 5-2.8S15 8 12 8z"/></svg>이벤트</a>
-  <a href="mypage.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>내 정보</a>
 </div></nav>
 
 

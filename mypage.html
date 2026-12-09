@@ -130,6 +130,12 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .topbar-title{margin:0 0 0 auto;display:block;font-family:'Black Han Sans',sans-serif;font-size:17px;font-weight:400;color:#0F4A44;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .topbar-title em{color:inherit;font-style:normal}
 .content{padding-top:88px}
+
+/* 12/10 위 줄 통일: 로고·빡세 + 오른쪽 내 정보 (화면 이름은 글 읽는 프로그램·검색용으로만 남김) */
+.me-btn{margin-left:auto;display:grid;justify-items:center;gap:1px;color:#36554E;font-size:10.5px;font-weight:700;text-decoration:none;flex-shrink:0}.me-btn .ic{width:24px;height:24px}.me-btn.on{color:#0F4A44}
+.sr-ttl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+.nav-item-label{white-space:nowrap}
+.nav-item.nav-home{color:#0F4A44}.nav-item.nav-home .nav-item-label{font-weight:800}   /* 홈 칸은 늘 진한 채운 집 (12/10 대표) */
 </style><link rel="stylesheet" href="css/teal-light.css?v=s3">
 </head>
 <body>
@@ -138,18 +144,18 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 <div class="topbar">
   <div class="topbar-inner">
     <a href="./" class="logo-btn" aria-label="빡세 처음 화면"><div class="logo-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#logo-car"/></svg></div><div class="logo-text">빡<em>세</em></div></a>
-    <div class="topbar-title">👤 내 정보</div>
+    <div class="topbar-title sr-ttl">👤 내 정보</div><a href="mypage.html" class="me-btn on" aria-label="내 정보"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#user"/></svg><span>내 정보</span></a>
   </div>
 </div>
 
 <div class="content" id="content"></div>
 
 <nav class="bottom-nav">
-  <a href="map.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#map"/></svg></div><div class="nav-item-label">지도</div></a>
-  <a href="guide/" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#guide"/></svg></div><div class="nav-item-label">세차 가이드</div></a>
-  <a href="goods.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#goods"/></svg></div><div class="nav-item-label">세차용품</div></a>
-  <a href="events.html" class="nav-item" data-ev><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#event"/></svg></div><div class="nav-item-label">이벤트·체험단</div></a>
-  <a href="mypage.html" class="nav-item active"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#user"/></svg></div><div class="nav-item-label">내 정보</div></a>
+  <a href="map.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210#map"/></svg></div><div class="nav-item-label">지도</div></a>
+  <a href="guide/" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210#guide"/></svg></div><div class="nav-item-label">세차 가이드</div></a>
+  <a href="./" class="nav-item nav-home"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#home-fill"/></svg></div><div class="nav-item-label">홈</div></a>
+  <a href="goods.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210#goods"/></svg></div><div class="nav-item-label">세차용품Tip</div></a>
+  <a href="events.html" class="nav-item" data-ev><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210#event"/></svg></div><div class="nav-item-label">이벤트</div></a>
 </nav>
 <div class="toast" id="toast"></div>
 
