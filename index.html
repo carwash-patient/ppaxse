@@ -47,6 +47,16 @@ button,input,select{font:inherit;cursor:pointer}
 /* 1. 통합검색창 */
 .search{display:flex;gap:8px}
 .search label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--teal);border-radius:14px;padding:0 12px;height:50px;box-shadow:0 3px 12px rgba(24,118,107,.10)}
+/* 2026-12-10 (대표 "올려"): 검색창 안 안내 문구가 4.5초마다 아래→위로 바뀜 (무신사 방식). 비워 두고 검색을 누르면 보이던 문구로 감 */
+.search label{position:relative}
+.ph{position:absolute;left:39px;right:10px;top:0;bottom:0;overflow:hidden;pointer-events:none;color:#6E817C;font-size:15.5px}
+.ph span{position:absolute;inset:0;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .38s}
+.ph span.dn{transform:translateY(100%);opacity:0}.ph span.up{transform:translateY(-100%);opacity:0}
+.ph em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.ph b{flex:0 0 auto;font-size:11px;font-weight:800;color:#0F4A44;background:var(--teal-l);border-radius:6px;padding:2px 6px}
+.ph b.ev{color:#fff;background:#F07A2B}
+.search input:not(:placeholder-shown)~.ph{display:none}
+@media (prefers-reduced-motion:reduce){.ph span{transition:none}}
 .search label svg{flex:0 0 auto;color:var(--teal)}
 .search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
 .search input::-webkit-search-cancel-button{display:none}
@@ -215,7 +225,7 @@ html.lock,html.lock body{overflow:hidden}
 <div class="content">
   <!-- 1. 통합검색 -->
   <form class="search" id="search" role="search">
-    <label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="query" type="search" enterkeyhint="search" autocomplete="off" aria-label="빡세 통합검색" placeholder="세차장, 물때, 세차용품 검색"></label>
+    <label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="query" type="search" enterkeyhint="search" autocomplete="off" aria-label="빡세 통합검색" placeholder=" "><span class="ph" id="ph" aria-hidden="true"></span></label>
     <button type="submit">검색</button>
   </form>
   <div class="qc" id="qc"><span>이렇게 찾아요</span><div id="hqChips"></div></div>
@@ -503,7 +513,30 @@ async function doSearch(q) {
   RES = {q, groups, place: P, talk: T, guide: pick(L.guides, x => x.title + ' ' + x.text), goods: pick(L.goods, x => x.text), event: pick(L.events, x => x.text)};
   TAB = 'all'; render(); $('rTitle').focus({preventScroll: true}); scrollTo(0, 0);
 }
-$('search').addEventListener('submit', e => { e.preventDefault(); $('query').blur(); doSearch(); });
+// 검색창 안 안내 문구 (b: 작은 표시, q: 그 말로 검색, href: 그 화면으로)
+const PH = [
+  {b: '검색', t: '물때·물자국, 같은 말로 찾아요', q: '물때'},
+  {b: '체험단', ev: 1, t: '세차장 체험단 모집 중', href: 'events.html#trials', id: 'phTrial'},
+  {b: '이벤트', ev: 1, t: '이번 주 기프티콘 응모하기', href: 'events.html'},
+  {b: '검색', t: '내 주변 노터치 세차장', q: '노터치'},
+  {b: '가이드', t: '겨울 세차, 언 차 안전하게 닦는 법', q: '겨울 세차'},
+];
+let phI = 0, phT;
+const phHTML = x => `<b class="${x.ev ? 'ev' : ''}">${x.b}</b><em>${x.t}</em>`;
+function phShow(i, first) {
+  const box = $('ph'), old = box.querySelector('span:not(.up)');
+  const n = document.createElement('span'); n.innerHTML = phHTML(PH[i]); if (!first) n.className = 'dn';
+  box.appendChild(n); $('query').setAttribute('aria-label', '빡세 통합검색 (예: ' + PH[i].t + ')');
+  if (!first) { void n.offsetWidth; n.className = ''; if (old) { old.className = 'up'; setTimeout(() => old.remove(), 420); } }
+}
+function phStart() { clearInterval(phT); phT = setInterval(() => { if (document.hidden || !$('results').hidden) return; phI = (phI + 1) % PH.length; phShow(phI); }, 4500); }
+phShow(0, true); phStart();
+fetch('data/trials.json').then(r => r.json()).then(j => { const t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); const n = (j.items || []).filter(x => !x.end || x.end >= t).length; if (n) { PH[1].t = '세차장 체험단 ' + n + '건 모집 중'; if (phI === 1) $('ph').querySelector('span:not(.up)').innerHTML = phHTML(PH[1]); } }).catch(() => {});
+$('search').addEventListener('submit', e => {
+  e.preventDefault(); $('query').blur();
+  if ($('query').value.trim()) return doSearch();
+  const x = PH[phI]; if (x.href) location.href = x.href; else doSearch(x.q);   // 비워 두고 누르면 보이던 문구로
+});
 $('back').onclick = () => { $('results').hidden = true; $('home').hidden = false; $('query').value = ''; $('query').focus(); };
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; render(); scrollTo(0, 0); return; }
