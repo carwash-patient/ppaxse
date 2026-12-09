@@ -567,9 +567,14 @@ function dBadge(x) {
 }
 const dPeriod = x => `${md(x.startsOn)}(${wk(x.startsOn)}) ~ ${x.ongoing ? '상시' : md(x.endsOn) + '(' + wk(x.endsOn) + ')'}`;
 const dWhere = x => `<span class="rt">${x.mobile ? '출장' : '매장'}</span>${esc((x.regions || []).join(', '))}`;
+// 할인 사진 (2026-12-09 대표 요청): 행사 원문(업체 인스타 게시물)의 사진을 data/trials-img/deal-<행사ID>(-s).jpg 로 받아 둠. 없으면 사진 칸을 지움
+const dimg = x => /^[a-z0-9]+$/.test(x.id || '') ? 'data/trials-img/deal-' + x.id : '';
+const noImg = "this.closest('.th').remove()";
+const noBig = "document.querySelectorAll('.dimgx').forEach(e => e.remove())";
 function dcard(x) {
   const low = (x.courses || []).reduce((m, c) => m == null || c.sale < m ? c.sale : m, null);
-  return `<a class="tr" href="#d=${encodeURIComponent(x.id)}"><div class="mn">
+  const im = dimg(x);
+  return `<a class="tr" href="#d=${encodeURIComponent(x.id)}">${im ? `<div class="th"><img src="${im}-s.jpg" alt="" loading="lazy" onerror="${noImg}"></div>` : ''}<div class="mn">
     <div class="br">${esc(x.merchant)} · ${esc(x.category)}</div>
     <div class="tt">${esc(x.title)}</div>
     <div class="bn">${esc(x.benefit)}${low != null ? ` · ${won(low)}부터` : ''}</div>
@@ -635,11 +640,12 @@ function renderDeal(id) {
     const pc = c.confirmedRegular && c.regular > c.sale ? Math.round((1 - c.sale / c.regular) * 100) : 0;
     return `<div class="crs"><div class="cn">${esc(c.name)}</div><div class="cp">${pc ? `<s>${won(c.regular)}</s><span class="pc">${pc}%</span>` : ''}<b>${won(c.sale)}</b></div>${c.description ? `<div class="cd">${esc(c.description)}</div>` : ''}</div>`;
   }).join('');
-  const book = dealUrl(x.contactUrl), tel = dealTel(x.contactUrl), src = dealUrl(x.sourceUrl);
+  const book = dealUrl(x.contactUrl), tel = dealTel(x.contactUrl), src = dealUrl(x.sourceUrl), im = dimg(x);
   document.getElementById('content').innerHTML = `
-    <div class="box"><div class="dim">${esc(x.merchant)} · ${esc(x.category)}</div>
+    <div class="box thead">${im ? `<img class="tpic dimgx" src="${im}.jpg" alt="${esc(x.title)}" title="눌러서 크게 보기" onerror="${noBig}">` : ''}<div><div class="dim">${esc(x.merchant)} · ${esc(x.category)}</div>
       <div style="font-size:18px;font-weight:900;line-height:1.4;margin-top:4px">${esc(x.title)}</div>
-      <div class="bn" style="font-size:14px;font-weight:700;color:#A85A16;margin-top:6px">${esc(x.benefit)}</div></div>
+      <div class="bn" style="font-size:14px;font-weight:700;color:#A85A16;margin-top:6px">${esc(x.benefit)}</div>${im ? `<div class="dim dimgx" style="font-size:11px;margin-top:4px">사진 눌러서 크게 보기</div>` : ''}</div>
+      ${im ? `<div class="credit dimgx">📷 사진 출처: <b>${esc(x.merchant)}</b> 공식 인스타그램 게시물${src ? ` · <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">원래 게시물</a>` : ''}<br>업체 동의를 받아 소개해요</div>` : ''}</div>
     ${book ? `<a class="btn" href="${esc(book)}" target="_blank" rel="noopener noreferrer">예약·문의하기 ↗</a>` : tel ? `<a class="btn" href="${esc(tel)}">📞 전화로 예약·문의 ${telText(tel)}</a>` : ''}
     <div class="info" style="margin-top:12px">
       ${row('기간', dPeriod(x) + ' ' + dBadge(x))}
@@ -651,6 +657,8 @@ function renderDeal(id) {
     ${src ? `<a class="btn2" href="${esc(src)}" target="_blank" rel="noopener noreferrer">업체 행사 원문 보기 ↗</a>` : ''}
     <a class="btn2" href="#deals">할인·혜택 목록으로</a>
     ${DLAW}`;
+  const tp = document.querySelector('.tpic');
+  if(tp) tp.onclick = () => tp.closest('.thead').classList.toggle('big');
 }
 
 function route() {
