@@ -109,6 +109,8 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .dd.calm{background:rgba(16,185,129,.12);color:#2E7D4F;border-color:rgba(16,185,129,.4)}
 .dd.end{background:rgba(148,163,184,.15);color:#6B7078;border-color:rgba(148,163,184,.35)}
 .chx{display:inline-block;font-size:10px;font-weight:900;padding:1px 6px;border-radius:6px;border:1px solid var(--line);color:var(--foam)}
+.mt .chx+.chx{margin-left:3px}
+.chpick{font-size:12.5px;font-weight:800;color:#5B6470;margin:14px 2px 2px}
 .sec{font-size:13px;font-weight:900;color:var(--muted);margin:18px 2px 8px}
 .law{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:12px;padding:0 2px}
 .info{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 14px;margin-bottom:12px}
@@ -415,6 +417,21 @@ function tlist() {
     .map(x => Object.assign({}, x, { st: tstate(x) })).filter(x => x.st !== 'pre');
 }
 const isGift = x => x.category === '무료 증정 이벤트';
+// 같은 업체가 같은 기간·같은 사이트에서 SNS별(블로그·인스타·릴스·클립)로 나눠 낸 공고는 한 장으로 묶음 (2026-12-09 대표 요청)
+// 각 공고의 id·클릭 통계는 그대로 두고, 화면에서만 합쳐 보여 줌
+const CHORD = ['네이버 블로그', '인스타그램', '릴스', '네이버 클립'];
+const ro = w => { const c = (w || '').charCodeAt(w.length - 1) - 0xAC00; const j = c >= 0 && c < 11172 ? c % 28 : 0; return w + (j && j !== 8 ? '으로' : '로'); };   // 블로그로·인스타그램으로·릴스로·클립으로
+const gkey = x => [x.brand, x.start || '', x.end || '', (safeUrl(x.apply).match(/^https:\/\/([^/]+)/) || [])[1] || ''].join('|');
+function tgroups(list) {
+  const m = new Map();
+  for(const x of list) { const k = gkey(x); if(!m.has(k)) m.set(k, []); m.get(k).push(x); }
+  return [...m.values()].map(g => {
+    if(g.length === 1) return g[0];
+    g.sort((a, b) => (CHORD.indexOf(a.channel) + 1 || 9) - (CHORD.indexOf(b.channel) + 1 || 9));
+    const sum = g.reduce((s, y) => s + (+y.people || 0), 0);
+    return Object.assign({}, g[0], { group: g, people: sum || '', title: g[0].title.replace(/\s*\([^()]*\)\s*$/, ''), channel: '' });
+  });
+}
 const ICON = { '세차용품': '🧽', '차량용품': '🚗', '방문 체험': '📍', '무료 증정 이벤트': '🎁' };
 function ddBadge(x) {
   if(x.st !== 'on') return `<span class="dd end">${x.st === 'soon' ? '발표 대기' : '마감'}</span>`;
@@ -425,9 +442,10 @@ function ddBadge(x) {
 function tcard(x) {
   const m = [];
   if(x.end) m.push(`📅 <b>~${md(x.end.slice(0, 10))}</b>`);
-  if(x.people) m.push(`👥 <b>${esc(x.people)}명</b>`);
+  if(x.people) m.push(`👥 <b>${x.group ? '총 ' : ''}${esc(x.people)}명</b>`);
   if(x.type === '방문형' && x.region) m.push(`📍 ${esc(x.region)}`);
-  if(x.channel) m.push(`<span class="chx">${esc(x.channel)}</span>`);
+  if(x.group) m.push(x.group.map(y => `<span class="chx">${esc(y.channel || '기타')}</span>`).join(''));
+  else if(x.channel) m.push(`<span class="chx">${esc(x.channel)}</span>`);
   const im = /^data\/trials-img\/[a-z0-9-]+$/.test(x.img || '') ? x.img : '';
   return `<a class="tr ${x.st === 'on' ? '' : 'end'}" href="#t=${encodeURIComponent(x.id)}"><div class="th">${im ? `<img src="${im}-s.jpg" alt="" loading="lazy">` : (ICON[x.category] || '🧪')}</div><div class="mn">
     <div class="br">${esc(x.brand)}${isGift(x) ? ' · 증정 이벤트' : ''}</div>
@@ -435,7 +453,7 @@ function tcard(x) {
     ${m.length ? `<div class="mt">${m.map(s => `<span>${s}</span>`).join('')}</div>` : ''}</div>${ddBadge(x)}</a>`;
 }
 function bigTabs(on) {
-  const n = tlist().filter(x => x.st === 'on').length;
+  const n = tgroups(tlist().filter(x => x.st === 'on')).length;
   const dn = dlist().length;
   return `<div class="bigtabs"><a href="#" class="${on === 'ev' ? 'on' : ''}">이벤트</a><a href="#trials" class="${on === 'tr' ? 'on' : ''}">체험단소식${n ? `<span class="cnt">${n}</span>` : ''}</a><a href="#deals" class="${on === 'dl' ? 'on' : ''}">할인·혜택${dn ? `<span class="cnt">${dn}</span>` : ''}</a></div>`;
 }
@@ -455,8 +473,8 @@ function renderTrials() {
   // 지역을 고르면 그 시·도의 방문형 공고만 (택배·응모형은 지역과 관계없어 '전체 지역'에서 봄). 마감된 것도 그 지역 것은 모두 보여 줌
   // 나누기 (대표 결정 2026-12-06): 전체 / 세차(매장에 가서 하는 방문형) / 용품(택배로 받는 체험단·증정 이벤트)
   const byKind = x => (tkind === 'all' || (tkind === 'wash' ? x.type === '방문형' : x.type !== '방문형')) &&(!treg || (x.type === '방문형' && tsido(x) === treg));
-  const on = all.filter(x => x.st === 'on' && byKind(x)).sort((a, b) => (endAt(a) || '9999') < (endAt(b) || '9999') ? -1 : 1);
-  const past = all.filter(x => x.st !== 'on' && byKind(x)).sort((a, b) => (endAt(a) || a.checked || '') > (endAt(b) || b.checked || '') ? -1 : 1);
+  const on = tgroups(all.filter(x => x.st === 'on' && byKind(x))).sort((a, b) => (endAt(a) || '9999') < (endAt(b) || '9999') ? -1 : 1);
+  const past = tgroups(all.filter(x => x.st !== 'on' && byKind(x))).sort((a, b) => (endAt(a) || a.checked || '') > (endAt(b) || b.checked || '') ? -1 : 1);
   const allPast = showAllPast || !!treg;
   const recent = allPast ? past : past.filter(x => (x.end || x.checked || '').slice(0, 10) >= addDays(today(), -30)).slice(0, 3);
   const chip = (k, l) => `<button type="button" class="${tkind === k ? 'on' : ''}" data-k="${k}">${l}</button>`;
@@ -479,8 +497,9 @@ function renderTrials() {
   if(!renderTrials.seen) { renderTrials.seen = 1; tclick('_list', 'view'); }
 }
 function renderTrial(id) {
-  const x = tlist().find(y => y.id === id);
+  const x = tgroups(tlist()).find(y => y.id === id || (y.group && y.group.some(z => z.id === id)));
   if(!x) { location.hash = 'trials'; return; }
+  const G = x.group || null;
   document.getElementById('back').hidden = false;
   document.getElementById('ttl').textContent = isGift(x) ? '증정 이벤트' : '체험단';
   window.scrollTo(0, 0);
@@ -491,15 +510,16 @@ function renderTrial(id) {
   document.getElementById('content').innerHTML = `
     ${(() => { const ok = /^data\/trials-img\/[a-z0-9-]+$/.test(x.img || '');
       return `<div class="box thead">${ok ? `<img class="tpic" src="${x.img}.jpg" alt="${esc(x.title)}" title="눌러서 크게 보기">` : ''}<div><div class="dim">${esc(x.brand)}${x.account ? ' · @' + esc(x.account) : ''}</div><div style="font-size:18px;font-weight:900;line-height:1.4;margin-top:4px">${esc(x.title)}</div>${ok ? `<div class="dim" style="font-size:11px;margin-top:4px">사진 눌러서 크게 보기</div>` : ''}</div>${ok ? `<div class="credit">📷 사진 출처: <b>${esc(x.brand)}</b> ${x.account ? '공식 인스타그램 @' + esc(x.account) : x.source ? '· ' + esc(x.source) + '에 업체가 올린 사진' : '공식 게시물'}${safeUrl(x.post) ? ` · <a href="${esc(safeUrl(x.post))}" target="_blank" rel="noopener noreferrer" data-c="post">원래 ${x.account ? '게시물' : '공고'}</a>` : ''}<br>빡세는 대가를 받지 않고 모집 정보를 소개해요</div>` : ''}</div>`; })()}
-    ${x.st === 'on' && apply ? `<a class="btn" href="${esc(apply)}" target="_blank" rel="noopener noreferrer" data-c="apply">신청하러 가기 ↗</a>` : `<div class="btn" style="background:#9AA0A8">${x.st === 'soon' ? '모집이 끝났어요 · 발표 대기' : '모집이 끝났어요'}</div>`}
+    ${x.st === 'on' && G ? `<div class="chpick">후기를 올릴 SNS를 골라 신청해요</div>${G.map((y, i) => `<a class="${i ? 'btn2' : 'btn'}" href="${esc(safeUrl(y.apply))}" target="_blank" rel="noopener noreferrer" data-c="apply" data-id="${esc(y.id)}">${esc(ro(y.channel || '기타'))} 신청${y.people ? ` · ${esc(y.people)}명` : ''} ↗</a>`).join('')}`
+      : x.st === 'on' && apply ? `<a class="btn" href="${esc(apply)}" target="_blank" rel="noopener noreferrer" data-c="apply">신청하러 가기 ↗</a>` : `<div class="btn" style="background:#9AA0A8">${x.st === 'soon' ? '모집이 끝났어요 · 발표 대기' : '모집이 끝났어요'}</div>`}
     <div class="info" style="margin-top:12px">
       ${row('구분', esc([x.category, x.type].filter(Boolean).join(' · ')))}
       ${row(isGift(x) ? '경품' : '체험 물품', esc(x.item))}
       ${row(isGift(x) ? '응모 기간' : '모집 기간', period)}
-      ${row(isGift(x) ? '당첨 인원' : '모집 인원', x.people ? esc(x.people) + '명' : '')}
+      ${row(isGift(x) ? '당첨 인원' : '모집 인원', G ? G.map(y => `${esc(y.channel || '기타')} ${y.people ? esc(y.people) + '명' : ''}`).join('<br>') + (x.people ? `<br><b>총 ${esc(x.people)}명</b>` : '') : x.people ? esc(x.people) + '명' : '')}
       ${row('발표', x.announce ? dayTxt(x.announce) + (x.announce_how ? ' ' + esc(x.announce_how) : '') : '')}
       ${row('지역', x.type === '방문형' ? esc(x.region) : '')}
-      ${row('활동', esc(x.mission))}
+      ${row('활동', G ? G.map(y => esc(y.mission)).join('<br>') : esc(x.mission))}
       ${row('참여 방법', esc(x.how))}
       ${row('신청 조건', esc(x.condition))}
       ${row('본인 부담', esc(x.cost))}
@@ -507,9 +527,9 @@ function renderTrial(id) {
     <div class="host">ℹ️ 이 ${isGift(x) ? '이벤트' : '체험단'}는 <b>${esc(x.brand)}</b>에서 진행해요. 빡세는 모집 정보만 안내하고, 자세한 조건·유의사항은 원래 공고가 우선이에요.</div>
     ${post && (post !== apply || x.st !== 'on') ? `<a class="btn2" href="${esc(post)}" target="_blank" rel="noopener noreferrer" data-c="post">원래 게시물 보기 ↗</a>` : ''}
     <p class="law">빡세 확인 ${x.checked ? md(x.checked.slice(0, 10)) : ''}${x.source ? ' · 출처 ' + esc(x.source) : ''}<br>체험단 후기를 쓸 땐 대가(무료 제공 등)를 꼭 밝혀야 해요. 정보가 틀렸다면 '의견 보내기'로 알려 주세요.</p>`;
-  document.querySelectorAll('[data-c]').forEach(a => a.addEventListener('click', () => tclick(x.id, a.dataset.c)));
+  document.querySelectorAll('[data-c]').forEach(a => a.addEventListener('click', () => tclick(a.dataset.id || x.id, a.dataset.c)));
   const tp = document.querySelector('.tpic'); if(tp) tp.onclick = () => tp.parentElement.classList.toggle('big');
-  tclick(x.id, 'view');
+  tclick(id, 'view');
 }
 
 // ===== 할인·혜택 (2026-12-04) — data/deals.json(운영자가 등록 도구로 만든 공개 승인 건만). 1단계는 글 카드만, 이미지 없음 =====
