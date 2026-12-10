@@ -171,7 +171,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 <link rel="icon" href="{up}icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="{up}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}css/seo.css?v=20261210d">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}
+<link rel="stylesheet" href="{up}css/seo.css?v=20261210d">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}<script src="{up}js/theme.js?v=20261210a"></script><link rel="stylesheet" href="{up}css/dark/seo.css?v=20261210a"><link rel="stylesheet" href="{up}css/dark/common.css?v=20261210a">
 {ld}
 </head>
 <body{' class="has-bnav"' if bnav else ''}>

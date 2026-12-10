@@ -1,0 +1,70 @@
+/* join 다크모드 — tools/build_dark.py 가 만듦. 손으로 고치지 말 것 */
+
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark] body{background:#0F1716}
+html[data-theme=dark] img{filter:brightness(.92)}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#7D918C}
+
+/* ← join.html */
+html[data-theme=dark]{--deep:#161E1C;--deep2:#1D2825;--ocean:#D9DCE3;--sky:#D9DCE3;--cyan:#C8CCD3;--aqua:#C6DC75;--foam:#C6CBD1;--line:rgba(255,255,255,0.12);--glass:rgba(29,40,37,0.86);--muted:rgba(217,220,227,0.62)}
+html[data-theme=dark],html[data-theme=dark] body{color:#D9DCE3;background:var(--deep)}
+html[data-theme=dark] .bg{background:radial-gradient(ellipse 70% 50% at 20% 10%,rgba(68,77,33,0.26),transparent 55%),radial-gradient(ellipse 50% 40% at 85% 90%,rgba(68,77,33,0.286),transparent 50%),linear-gradient(170deg,#161E1C,#1D2825)}
+html[data-theme=dark] .back{color:var(--muted)}
+html[data-theme=dark] .brand-icon{background:#2D323C;box-shadow:0 12px 40px rgba(0,0,0,0.35);color:#F2F1EC}
+html[data-theme=dark] .brand-name em{color:#E08A3C}
+html[data-theme=dark] .brand-sub{color:var(--muted)}
+html[data-theme=dark] .card{background:rgba(29,40,37,0.78);border:1px solid var(--line);box-shadow:0 32px 80px rgba(0,0,0,0.35)}
+html[data-theme=dark] .step-dot.done{background:#2D323C;color:#F2F1EC}
+html[data-theme=dark] .step-dot.active{background:var(--sky);color:#D9DCE3;box-shadow:0 0 0 3px rgba(0,0,0,0.35)}
+html[data-theme=dark] .step-dot.todo{background:rgba(255,255,255,0.05);border:1px solid var(--line);color:rgba(217,220,227,0.5)}
+html[data-theme=dark] .step-line{background:rgba(255,255,255,0.05)}
+html[data-theme=dark] .step-line.done{background:#2D323C;color:#F2F1EC}
+html[data-theme=dark] .step-sub{color:var(--muted)}
+html[data-theme=dark] .avatar-circle{background:rgba(68,77,33,0.156);border:2px dashed rgba(94,100,67,0.35)}
+html[data-theme=dark] .avatar-circle:hover{border-color:var(--sky)}
+html[data-theme=dark] .avatar-label{color:var(--muted)}
+html[data-theme=dark] .field-label{color:var(--muted)}
+html[data-theme=dark] .field-label span{color:#DC7474}
+html[data-theme=dark] .field input,html[data-theme=dark] .field select{border:1.5px solid rgba(255,255,255,0.08);background:rgba(22,30,28,0.6);color:#D9DCE3;outline:none}
+html[data-theme=dark] .field input::placeholder{color:rgba(217,220,227,0.5)}
+html[data-theme=dark] .field input:focus,html[data-theme=dark] .field select:focus{border-color:rgba(94,100,67,0.7);background:rgba(68,77,33,0.091);box-shadow:0 0 0 4px rgba(0,0,0,0.35)}
+html[data-theme=dark] .pw-eye{background:none;border:none;color:rgba(217,220,227,0.5)}
+html[data-theme=dark] .skill-card{border:1.5px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.025)}
+html[data-theme=dark] .skill-card.selected{border-color:var(--sky);background:rgba(68,77,33,0.156)}
+html[data-theme=dark] .skill-level{color:var(--aqua)}
+html[data-theme=dark] .skill-name{color:#D9DCE3}
+html[data-theme=dark] .skill-desc{color:var(--muted)}
+html[data-theme=dark] .skill-check{background:#11675D;color:#FFFFFF}
+html[data-theme=dark] .cartype-chip{border:1.5px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.025);color:rgba(217,220,227,0.7)}
+html[data-theme=dark] .cartype-chip.on{border-color:var(--sky);background:rgba(68,77,33,0.195);color:#D9DCE3}
+html[data-theme=dark] .agree-item{border:1px solid rgba(255,255,255,0.056);background:rgba(255,255,255,0.019)}
+html[data-theme=dark] .agree-box{border:2px solid #455752;background:#1D2825;color:transparent}
+html[data-theme=dark] .agree-item input:checked ~ .agree-box{background:#11675D;border-color:#11675D;color:#FFFFFF}
+html[data-theme=dark] .agree-item:has(input:checked){border-color:rgba(17,103,93,0.35);background:#18211F}
+html[data-theme=dark] .agree-text{color:rgba(217,220,227,0.75)}
+html[data-theme=dark] .agree-text b{color:var(--aqua)}
+html[data-theme=dark] .btn{border:none}
+html[data-theme=dark] .btn-primary{background:#2D323C;color:#F2F1EC;box-shadow:0 12px 32px rgba(0,0,0,0.35)}
+html[data-theme=dark] .btn-back{background:rgba(255,255,255,0.038);border:1px solid rgba(255,255,255,0.08);color:rgba(217,220,227,0.7)}
+html[data-theme=dark] .divider{color:rgba(217,220,227,0.5)}
+html[data-theme=dark] .divider::before,html[data-theme=dark] .divider::after{background:rgba(255,255,255,0.063)}
+html[data-theme=dark] .login-link{color:var(--muted)}
+html[data-theme=dark] .login-link a{color:var(--sky)}
+html[data-theme=dark] .toast{background:rgba(239,68,68,0.9);color:#D9DCE3}
+html[data-theme=dark] #carMaker option{background:#1D2825;color:#D9DCE3}
+
+/* 바탕: 화면마다 같은 아주 어두운 청록빛 */
+html[data-theme=dark],html[data-theme=dark] body{background:#0F1716;--deep:#0F1716;--bg:#0F1716}
+/* 위 줄: 화면마다 같은 어두운 색 */
+html[data-theme=dark] header.bar,html[data-theme=dark] .topbar,html[data-theme=dark] .top,html[data-theme=dark] .top.app{background:rgba(16,24,22,.94)!important;border-bottom:1px solid #26332F!important}
+/* 로고는 밝은 화면과 똑같이 */
+html[data-theme=dark] .bm,html[data-theme=dark] .logo-icon{background:#14302C;color:#6FDCCD}
+html[data-theme=dark] .logo-text,html[data-theme=dark] .top .brand,html[data-theme=dark] header.bar .brand{color:#E6EFEC}
+html[data-theme=dark] .logo-text em,html[data-theme=dark] .brand em{color:#E8935A}
+/* 아래 메뉴 */
+html[data-theme=dark] .bottom-nav,html[data-theme=dark] .bnav{background:#121B19;border-top:1px solid #26332F}
+html[data-theme=dark] .nav-item,html[data-theme=dark] nav.bnav a{color:rgba(214,228,224,.55)}
+html[data-theme=dark] .nav-item.active,html[data-theme=dark] nav.bnav a.on,html[data-theme=dark] .nav-item.nav-home,html[data-theme=dark] nav.bnav a.home{color:#7FDCCF}
+html[data-theme=dark] .nav-item.active .nav-item-icon,html[data-theme=dark] nav.bnav a.on i{background:#1E3B36}
+
+

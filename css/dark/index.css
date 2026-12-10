@@ -1,0 +1,121 @@
+/* index 다크모드 — tools/build_dark.py 가 만듦. 손으로 고치지 말 것 */
+
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark] body{background:#0F1716}
+html[data-theme=dark] img{filter:brightness(.92)}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#7D918C}
+
+/* ← index.html */
+html[data-theme=dark]{--bg:#17201E;--ink:#E0ECEB;--sub:#B8C8C4;--teal:#1B877A;--teal-d:#74DCD2;--teal-l:#141C1A;--line:#3E534D;--ban:#1D4440;--pt:#DC9C74;--logo:#1D443F}
+html[data-theme=dark],html[data-theme=dark] body{background:#111715}
+html[data-theme=dark] body{color:var(--ink)}
+html[data-theme=dark] a{color:inherit}
+html[data-theme=dark] :focus-visible{outline:3px solid var(--teal)}
+html[data-theme=dark] .app{background:var(--bg)}
+html[data-theme=dark] .bar{background:rgba(23,32,30,0.94)}
+html[data-theme=dark] .me{color:#BFD6D1}
+html[data-theme=dark] .brand .bm{background:var(--logo)}
+html[data-theme=dark] .brand em{color:var(--pt)}
+html[data-theme=dark] .replay{background:#1D2825;border:1px solid #465851;color:#BFD6D1}
+html[data-theme=dark] .search label{background:#1D2825;border:1.5px solid var(--teal);box-shadow:0 3px 12px rgba(0,0,0,0.35)}
+html[data-theme=dark] .ph{color:#9EACA9}
+html[data-theme=dark] .ph b{color:#74DCD2;background:var(--teal-l)}
+html[data-theme=dark] .ph b.ev{color:#FFFFFF;background:#F07A2B}
+html[data-theme=dark] .search label svg{color:var(--teal)}
+html[data-theme=dark] .search input{background:none;color:var(--ink)}
+html[data-theme=dark] .search button{background:var(--teal);color:#FFFFFF}
+html[data-theme=dark] .tile{border:1px solid var(--line);background:#1D2825;color:var(--ink)}
+html[data-theme=dark] .tile i{background:#171F1D;color:#74DCD1}
+html[data-theme=dark] .tile.primary{background:var(--teal);color:#FFFFFF;border-color:var(--teal)}
+html[data-theme=dark] .tile.primary i{background:#151C1A;color:var(--teal-d)}
+html[data-theme=dark] .tile .hot{background:#F07A2B;color:#FFFFFF}
+html[data-theme=dark] .banner{background:var(--ban);color:#FFFFFF}
+html[data-theme=dark] .banner small{color:#A8EDE2}
+html[data-theme=dark] .card{background:#1D2825;border:1px solid var(--line)}
+html[data-theme=dark] .wx-row .w{color:var(--sub)}
+html[data-theme=dark] .wx-days div{background:#192320;color:var(--sub)}
+html[data-theme=dark] .wx-days div b{color:var(--ink)}
+html[data-theme=dark] .wx-days .good,html[data-theme=dark] .wx-days .clear{background:#161E1C}
+html[data-theme=dark] .soft{background:var(--teal-l);color:#74DCD1}
+html[data-theme=dark] .wx-sel select{border:1px solid var(--line);background:#1D2825;color:var(--ink)}
+html[data-theme=dark] .note{color:#97A5A1}
+html[data-theme=dark] .links{background:#1D2825;border:1px solid var(--line)}
+html[data-theme=dark] .links a+a{border-top:1px solid #395147}
+html[data-theme=dark] .links a svg{color:var(--teal)}
+html[data-theme=dark] .links a small{color:var(--sub)}
+html[data-theme=dark] .links .go{color:#9AAEA9}
+html[data-theme=dark] details.links summary::after{color:#9AAEA9}
+html[data-theme=dark] details.links a{border-top:1px solid #395147}
+html[data-theme=dark] .results .sum{color:var(--sub)}
+html[data-theme=dark] .syn{color:var(--teal-d);background:var(--teal-l)}
+html[data-theme=dark] .ftabs button{border:1px solid #455752;background:#1D2825;color:var(--sub)}
+html[data-theme=dark] .ftabs button b{color:var(--pt)}
+html[data-theme=dark] .ftabs button.on{background:#101715;border-color:var(--teal);color:var(--teal-d)}
+html[data-theme=dark] .result{background:#1D2825;border:1px solid var(--line)}
+html[data-theme=dark] .result .bd.place{background:#141C1A;color:#74DCD1}
+html[data-theme=dark] .result .bd.guide{background:#151D1B;color:#7496DC}
+html[data-theme=dark] .result .bd.goods{background:#151C1A;color:#8E7AD6}
+html[data-theme=dark] .result .bd.event{background:#171F1D;color:#DC9B74}
+html[data-theme=dark] .result .bd.talk{background:#18221F;color:#DCC074}
+html[data-theme=dark] .result span{color:var(--sub)}
+html[data-theme=dark] .result mark{background:#111716;color:inherit}
+html[data-theme=dark] .more{border:1px dashed #455752;background:none;color:var(--teal-d)}
+html[data-theme=dark] .empty{background:#1D2825;border:1px solid var(--line);color:var(--sub)}
+html[data-theme=dark] .empty .chips button{border:1px solid #455752;background:#1D2825}
+html[data-theme=dark] .loading{color:var(--sub)}
+html[data-theme=dark] .nav .wrap{background:rgba(29,40,37,0.97);border-top:1px solid #395147}
+html[data-theme=dark] .nav a{color:#8A9C97}
+html[data-theme=dark] .nav a.on{color:var(--teal-d)}
+html[data-theme=dark] .splash{color:#FFFFFF;background:#1C2A45 url(img/hero/splash-teal-v4.jpg) center bottom/cover no-repeat}
+html[data-theme=dark] .intro span{color:#A8EDE2}
+html[data-theme=dark] .intro .brand{color:#FFFFFF;border:1px solid #526963;background:rgba(34,60,62,0.85)}
+html[data-theme=dark] .intro .brand em{color:#F0B27A}
+html[data-theme=dark] .splash .tap{color:rgba(255,255,255,0.45)}
+html[data-theme=dark] .foot{color:#A1AFAB}
+html[data-theme=dark] .foot a{color:#B8C8C4}
+html[data-theme=dark] .nav a.has-dot::after{background:#E5483B}
+html[data-theme=dark] .badge-draft{background:#F07A2B;color:#FFFFFF}
+html[data-theme=dark] .qc>span{color:var(--sub)}
+html[data-theme=dark] .qc button{border:1px solid #455752;background:#1D2825;color:var(--ink)}
+html[data-theme=dark] .sp-ad{background:rgba(29,40,37,0.96);color:var(--ink)}
+html[data-theme=dark] .sp-ad small{color:var(--teal)}
+html[data-theme=dark] .pop-dim{background:rgba(32,65,58,0.55)}
+html[data-theme=dark] .pop-sheet{background:#303030}
+html[data-theme=dark] .pop-s{color:#FFFFFF}
+html[data-theme=dark] .pop-s .im{background:#171F1D center/cover no-repeat}
+html[data-theme=dark] .pop-s .im::after{background:linear-gradient(180deg,rgba(255,255,255,0) 45%,rgba(48,48,48,0.55) 100%)}
+html[data-theme=dark] .pop-s .tx small{background:rgba(29,40,37,0.92);color:var(--teal-d)}
+html[data-theme=dark] .pop-n{background:rgba(48,48,48,0.45);color:#FFFFFF}
+html[data-theme=dark] .pop-foot{background:#313736}
+html[data-theme=dark] .pop-foot button{background:none;color:#C7CFCD}
+html[data-theme=dark] .intro .bar1{background:#2B5A54}
+html[data-theme=dark] .intro .l1{color:rgba(255,255,255,0.92)}
+html[data-theme=dark] .intro .l2 .b{color:#FFFFFF}
+html[data-theme=dark] .intro .l2 .s{color:#F07A2B}
+html[data-theme=dark] .intro .l2 .b,html[data-theme=dark] .intro .l2 .s{background-image:linear-gradient(105deg,transparent 40%,rgba(29,40,37,0.75) 50%,transparent 60%)}
+html[data-theme=dark] .intro .l2 .b{-webkit-text-fill-color:#FFFFFF}
+html[data-theme=dark] .intro .l2 .s{-webkit-text-fill-color:#F07A2B}
+html[data-theme=dark] .intro .gl{background:linear-gradient(105deg,transparent 35%,rgba(29,40,37,0.55) 48%,transparent 60%)}
+html[data-theme=dark] header.bar{background:rgba(22,30,28,0.92);border-bottom:1px solid #3E534D}
+html[data-theme=dark] header.bar .brand{color:#E0ECEB}
+html[data-theme=dark] header.bar .bm{color:#6FDCCD}
+html[data-theme=dark] .bottom-nav{background:#1D2825;border-top:1px solid #3E534D}
+html[data-theme=dark] .nav-item{color:rgba(217,220,227,0.5)}
+html[data-theme=dark] .nav-item.nav-home{color:#74DCD2}
+html[data-theme=dark] .nav-item.has-dot::after{background:#594026}
+
+/* 바탕: 화면마다 같은 아주 어두운 청록빛 */
+html[data-theme=dark],html[data-theme=dark] body{background:#0F1716;--deep:#0F1716;--bg:#0F1716}
+/* 위 줄: 화면마다 같은 어두운 색 */
+html[data-theme=dark] header.bar,html[data-theme=dark] .topbar,html[data-theme=dark] .top,html[data-theme=dark] .top.app{background:rgba(16,24,22,.94)!important;border-bottom:1px solid #26332F!important}
+/* 로고는 밝은 화면과 똑같이 */
+html[data-theme=dark] .bm,html[data-theme=dark] .logo-icon{background:#14302C;color:#6FDCCD}
+html[data-theme=dark] .logo-text,html[data-theme=dark] .top .brand,html[data-theme=dark] header.bar .brand{color:#E6EFEC}
+html[data-theme=dark] .logo-text em,html[data-theme=dark] .brand em{color:#E8935A}
+/* 아래 메뉴 */
+html[data-theme=dark] .bottom-nav,html[data-theme=dark] .bnav{background:#121B19;border-top:1px solid #26332F}
+html[data-theme=dark] .nav-item,html[data-theme=dark] nav.bnav a{color:rgba(214,228,224,.55)}
+html[data-theme=dark] .nav-item.active,html[data-theme=dark] nav.bnav a.on,html[data-theme=dark] .nav-item.nav-home,html[data-theme=dark] nav.bnav a.home{color:#7FDCCF}
+html[data-theme=dark] .nav-item.active .nav-item-icon,html[data-theme=dark] nav.bnav a.on i{background:#1E3B36}
+
+

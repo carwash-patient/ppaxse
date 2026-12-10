@@ -1,0 +1,48 @@
+/* common 다크모드 — tools/build_dark.py 가 만듦. 손으로 고치지 말 것 */
+
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark] body{background:#0F1716}
+html[data-theme=dark] img{filter:brightness(.92)}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#7D918C}
+
+/* ← js/feedback.js */
+html[data-theme=dark] .fb-btn{border:1px solid rgba(94,100,67,0.55);color:#F2F1EC;background:#2D323C;box-shadow:0 6px 18px rgba(0,0,0,0.35)}
+html[data-theme=dark] .fb-ov{background:rgba(48,48,48,0.55)}
+html[data-theme=dark] .fb-sheet{background:#1D2825;color:#D9DCE3;border-top:1px solid rgba(94,100,67,0.3)}
+html[data-theme=dark] .fb-sheet p{color:#A5A9AF}
+html[data-theme=dark] .fb-sheet textarea{border:1px solid rgba(255,255,255,0.16);background:#1D2825;color:#D9DCE3}
+html[data-theme=dark] .fb-sheet .n{color:#A5A9AF}
+html[data-theme=dark] .fb-sheet .no{border:1px solid rgba(255,255,255,0.16);background:transparent;color:rgba(217,220,227,0.8)}
+html[data-theme=dark] .fb-sheet .go{border:none;color:#F2F1EC;background:#2D323C}
+/* ← js/ev.js */
+html[data-theme=dark] .pw-ov{background:rgba(48,48,48,0.6)}
+html[data-theme=dark] .pw-box{background:#1D2825;background-image:linear-gradient(135deg,rgba(89,64,38,0.22),rgba(68,77,33,0.104));border:1px solid rgba(98,82,65,0.6);color:#D9DCE3}
+html[data-theme=dark] .pw-code{color:#DCA574}
+html[data-theme=dark] .pw-b a,html[data-theme=dark] .pw-b button{border:none}
+html[data-theme=dark] .pw-copy{background:rgba(255,255,255,0.063);color:#D9DCE3}
+html[data-theme=dark] .pw-mail{background:linear-gradient(135deg,#594026,#594026);color:#F2F1EC}
+html[data-theme=dark] .pw-x{background:none;border:none;color:#A5A9AF}
+/* ← js/backexit.js */
+html[data-theme=dark] #ppxBx{background:rgba(39,47,57,0.78)}
+html[data-theme=dark] #ppxBx .bx-card{background:#1D2825;box-shadow:0 20px 50px rgba(0,0,0,0.35)}
+html[data-theme=dark] #ppxBx .bx-t{color:#D9DCE3}
+html[data-theme=dark] #ppxBx .bx-s{color:rgba(217,220,227,0.72)}
+html[data-theme=dark] #ppxBx .bx-s b{color:#D9DCE3}
+html[data-theme=dark] #ppxBx .bx-bar{background:rgba(255,255,255,0.072)}
+html[data-theme=dark] #ppxBx .bx-bar i{background:#444D21}
+html[data-theme=dark] #ppxBx button{background:#2D323C;color:#FFFFFF}
+/* ← js/install.js */
+html[data-theme=dark] .pi-card{background:linear-gradient(135deg,rgba(68,77,33,0.208),rgba(68,77,33,0.078));border:1px solid rgba(94,100,67,0.35)}
+html[data-theme=dark] .pi-t b{color:#D9DCE3}
+html[data-theme=dark] .pi-t span{color:#A5A9AF}
+html[data-theme=dark] .pi-go{border:none;color:#F2F1EC;background:#2D323C}
+html[data-theme=dark] .pi-x{border:none;background:none;color:#A5A9AF}
+html[data-theme=dark] .pi-ov{background:rgba(48,48,48,0.55)}
+html[data-theme=dark] .pi-sheet{background:#1D2825;border-top:1px solid rgba(94,100,67,0.3);color:#D9DCE3}
+html[data-theme=dark] .pi-sheet .h span{color:#A5A9AF}
+html[data-theme=dark] .pi-step{background:rgba(255,255,255,0.032)}
+html[data-theme=dark] .pi-step em{color:#C6DC75}
+html[data-theme=dark] .pi-share{border:2px solid #5E6443}
+html[data-theme=dark] .pi-ok{border:none;color:#D9DCE3;background:rgba(255,255,255,0.05)}
+
+
