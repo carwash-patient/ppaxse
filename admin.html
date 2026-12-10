@@ -195,7 +195,7 @@ html,body{min-height:100%;font-family:'Noto Sans KR',sans-serif;color:#262B33;ba
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261210b"></script>
+<script src="js/ppx.js?v=20261210d"></script>
 <script src="js/feedback.js?v=20261126d" defer></script>
 <script>
 const typeLabel={self:'셀프세차',hand:'손세차',detail:'디테일링샵',notouch:'노터치',auto:'자동세차',wash:'종류 확인 중',etc:'정비·기타'};
@@ -308,6 +308,7 @@ async function init() {
       <button class="tab" data-t="feedback" type="button">💬 앱 피드백<b id="feedbackN"></b></button>
       <button class="tab" data-t="event" type="button">🎁 추첨</button>
       <button class="tab" data-t="posts" type="button">📣 이벤트 글</button>
+      <button class="tab" data-t="trash" type="button">🗑️ 휴지통<b id="trashN"></b></button>
       <button class="tab" data-t="done" type="button">처리 내역</button>
     </div>
     <div id="searchBox"></div>
@@ -324,7 +325,7 @@ async function init() {
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x===b));
     load();
   });
-  feedbackCount();
+  feedbackCount(); trashCount();
   if(window.naver && naver.maps && !window.__naverAuthFailed) {
     map = new naver.maps.Map('map', { center: new naver.maps.LatLng(37.5, 126.9), zoom: 15, zoomControl: true, mapDataControl: false });
     // 고치기·추가 요청 탭: 지도를 누르면 빨간 핀이 그 자리로 옮겨감
@@ -386,6 +387,7 @@ async function load() {
     commentReports: '🚩 신고가 많이 쌓인 한마디부터 보여요',
     abuse: '⚠️ 최근 7일 동안 도배 방지 제한에 걸린 사람(기기)이에요. 많은 순',
     feedback: '💬 앱 화면의 \'불편한 점 알려주기\'로 들어온 피드백이에요 (운영자만 볼 수 있어요) · 다 본 것은 \'처리함\'으로',
+    trash: '🗑️ 이벤트·체험단·할인 화면에서 지운 항목이에요 · 지운 날부터 7일 동안 보관하고, 그 뒤엔 매일 새벽 자동으로 완전히 삭제돼요',
     posts: '📣 이벤트 게시판(events.html)에 올릴 글 · 매주 기프티콘 이벤트와 당첨 발표는 자동이라 여기서 안 써도 돼요',
     event: '🎁 기간 안에 후기(제보·한마디·정보가 맞아요·추가 요청)를 남긴 가입 회원이에요. 가입 전에 남긴 후기도 가입하면 포함돼요.',
     done: '📍 처리한 항목의 위치'
@@ -393,6 +395,7 @@ async function load() {
   document.getElementById('mapNote').textContent = note;
   if(tab === 'event') return loadEvent();
   if(tab === 'posts') return loadPosts();
+  if(tab === 'trash') return loadTrash();
   if(tab === 'visits') return loadVisits();
   if(tab === 'allComments') return loadAllComments();
   if(tab === 'feedback') return loadFeedback();
@@ -1154,6 +1157,43 @@ async function loadSeoStats() {
 // ── 📣 이벤트 글 (events 표) ──
 let evPosts = [], evEditId = null;
 const EV_ST = { on: '진행 중', win: '당첨자 발표', end: '마감' }, EV_KIND = { ppaxse: '빡세', sponsor: '협찬', ad: '광고 세차장' };
+// ── 🗑️ 휴지통 (2026-12-10): 이벤트 화면에서 운영자가 지운 이벤트 글·체험단·할인. 7일 보관 후 DB가 매일 새벽 완전 삭제 ──
+const TRASH_KIND = { event: '📣 이벤트 글', trial: '🧪 체험단', deal: '🏷️ 할인·혜택' };
+function trashCount() {
+  PPX.trashList().then(l => { const b = document.getElementById('trashN'); if(b) b.textContent = l.length ? ' ' + l.length : ''; }, () => {});
+}
+async function loadTrash() {
+  if(reqMarker) reqMarker.setMap(null);
+  nearMarkers.forEach(m => m.setMap(null)); nearMarkers = [];
+  document.getElementById('searchBox').innerHTML = '';
+  const list = document.getElementById('list');
+  list.innerHTML = '<div class="msg">불러오는 중…</div>';
+  let rows;
+  try { rows = await PPX.trashList(); } catch(e) { list.innerHTML = `<div class="msg">${esc(PPX.koError(e))}</div>`; return; }
+  document.getElementById('trashN').textContent = rows.length ? ' ' + rows.length : '';
+  if(!rows.length) { list.innerHTML = '<div class="msg">휴지통이 비어 있어요</div>'; return; }
+  const left = r => { const d = Math.ceil((new Date(r.purge_at) - Date.now()) / 864e5); return d <= 1 ? '내일 새벽 완전 삭제' : d + '일 뒤 완전 삭제'; };
+  const sub = r => { const d = r.data || {};
+    if(r.kind === 'trial') return [d.brand, d.end ? '마감 ' + String(d.end).slice(0, 10) : '', r.keys.length > 1 ? `신청 채널 ${r.keys.length}개 함께` : ''].filter(Boolean).join(' · ');
+    if(r.kind === 'deal') return [d.merchant, d.endsOn ? '기간 ~' + d.endsOn : ''].filter(Boolean).join(' · ');
+    return [d.start_date || d.end_date ? `기간 ${d.start_date || ''} ~ ${d.end_date || ''}` : '', d.hidden ? '숨김 글이었음' : ''].filter(Boolean).join(' · '); };
+  list.innerHTML = rows.map(r => `
+    <div class="card" data-tr="${r.id}" style="cursor:default">
+      <div class="c-top"><span class="state closed">${TRASH_KIND[r.kind] || r.kind}</span><span class="c-who">${evMd(kstDay(r.deleted_at))} ${kstTime(r.deleted_at)} 지움</span><span class="c-when">${left(r)}</span></div>
+      <div class="c-name">${esc(r.title || '(제목 없음)')}</div>
+      ${sub(r) ? `<div class="c-who" style="margin-top:4px">${esc(sub(r))}</div>` : ''}
+      <div class="acts" style="margin-top:8px"><button type="button" class="ok" data-restore="${r.id}">↩️ 원래 자리로 복구</button></div>
+    </div>`).join('');
+  list.querySelectorAll('button[data-restore]').forEach(b => b.onclick = async () => {
+    const r = rows.find(x => String(x.id) === b.dataset.restore);
+    const ok = await PPX.ask(`이 항목을 원래 자리로 복구할까요?\n\n「${r.title || ''}」\n\n복구하면 바로 ${r.kind === 'event' ? '이벤트' : r.kind === 'trial' ? '체험단소식' : '할인·혜택'} 화면에 다시 보여요.`, { ok: '복구하기' });
+    if(!ok) return;
+    b.disabled = true;
+    try { await PPX.trashRestore(r.id); toast('복구했어요. 이벤트 화면에 다시 보여요'); loadTrash(); }
+    catch(e) { b.disabled = false; PPX.ask(PPX.koError(e), { cancel: false }); }
+  });
+}
+
 async function loadPosts() {
   if(reqMarker) reqMarker.setMap(null);
   nearMarkers.forEach(m => m.setMap(null)); nearMarkers = [];

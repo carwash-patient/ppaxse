@@ -118,6 +118,7 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .info .rw:last-child{border-bottom:none}
 .info .k{width:76px;flex:none;color:var(--muted);font-weight:700}
 .info .v{flex:1;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.adel{display:block;width:100%;margin-top:22px;padding:12px;border-radius:14px;font:inherit;font-weight:700;font-size:13px;color:#B42318;background:transparent;border:1px dashed rgba(180,35,24,.45);cursor:pointer}
 .btn2{display:block;text-align:center;padding:12px;border-radius:14px;font-weight:700;font-size:13.5px;color:#262B33;border:1px solid var(--line);margin-top:8px;text-decoration:none}
 .host{background:rgba(229,154,79,.12);border:1px solid rgba(229,154,79,.45);border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.6;margin-bottom:12px}
 /* 할인·혜택 (2026-12-04) — 1단계는 글 카드만 */
@@ -189,7 +190,7 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261210b"></script>
+<script src="js/ppx.js?v=20261210d"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/ev.js?v=20261126a"></script>
 <script src="js/wx.js?v=20261208a"></script>
@@ -409,7 +410,8 @@ function renderPost(id) {
     ${p.body ? `<div class="box body">${esc(p.body)}</div>` : ''}
     ${p.kind === 'sponsor' ? '<div class="box dim" style="font-size:12px">이 이벤트는 협찬을 받아 진행해요. 이벤트로 남긴 후기에는 ‘협찬’ 표시가 붙어요.</div>' : ''}
     ${p.kind === 'ad' ? '<div class="box dim" style="font-size:12px">이 이벤트는 세차장이 광고로 진행해요. 혜택 내용은 세차장이 제공해요.</div>' : ''}
-    ${safeUrl && p.btn_label ? `<a class="btn" href="${esc(safeUrl)}"${/^https:/.test(safeUrl) ? ' target="_blank" rel="noopener"' : ''}>${esc(p.btn_label)}</a>` : ''}`;
+    ${safeUrl && p.btn_label ? `<a class="btn" href="${esc(safeUrl)}"${/^https:/.test(safeUrl) ? ' target="_blank" rel="noopener"' : ''}>${esc(p.btn_label)}</a>` : ''}
+    ${delBtn('event', [p.id], p.title, null, '이벤트 글', '')}`;
 }
 
 // ===== 체험단소식 (2026-12-02) — data/trials.json 을 읽어 보여 줌. 마감은 이 화면이 한국 날짜로 직접 계산 =====
@@ -543,7 +545,8 @@ function renderTrial(id) {
     </div>
     <div class="host">ℹ️ 이 ${isGift(x) ? '이벤트' : '체험단'}는 <b>${esc(x.brand)}</b>에서 진행해요. 빡세는 모집 정보만 안내하고, 자세한 조건·유의사항은 원래 공고가 우선이에요.</div>
     ${post && (post !== apply || x.st !== 'on') ? `<a class="btn2" href="${esc(post)}" target="_blank" rel="noopener noreferrer" data-c="post">원래 게시물 보기 ↗</a>` : ''}
-    <p class="law">빡세 확인 ${x.checked ? md(x.checked.slice(0, 10)) : ''}${x.source ? ' · 출처 ' + esc(x.source) : ''}<br>체험단 후기를 쓸 땐 대가(무료 제공 등)를 꼭 밝혀야 해요. 정보가 틀렸다면 '의견 보내기'로 알려 주세요.</p>`;
+    <p class="law">빡세 확인 ${x.checked ? md(x.checked.slice(0, 10)) : ''}${x.source ? ' · 출처 ' + esc(x.source) : ''}<br>체험단 후기를 쓸 땐 대가(무료 제공 등)를 꼭 밝혀야 해요. 정보가 틀렸다면 '의견 보내기'로 알려 주세요.</p>
+    ${delBtn('trial', G ? G.map(y => y.id) : [x.id], x.title, { title: x.title, brand: x.brand, end: x.end, items: G || [x] }, isGift(x) ? '증정 이벤트' : '체험단', 'trials')}`;
   document.querySelectorAll('[data-c]').forEach(a => a.addEventListener('click', () => tclick(a.dataset.id || x.id, a.dataset.c)));
   const tp = document.querySelector('.tpic'); if(tp) tp.onclick = () => tp.parentElement.classList.toggle('big');
   tclick(id, 'view');
@@ -673,10 +676,40 @@ function renderDeal(id) {
     <div class="host">ℹ️ 이 혜택은 <b>${esc(x.merchant)}</b>에서 제공해요. 빡세는 업체가 알려 준 내용을 소개만 하고, <b>최종 가격과 예약은 업체에 확인</b>해 주세요.${(x.courses || []).some(c => !c.confirmedRegular) ? '<br>정상가는 빡세가 확인한 코스에만 표시해요.' : ''}</div>
     ${src ? `<a class="btn2" href="${esc(src)}" target="_blank" rel="noopener noreferrer">업체 행사 원문 보기 ↗</a>` : ''}
     <a class="btn2" href="#deals">할인·혜택 목록으로</a>
-    ${DLAW}`;
+    ${DLAW}
+    ${delBtn('deal', [x.id], x.title, { title: x.title, merchant: x.merchant, endsOn: x.endsOn, item: x }, '할인·혜택', 'deals')}`;
   const tp = document.querySelector('.tpic');
   if(tp) tp.onclick = () => tp.closest('.thead').classList.toggle('big');
 }
+
+// ===== 운영자 지우기 (2026-12-10) — 운영자 계정에만 버튼이 보임. 지운 것은 운영자 화면 '🗑️ 휴지통'에 7일 보관 후 완전 삭제 =====
+let delTarget = null;
+function delBtn(kind, keys, title, data, label, back) {
+  if(!isAdmin || !window.PPX || !PPX.trashItem) return '';
+  delTarget = { kind, keys, title, data, label, back };
+  return `<button type="button" class="adel" id="adel">🗑️ 운영자 · 이 ${label} 지우기</button>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('#adel'); if(!b || !delTarget) return;
+  const t = delTarget;
+  const ok = await PPX.ask(`이 ${t.label}을(를) 지울까요?\n\n「${t.title}」\n\n지운 항목은 운영자 화면 '🗑️ 휴지통'에 7일 동안 보관돼요. 그 안에는 원래 자리로 복구할 수 있고, 7일이 지나면 완전히 삭제돼요.`, { ok: '지우기', danger: true });
+  if(!ok) return;
+  b.disabled = true; b.textContent = '지우는 중…';
+  try {
+    await PPX.trashItem(t.kind, t.keys, t.title, t.data);
+    const gone = x => !t.keys.map(String).includes(String(x.id));
+    if(t.kind === 'trial') trials = Object.assign({}, trials, { items: (trials.items || []).filter(gone) });
+    else if(t.kind === 'deal') deals = deals.filter(gone);
+    else posts = posts.filter(gone);
+    delTarget = null;
+    await PPX.ask(`지웠어요. 운영자 화면 '🗑️ 휴지통'에서 7일 안에 복구할 수 있어요.`, { cancel: false });
+    location.hash = t.back;
+    if(!t.back) route();
+  } catch(err) {
+    b.disabled = false; b.textContent = `🗑️ 운영자 · 이 ${t.label} 지우기`;
+    PPX.ask(PPX.koError(err), { cancel: false });
+  }
+});
 
 function route() {
   const h = location.hash.slice(1);

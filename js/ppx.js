@@ -848,6 +848,39 @@
 
   window.PPX = PPX;
 
+  // ── 운영자 휴지통 (2026-12-10 Claude) ──
+  // 이벤트 글은 DB에서 옮기고, 체험단·할인은 파일(data/*.json) 자료라 DB에 '숨김 id'만 남김.
+  // 7일 뒤 DB가 매일 새벽 완전 삭제(content_trash_purge). 복구는 운영자 화면 '🗑️ 휴지통' 탭.
+  PPX.trashItem = async (kind, keys, title, data) => {
+    const { data: id, error } = await db.rpc('admin_trash_item', { p_kind: kind, p_keys: keys.map(String), p_title: title || '', p_data: data || null });
+    if (error) throw error;
+    hiddenP = null; return id;
+  };
+  PPX.trashList = async () => { const { data, error } = await db.rpc('admin_trash_list'); if (error) throw error; return data || []; };
+  PPX.trashRestore = async (id) => { const { data, error } = await db.rpc('admin_trash_restore', { p_id: id }); if (error) throw error; hiddenP = null; return data; };
+  // 지운 체험단·할인 id 모음 (한 화면에서 한 번만 물어봄, 3초 안에 답이 없으면 빈 목록)
+  let hiddenP = null;
+  PPX.hiddenIds = () => hiddenP || (hiddenP = Promise.race([
+    db.rpc('ppx_hidden_items').then(({ data }) => { const s = new Set(); (data || []).forEach(r => (r.ids || []).forEach(id => s.add(r.k + ':' + id))); return s; }, () => new Set()),
+    new Promise(r => setTimeout(() => r(new Set()), 3000)),
+  ]));
+  // 체험단·할인 파일을 읽는 모든 화면(홈 건수·검색, 이벤트 화면)에서 지운 항목을 자동으로 뺌
+  if (window.fetch && db) {
+    const rawFetch = window.fetch.bind(window);
+    window.fetch = async function (u, o) {
+      const m = /(?:^|\/)data\/(trials|deals)\.json(?:\?|$)/.exec(String(u && u.url || u));
+      if (!m) return rawFetch(u, o);
+      const [res, hid] = await Promise.all([rawFetch(u, o), PPX.hiddenIds()]);
+      if (!res.ok || !hid.size) return res;
+      const k = m[1] === 'trials' ? 'trial' : 'deal', keep = x => !(x && hid.has(k + ':' + x.id));
+      try {
+        const j = await res.clone().json();
+        const out = Array.isArray(j) ? j.filter(keep) : (j && Array.isArray(j.items) ? Object.assign({}, j, { items: j.items.filter(keep) }) : j);
+        return new Response(JSON.stringify(out), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      } catch (e) { return res; }
+    };
+  }
+
   // 앱 테스터 피드백 버튼은 js/feedback.js (모든 화면에서 따로 불러옴)
 
   // ── 방문자 수 세기 ──
