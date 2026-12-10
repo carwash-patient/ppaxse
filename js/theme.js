@@ -14,7 +14,11 @@
   }
   pick();
   if (mq && mq.addEventListener) mq.addEventListener('change', function () { pick(); var b = document.getElementById('ppxThemeBtn'); if (b) paint(b); });
-  document.addEventListener('DOMContentLoaded', function () { pick(); addBtn(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    pick(); addBtn();
+    /* 회원 정보를 불러올 수 있는 화면이면 내 차 그림을 새로 받아 둠 (이벤트 화면처럼 따로 안 부르는 곳도) */
+    if (loggedIn()) setTimeout(function () { try { if (window.PPX && PPX.ready && PPX.me) PPX.me().catch(function () {}); } catch (e) {} }, 300);
+  });
 
   /* 위 줄 '내 정보' 왼쪽에 밝게/어둡게 버튼 (12/10 대표: 휴대폰 설정과 상관없이 고르기).
      누르면 이 기기에 기억하고, 그다음부터는 휴대폰 설정보다 이 값이 먼저 */
@@ -56,11 +60,11 @@
     if (me.dataset.href) me.setAttribute('href', inn ? me.dataset.href : me.dataset.href.replace('mypage.html', 'login.html'));
   }
   window.addEventListener('ppx-avatar', function () {
-    var me = document.querySelector('.topbar .me-btn, .top .me-btn, header.bar .me');
+    var me = document.querySelector('.topbar .me-btn:not(.ppx-theme-btn), .top .me-btn:not(.ppx-theme-btn), header.bar .me:not(.ppx-theme-btn)');
     if (me) meLabel(me);
   });
   function addBtn() {
-    var me = document.querySelector('.topbar .me-btn, .top .me-btn, header.bar .me, .topbar .my-btn');
+    var me = document.querySelector('.topbar .me-btn:not(.ppx-theme-btn), .top .me-btn:not(.ppx-theme-btn), header.bar .me:not(.ppx-theme-btn), .topbar .my-btn');
     if (me) meLabel(me);
     if (!me || document.getElementById('ppxThemeBtn')) return;
     var b = document.createElement('button');

@@ -329,8 +329,9 @@ TAIL = f"""
 """
 FIX = {
     'map': f"""
-/* 네이버 지도 그림은 어두운 지도가 없어 살짝만 어둡게 (표시·글자는 그대로) */
-{P} #map > div:first-child > div:first-child > div:first-child img{{filter:brightness(.78) contrast(1.05)}}
+/* 네이버 지도 그림을 어둡게 (12/10 대표). 네이버 공식 어두운 지도는 지금 열쇠로 '서비스 오류'라, 지도 그림 조각에만 색 뒤집기.
+   세차장 표시·글자 상자는 그림 조각이 아니라 그대로 */
+{P} #naverMap img[src*="pstatic.net/styles"]{{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.8) saturate(.75)}}
 """,
 }
 
