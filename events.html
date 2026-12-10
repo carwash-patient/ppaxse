@@ -346,7 +346,7 @@ function renderWeekly() {
       <span class="dim">하루 1번 · 한 주 최대 ${mx}장 · 같은 세차장은 한 주 1번 · 응모권이 많을수록 당첨 확률이 올라가요 · 가입하면 회원 추첨까지 기회 2번</span></div>
     ${last ? `<a class="box" href="#round=${last.week}" style="display:block;text-decoration:none;color:inherit"><h3>지난 회차 →</h3>${md(last.draw_date)} 발표 · ${(last.winners || []).map(w => esc(w.code)).join(', ') || '당첨자 없음'}</a>` : ''}
     <div class="box dim" style="font-size:12px">당첨되면 응모한 기기로 빡세에 들어왔을 때 알려드려요. [내 정보]에서도 확인할 수 있어요.<br>연락처는 받지 않아요. 당첨자가 직접 메일로 연락해 주셔야 경품을 드려요.</div>
-    <a class="btn" href="r/">💬 한마디 남기러 가기</a>`;
+    <a class="btn" href="map.html">💬 한마디 남기러 가기</a>`;
   // 경품 링크가 화면에 보였는지도 셈 (2026-12-08, 클릭률 분모)
   if(window.ppxWx && ppxWx.watch) document.querySelectorAll('#content .pz-lk[data-wx-place]').forEach(a => ppxWx.watch(a));
 }
