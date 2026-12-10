@@ -354,8 +354,11 @@
     async updateAvatar({ avatar_car, avatar_color, car_model }) {
       const me = await PPX.me();
       if (!me) throw new Error('로그인이 필요해요');
+      const row = { avatar_car: avatar_car || null, avatar_color: avatar_color || null, car_model: (car_model || '').trim().slice(0, 40) || null };
+      // 고른 차종을 프로필 '차종'에도 반영 (맨 앞에 두고, '기타'·중복은 뺌)
+      if (avatar_car) row.cars = [avatar_car, ...(me.cars || []).filter(c => c !== avatar_car && c !== 'other')];
       const { error } = await db.from('profiles')
-        .update({ avatar_car: avatar_car || null, avatar_color: avatar_color || null, car_model: (car_model || '').trim().slice(0, 40) || null })
+        .update(row)
         .eq('id', me.id);
       if (error) throw error;
       profileCache = null;

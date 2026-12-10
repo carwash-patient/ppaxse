@@ -162,7 +162,7 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261210b"></script>
+<script src="js/ppx.js?v=20261210c"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script>setTimeout(() => { if(window.PPX && PPX.thanks) PPX.thanks(); }, 1500);</script>
 <script src="js/ev.js?v=20261126a"></script>
@@ -227,12 +227,12 @@ async function render() {
       ${me.car_model ? `<div class="profile-skill" style="margin-top:10px">🚗 ${escHTML(me.car_model)}</div>` : ''}
       ${carChips ? `<div class="profile-cars">${carChips}</div>` : ''}
       <details style="margin-top:12px">
-        <summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:13px;color:#3D434C">✏️ 아이콘 · 차 모델 바꾸기</summary>
+        <summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:13px;color:var(--foam)">✏️ 아이콘 · 차 모델 바꾸기</summary>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
           <div style="display:flex;align-items:center;gap:12px"><div id="avPrev"></div><div id="avColors" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
           <div id="avTypes" style="display:flex;flex-wrap:wrap;gap:6px"></div>
-          <input id="avModel" maxlength="40" placeholder="제조사 · 모델 (예: 기아 쏘렌토)" aria-label="제조사와 모델" value="${escHTML(me.car_model || '')}" style="min-height:44px;border-radius:12px;border:1.5px solid rgba(38,43,51,.08);background:rgba(38,43,51,.028);color:#262B33;padding:0 12px;font-size:14px">
-          <button type="button" id="avSave" style="min-height:44px;border-radius:12px;border:0;background:#262B33;color:#F2F1EC;font-weight:900;font-size:14px">저장하기</button>
+          <input id="avModel" maxlength="40" placeholder="제조사 · 모델 (예: 기아 쏘렌토)" aria-label="제조사와 모델" value="${escHTML(me.car_model || '')}" style="min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ocean);padding:0 12px;font-size:14px">
+          <button type="button" id="avSave" style="min-height:44px;border-radius:12px;border:0;background:var(--ocean);color:var(--deep);font-weight:900;font-size:14px">저장하기</button>
         </div>
       </details>
     </div>
@@ -266,7 +266,7 @@ function drawMarketing(at, offAt) {
         <span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span>
       </button>
     </div>
-    <div style="font-size:12px;margin-top:10px;color:${on ? '#4F5E12' : 'rgba(38,43,51,.6)'}">
+    <div style="font-size:12px;margin-top:10px;color:${on ? 'var(--aqua)' : 'var(--muted)'}">
       ${on ? `✅ ${koDate(at)}에 동의했어요` : (offAt ? `받지 않는 중이에요 · ${koDate(offAt)}에 동의를 철회했어요` : '받지 않는 중이에요')}
     </div>`;
   document.getElementById('mkToggle').onclick = async (ev) => {
@@ -286,8 +286,8 @@ function setupAvatarEditor(me) {
   let type = me.avatar_car || (me.cars||[])[0] || 'sedan', color = me.avatar_color || AV_COLORS[0];
   const draw = () => {
     document.getElementById('avPrev').innerHTML = PPX.carAvatar(type, color, 52);
-    document.getElementById('avColors').innerHTML = AV_COLORS.map(c => `<button type="button" aria-label="색 ${c}" aria-pressed="${c === color}" data-c="${c}" style="width:30px;height:30px;border-radius:50%;padding:0;background:${c};border:${c === color ? '3px solid #0ea5e9' : '2px solid rgba(255,255,255,.35)'};box-shadow:${c === color ? '0 0 0 2px #fff' : 'none'}"></button>`).join('');
-    document.getElementById('avTypes').innerHTML = Object.entries(AV_TYPES).map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === type}" style="min-height:36px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;color:#262B33;background:${k === type ? 'rgba(14,165,233,.25)' : 'rgba(255,255,255,.04)'};border:1.5px solid ${k === type ? '#0ea5e9' : 'rgba(255,255,255,.1)'}">${l}</button>`).join('');
+    document.getElementById('avColors').innerHTML = AV_COLORS.map(c => `<button type="button" aria-label="색 ${c}" aria-pressed="${c === color}" data-c="${c}" style="width:30px;height:30px;border-radius:50%;padding:0;background:${c};border:${c === color ? '3px solid #0ea5e9' : '2px solid rgba(128,128,128,.45)'};box-shadow:${c === color ? '0 0 0 2px #fff' : 'none'}"></button>`).join('');
+    document.getElementById('avTypes').innerHTML = Object.entries(AV_TYPES).map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === type}" style="min-height:36px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;color:${k === type ? '#ffffff' : 'var(--ocean)'};background:${k === type ? '#0369a1' : 'var(--card)'};border:1.5px solid ${k === type ? '#0369a1' : 'var(--line)'}">${l}</button>`).join('');
     document.querySelectorAll('#avColors button').forEach(b => b.onclick = () => { color = b.dataset.c; draw(); });
     document.querySelectorAll('#avTypes button').forEach(b => b.onclick = () => { type = b.dataset.t; draw(); });
   };
