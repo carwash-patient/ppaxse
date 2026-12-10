@@ -25,20 +25,58 @@
     b.innerHTML = (dark ? SUN : MOON) + (b.dataset.icon ? '' : '<span>' + (dark ? '밝게' : '어둡게') + '</span>');
     b.setAttribute('aria-label', dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기');
   }
+  /* 로그인 안 한 사람: '내 정보' 대신 '로그인' (12/10 대표). 로그인 기록은 이 기기 저장소의 Supabase 열쇠 유무로만 봄 */
+  function loggedIn() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!/^sb-.+-auth-token$/.test(k)) continue;
+        var v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession && v.currentSession.user));
+        if (v && v.refresh_token && u && !u.is_anonymous && !(u.app_metadata && u.app_metadata.provider === 'anonymous')) return true;   // 가입 없이 제보한 익명은 '로그인 안 함'
+      }
+    } catch (e) {}
+    return false;
+  }
+  /* 로그인 안 한 사람: '로그인' (로그인 화면으로). 로그인한 사람: 내 차 그림 + '내 정보' (12/10 대표) */
+  function meLabel(me) {
+    if (!me.dataset.href) me.dataset.href = me.getAttribute('href') || '';
+    if (!me.dataset.icon0) { var ic = me.querySelector('svg'); me.dataset.icon0 = ic ? ic.outerHTML : ''; }
+    var inn = loggedIn(), sp = me.querySelector('span'), av = null;
+    try { av = inn && localStorage.getItem('ppxAvatarSvg'); } catch (e) {}
+    var old = me.querySelector('svg'); if (old) old.remove();
+    var box = document.createElement('span');
+    box.innerHTML = av ? av : me.dataset.icon0;
+    var svg = box.firstElementChild;
+    if (svg) {
+      if (av) { svg.setAttribute('class', 'ic ppx-av'); svg.setAttribute('width', '24'); svg.setAttribute('height', '24'); }
+      me.insertBefore(svg, me.firstChild);
+    }
+    if (sp) sp.textContent = inn ? '내 정보' : '로그인';
+    me.setAttribute('aria-label', inn ? '내 정보' : '로그인');
+    if (me.dataset.href) me.setAttribute('href', inn ? me.dataset.href : me.dataset.href.replace('mypage.html', 'login.html'));
+  }
+  window.addEventListener('ppx-avatar', function () {
+    var me = document.querySelector('.topbar .me-btn, .top .me-btn, header.bar .me');
+    if (me) meLabel(me);
+  });
   function addBtn() {
     var me = document.querySelector('.topbar .me-btn, .top .me-btn, header.bar .me, .topbar .my-btn');
+    if (me) meLabel(me);
     if (!me || document.getElementById('ppxThemeBtn')) return;
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'ppxThemeBtn';
     b.className = me.className + ' ppx-theme-btn';
     if (me.classList.contains('my-btn')) b.dataset.icon = '1';
     var st = document.createElement('style');
-    st.textContent = '.ppx-theme-btn{margin-left:auto!important;margin-right:14px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}'
+    st.textContent = '.ppx-theme-btn{margin-left:auto!important;min-width:30px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}'
       + '.ppx-theme-btn+*{margin-left:0!important}'
       + '.ppx-theme-btn[data-icon]{margin-right:0;background:#EBE9E3;border:1px solid transparent}'
       + 'html[data-theme=dark] .ppx-theme-btn[data-icon]{background:#1E2724}';
     document.head.appendChild(st);
     me.parentNode.insertBefore(b, me);
+    /* 두 버튼 사이 간격은 모든 화면 24px (이벤트 화면 기준) */
+    var g = parseFloat(getComputedStyle(me.parentNode).columnGap) || 0;
+    b.style.setProperty('margin-right', Math.max(0, 24 - g) + 'px', 'important');
     paint(b);
     b.addEventListener('click', function () {
       window.__ppxPicked = 1; PPXTheme.set(d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');

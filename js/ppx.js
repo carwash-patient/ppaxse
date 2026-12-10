@@ -88,6 +88,15 @@
       <circle cx="49" cy="38" r="6" fill="#04111e"/><circle cx="49" cy="38" r="2.5" fill="${hub}"/></g></svg>`;
   }
 
+  // 12/10: 위 줄 '내 정보' 버튼에 쓸 내 차 그림을 이 기기에 저장 (가이드 화면처럼 회원 정보를 못 불러오는 곳에서도 보이게). theme.js가 그림
+  function saveAvatar(p) {
+    try {
+      if (!p) localStorage.removeItem('ppxAvatarSvg');
+      else localStorage.setItem('ppxAvatarSvg', carAvatar(p.avatar_car || (p.cars || [])[0] || 'sedan', p.avatar_color, 24));
+      window.dispatchEvent(new Event('ppx-avatar'));
+    } catch (e) {}
+  }
+
   // ── 사람 확인(CAPTCHA, Cloudflare Turnstile) ──
   // config.js 에 captcha(사이트 키)를 넣었을 때만 동작. 비어 있으면 아무것도 안 함.
   // 대부분은 화면에 아무것도 안 뜨고, 의심스러울 때만 체크 상자가 뜸.
@@ -264,7 +273,7 @@
     async me() {
       if (!ready) return null;
       const { data: { session } } = await db.auth.getSession();
-      if (!session || isAnonUser(session.user)) { profileCache = null; return null; }   // 가입 없이 쓰는 중이면 '로그인 안 함'
+      if (!session || isAnonUser(session.user)) { profileCache = null; saveAvatar(null); return null; }   // 가입 없이 쓰는 중이면 '로그인 안 함'
       if (profileCache && profileCache.id === session.user.id) return profileCache;
       await finishClaim();
       const { data, error } = await db.from('profiles')
@@ -272,6 +281,7 @@
       if (error) throw error;
       profileCache = data ? { ...data, email: session.user.email } : null;
       syncLocalUser(profileCache, session.user.email);
+      saveAvatar(profileCache);
       return profileCache;
     },
 
@@ -362,7 +372,7 @@
       try { await db.auth.signOut(); } catch (e) {}
       profileCache = null;
       syncLocalUser(null);
-      try { ['ppxNick', 'ppaxseUser'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      try { ['ppxNick', 'ppaxseUser', 'ppxAvatarSvg'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     },
     // 운영자: 채널별 새 방문자 → 응모 → 가입
     async adminChannelStats(days) {

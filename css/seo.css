@@ -120,3 +120,7 @@ nav.bnav a{color:rgba(38,43,51,.5)}
 nav.bnav a.on{color:#0F4A44}
 nav.bnav a.home{color:#0F4A44}
 .bnav span{line-height:normal}
+
+/* 12/10 가이드·지역 페이지 위·아래 메뉴 글씨를 앱 화면(Noto Sans KR 굵게)과 똑같이: 메뉴 글자만 담은 작은 글꼴 파일 */
+@font-face{font-family:'PPX Menu';src:url(../fonts/ppx-menu-700.woff2) format('woff2');font-weight:700;font-display:swap}
+.top.app .me-btn,.top.app .me-btn span,nav.bnav a span{font-family:'PPX Menu','Noto Sans KR',sans-serif}
