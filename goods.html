@@ -132,6 +132,15 @@ body:not(.soon) .soon-box{display:none}
 .sr-ttl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
 .nav-item-label{white-space:nowrap}
 .nav-item.nav-home{color:#0F4A44}.nav-item.nav-home .nav-item-label{font-weight:800}   /* 홈 칸은 늘 진한 채운 집 (12/10 대표) */
+/* PC(넓은 화면)에서 세차용품Tip을 넓게 (12/10 대표). 휴대폰은 그대로 */
+@media (min-width:1024px){
+  #goods-main{max-width:1180px}
+  #goods-main>.tabs{max-width:560px;margin-left:auto;margin-right:auto}
+  #goods-main p.intro,#goods-main p.photo-note{max-width:760px;margin-left:auto;margin-right:auto}
+  #goods-main ol.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+  #goods-main ol.steps>li{margin:0}
+  #goods-main .tile-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style><link rel="stylesheet" href="css/teal-light.css?v=s3">
 <script src="js/theme.js?v=20261210b"></script><link rel="stylesheet" href="css/dark/goods.css?v=20261210c"><link rel="stylesheet" href="css/dark/common.css?v=20261210c">
 </head>

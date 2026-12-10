@@ -124,3 +124,12 @@ nav.bnav a.home{color:#0F4A44}
 /* 12/10 가이드·지역 페이지 위·아래 메뉴 글씨를 앱 화면(Noto Sans KR 굵게)과 똑같이: 메뉴 글자만 담은 작은 글꼴 파일 */
 @font-face{font-family:'PPX Menu';src:url(../fonts/ppx-menu-700.woff2) format('woff2');font-weight:700;font-display:swap}
 .top.app .me-btn,.top.app .me-btn span,nav.bnav a span{font-family:'PPX Menu','Noto Sans KR',sans-serif}
+
+/* PC(넓은 화면)에서 세차 가이드 목록을 2줄로 넓게 (12/10 대표). 글 본문 화면과 휴대폰은 그대로 */
+@media (min-width:1024px){
+  main:has(>.gsec){max-width:1180px}
+  main:has(>.gsec)>.chips,main:has(>.gsec)>.gsearch,main:has(>.gsec)>.gq-msg{max-width:760px;margin-left:auto;margin-right:auto}
+  main:has(>.gsec)>ul.glist{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+  main:has(>.gsec)>ul.glist:first-of-type{grid-template-columns:repeat(3,minmax(0,1fr))}
+  main:has(>.gsec)>ul.glist>li>.gl{height:100%;box-sizing:border-box}
+}
