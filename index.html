@@ -158,7 +158,7 @@ details.links a{font-weight:500;border-top:1px solid #DDE7E3}
 .nav a.on{color:var(--teal-d)}
 
 /* 시작 화면 */
-.splash{position:fixed;inset:0;z-index:50;width:100%;border:0;color:#fff;background:#020305 url(img/hero/splash-teal-v4.jpg) center bottom/cover no-repeat;display:flex;flex-direction:column;align-items:center;padding:clamp(90px,22vh,210px) 16px 16px;transition:opacity .45s}
+.splash{position:fixed;inset:0;z-index:50;width:100%;border:0;color:#fff;background:#010103 url(img/hero/splash-b.jpg) center bottom/cover no-repeat;display:flex;flex-direction:column;align-items:center;padding:clamp(90px,22vh,210px) 16px 16px;transition:opacity .45s}
 .splash[hidden]{display:none}
 .splash.fade{opacity:0}
 .intro{text-align:center;animation:rise .5s ease both}
@@ -208,7 +208,9 @@ html.lock,html.lock body{overflow:hidden}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
 /* v4d: 시작 화면 — 로고·아이콘 없이 슬로건만 (2026-12-10 대표 결정: '세차하기 전, 빡세') */
-.splash{align-items:flex-start;padding:clamp(110px,21vh,200px) 32px 16px}
+.splash{align-items:flex-start;padding:clamp(150px,30vh,290px) 32px 16px}
+/* 시작 화면 사진: PC·가로 화면에서는 사진을 화면 높이에 맞춰 가운데에 (차가 작게 보이게, 12/10 대표) */
+@media (min-aspect-ratio:4/5){.splash{background-image:url(img/hero/splash-b-pc.jpg);background-size:auto 100%;background-position:center bottom}}
 .splash .intro{text-align:left;animation:none;width:100%;max-width:380px;margin:0 auto}
 .intro .bar1{display:block;width:34px;height:4px;border-radius:2px;background:#46B4A5;margin-bottom:18px;transform-origin:left;animation:barIn .4s .05s cubic-bezier(.2,.8,.2,1) both}
 .intro .l1{margin:0;font-size:34px;font-weight:800;letter-spacing:-1.4px;line-height:1.15;color:rgba(255,255,255,.92);animation:rise .45s .12s ease both}
