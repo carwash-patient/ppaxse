@@ -131,5 +131,89 @@
     "mobile": false,
     "publishedOn": "2026-12-09",
     "status": "published"
+  },
+  {
+    "id": "dbbde063df0",
+    "merchant": "대전클린손세차",
+    "title": "유막제거+발수코팅 이벤트 (출장·픽업 같은 가격)",
+    "benefit": "유막제거+발수코팅 앞유리·1열 유리·사이드미러 30,000원 / 전체 유리 45,000원 (출장세차·픽업세차 같은 가격)",
+    "conditions": "대전 전 지역 출장·픽업 · 이벤트 기간 2026-11-01~12-31 · 픽업세차 메뉴 앞유리 유막제거+발수코팅 20,000원 · 전체 유리 유막제거+발수코팅 50,000원 · 예약·문의는 스레드 DM 또는 전화 010-3232-4054",
+    "category": "손세차",
+    "endsOn": "2026-12-31",
+    "contactUrl": "https://www.threads.com/@daejeon_clean_carwash",
+    "courses": [
+      {
+        "name": "이벤트 유막제거+발수코팅 (앞유리·1열 유리·사이드미러)",
+        "sale": 30000,
+        "description": "출장·픽업 같은 가격"
+      },
+      {
+        "name": "이벤트 유막제거+발수코팅 (전체 유리)",
+        "sale": 45000,
+        "description": "출장·픽업 같은 가격"
+      },
+      {
+        "name": "출장세차 정기 소형·중형 월 1회",
+        "sale": 20000,
+        "description": "월 2회 35,000원 · 월 4회 60,000원"
+      },
+      {
+        "name": "출장세차 정기 대형·SUV 월 1회",
+        "sale": 25000,
+        "description": "월 2회 45,000원 · 월 4회 70,000원"
+      },
+      {
+        "name": "출장세차 정기 대형 SUV 월 1회",
+        "sale": 30000,
+        "description": "월 2회 60,000원 · 월 4회 80,000원"
+      },
+      {
+        "name": "출장 추가 앞유리 유막제거+발수코팅",
+        "sale": 30000,
+        "description": "전체 유리 유막제거+발수코팅은 문의"
+      },
+      {
+        "name": "출장 추가 외부 고급 발수 왁스",
+        "sale": 10000,
+        "description": ""
+      },
+      {
+        "name": "출장 추가 내부 청소",
+        "sale": 10000,
+        "description": ""
+      },
+      {
+        "name": "출장 추가 내부 가죽 레더 코팅",
+        "sale": 20000,
+        "description": ""
+      },
+      {
+        "name": "픽업세차 기본 실내+실외 세차",
+        "sale": 50000,
+        "description": "SUV 10,000원 추가 · RV 15,000원 추가"
+      },
+      {
+        "name": "픽업 실내 세정+레더코팅",
+        "sale": 20000,
+        "description": ""
+      },
+      {
+        "name": "픽업 유리막 코팅",
+        "sale": 100000,
+        "description": ""
+      }
+    ],
+    "startsOn": "2026-11-01",
+    "ongoing": false,
+    "regionType": "출장",
+    "regions": [
+      "대전 전지역"
+    ],
+    "regionGroups": [
+      "대전"
+    ],
+    "mobile": true,
+    "publishedOn": "2026-12-10",
+    "status": "published"
   }
 ]
