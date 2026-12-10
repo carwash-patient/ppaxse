@@ -237,7 +237,7 @@ def ww_line(up):
 <a class="ww-guide" id="wwGuide" href="{up}#washWeather"><span class="ww-gq">☀️ 오늘 세차하기 좋은 날일까요?</span>
 <span class="ww-gl" id="wwGuideLine">날씨 보고 세차할 날 고르기</span><span class="ww-gb">10일 달력 보기 ›</span></a>
 <script src="{up}js/ww-regions.js?v=20261120a" defer></script>
-<script src="{up}js/ww-core.js?v=20261125a" defer></script>
+<script src="{up}js/ww-core.js?v=20261210k" defer></script>
 <script>window.addEventListener('load',async function(){{if(!window.WW)return;var r=WW.savedRegion()||WW.find('서울 중구');if(!r)return;var w=await WW.load(r,false);if(!w)return;var s=WW.todayLine(w.d),el=document.getElementById('wwGuide');el.className='ww-guide '+s.j.k;document.getElementById('wwGuideLine').textContent=s.j.icon+' '+r[0]+' · '+s.text}})</script>'''
 
 
@@ -249,12 +249,12 @@ def ww_box(up, where):
 <section class="ww ww-in" id="washWeather" data-region="{esc(where)}" aria-label="{esc(short)} 세차하기 좋은 날">
 <div class="ww-head"><h2 class="ww-title">☀️ {esc(short)} 세차하기 좋은 날</h2></div>
 <div class="ww-sum" id="wwSum"></div><div class="ww-grid" id="wwGrid"></div><div class="ww-dust" id="wwDust"></div>
-<div class="ww-legend"><span class="good">✨ 추천: 7일 안에 비 없음</span><span>⛅ 보통: 4~7일 뒤 비</span><span>🙅 비추: 1~3일 뒤 비</span><span>☔ 비·눈</span><span>🥶 영하 5도 이하</span><span><i class="ww-lo">최저</i>/<i class="ww-hi">최고</i> 기온(℃)</span></div>
-<p class="ww-note">예보 기준이라 바뀔 수 있어요 · 날씨 정보: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+<div class="ww-legend"><span class="good">✨ 추천: 4일 안에 비 없음</span><span>⛅ 보통: 4일 뒤 비</span><span>🙅 비추: 1~3일 뒤 비</span><span>☔ 비·눈</span><span>🥶 영하 5도 이하</span><span><i class="ww-lo">최저</i>/<i class="ww-hi">최고</i> 기온(℃)</span></div>
+<p class="ww-note">예보 기준이라 바뀔 수 있어요 · 날씨: <a href="https://www.weather.go.kr/" target="_blank" rel="noopener">기상청</a> · 미세먼지: <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener">에어코리아</a>(환경부·한국환경공단), 인증받지 않은 실시간 자료라 실제와 다를 수 있어요</p>
 </section>
 <script src="{up}js/ww-regions.js?v=20261120a" defer></script>
-<script src="{up}js/ww-core.js?v=20261125a" defer></script>
-<script src="{up}js/wash-weather.js?v=20261120h" defer></script>'''
+<script src="{up}js/ww-core.js?v=20261210k" defer></script>
+<script src="{up}js/wash-weather.js?v=20261210m" defer></script>'''
 
 
 def type_summary(ps):

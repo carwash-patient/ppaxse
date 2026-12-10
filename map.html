@@ -2119,7 +2119,7 @@ window.addEventListener('load', () => {
 })();
 </script>
 <script src="js/ww-regions.js?v=20261120a" defer></script>
-<script src="js/ww-core.js?v=20261125a" defer></script>
+<script src="js/ww-core.js?v=20261210k" defer></script>
 <script>
 // 세차하기 좋은 날 띠: 지도가 멈출 때마다 가운데에서 가장 가까운 시·군·구의 오늘 판정을 보여 줌 (지역이 바뀔 때만 새로 받음)
 window.addEventListener('load', () => {
@@ -2142,6 +2142,7 @@ window.addEventListener('load', () => {
     if(du) parts.push(`<i class="${['led-b', 'led-g', 'led-y', 'led-r'][du.n]}">미세먼지 ${du.label}</i>`);
     parts.push(`<i class="led-w">기온 ${Math.round(w.d.temperature_2m_min[0])}° / ${Math.round(w.d.temperature_2m_max[0])}°</i>`);
     parts.push(`<i class="led-b">10일 달력 ▸</i>`);
+    parts.push(`<i class="led-w">자료 기상청${du ? '·에어코리아' : ''}</i>`);   // 출처 표시 (공공누리)
     const seg = `<span class="ww-seg">${parts.join('<i class="sep">◆</i>')}<i class="sep">◆</i></span>`;
     pill.innerHTML = `<span class="ww-track">${seg}${seg}</span>`;   // 같은 줄을 두 번 이어 붙여 끊김 없이 돌게
     pill.setAttribute('aria-label', `${r[0]} ${s.text}${du ? ', 미세먼지 ' + du.label : ''}. 누르면 10일 달력`);

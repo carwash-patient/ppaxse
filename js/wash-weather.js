@@ -67,31 +67,25 @@
     });
     grid.innerHTML = h;
     const t0 = js[0];
-    if (t0.k === 'good') sum.innerHTML = '<b class="g">오늘 세차하기 딱 좋아요!</b> 앞으로 7일 동안 비 소식이 없어요';
+    if (t0.k === 'good') sum.innerHTML = '<b class="g">오늘 세차하기 딱 좋아요!</b> 앞으로 4일 동안 비 소식이 없어요';
     else if (firstGood > 0) sum.innerHTML = `다음 추천일: <b class="g">${WW.md(days[firstGood])}</b>`
       + (t0.gap ? `<br>오늘 세차하면 ${t0.gap}일 뒤 비 소식이 있어요` : t0.k === 'rain' ? '<br>오늘은 비 소식이 있어요' : '');
-    else sum.innerHTML = '열흘 안에 7일 내내 맑은 날이 없어요. <b>보통</b>인 날을 노려 보세요';
+    else sum.innerHTML = '열흘 안에 4일 내내 비 없는 날이 아직 없어요. <b>보통</b>인 날을 노려 보세요';
   }
 
-  // 미세먼지 (환경부 등급, 낮 시간 07~20시 평균)
-  const G10 = [[30, '좋음', 'ww-g1'], [80, '보통', 'ww-g2'], [150, '나쁨', 'ww-g3'], [Infinity, '매우 나쁨', 'ww-g4']];
-  const G25 = [[15, '좋음', 'ww-g1'], [35, '보통', 'ww-g2'], [75, '나쁨', 'ww-g3'], [Infinity, '매우 나쁨', 'ww-g4']];
-  const grade = (v, G) => G.find(g => v <= g[0]);
+  // 미세먼지: 에어코리아 공식 예보 등급 그대로 (공공누리 변경금지 — 숫자·등급을 바꾸지 않음)
+  const GC = { '좋음': 'ww-g1', '보통': 'ww-g2', '나쁨': 'ww-g3', '매우나쁨': 'ww-g4' };
+  const gc = g => GC[String(g || '').replace(/\s/g, '')] || '';
   function drawDust(a) {
-    if (!a) { dust.innerHTML = ''; return; }
     const out = [];
     [0, 1].forEach(day => {
-      const ymd = (a.time[day * 24] || '').slice(0, 10);
-      const idx = a.time.map((t, i) => [t, i]).filter(([t]) => { const h = +t.slice(11, 13); return t.slice(0, 10) === ymd && h >= 7 && h <= 20; }).map(x => x[1]);
-      const avg = arr => { const v = idx.map(i => arr[i]).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
-      const p10 = avg(a.pm10), p25 = avg(a.pm2_5);
-      if (p10 == null || p25 == null) return;
-      const g10 = grade(p10, G10), g25 = grade(p25, G25);
-      const worse = G10.indexOf(g10) >= G25.indexOf(g25) ? g10 : g25;   // 둘 중 나쁜 쪽으로 한 줄 요약
-      out.push(`<div class="ww-dd"><span class="ww-dl">${day ? '내일' : '오늘'}</span><b class="${worse[2]}">${worse[1]}</b>
-        <small>미세 ${Math.round(p10)} · 초미세 ${Math.round(p25)}㎍/㎥</small></div>`);
+      const x = a && a.days && a.days[day];
+      if (!x || (!x.pm10 && !x.pm25)) return;
+      out.push(`<div class="ww-dd"><span class="ww-dl">${day ? '내일' : '오늘'}</span>`
+        + (x.pm10 ? `<small>미세</small> <b class="${gc(x.pm10)}">${esc(x.pm10)}</b> ` : '')
+        + (x.pm25 ? `<small>초미세</small> <b class="${gc(x.pm25)}">${esc(x.pm25)}</b>` : '') + '</div>');
     });
-    dust.innerHTML = out.length ? '<div class="ww-dh">😷 미세먼지</div>' + out.join('') : '';
+    dust.innerHTML = out.length ? '<div class="ww-dh">😷 미세먼지 예보 <small>(' + esc(a.region) + ' · 에어코리아)</small></div>' + out.join('') : '';
   }
 
   async function show(r) {
