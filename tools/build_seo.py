@@ -120,7 +120,7 @@ def split_region(r):
 def bottom_nav(up):
     """지도·이벤트·내 정보 화면과 같은 아래 메뉴 (세차 가이드 페이지용, '세차 가이드' 칸이 켜짐)"""
     items = [('map.html', 'map', '지도', False), ('guide/', 'guide', '세차 가이드', True), ('', 'home', '홈', False),
-             ('goods.html', 'goods', '세차용품Tip', False), ('events.html', 'event', '이벤트', False)]   # 2026-12-10 대표: 지도·세차 가이드·홈·세차용품Tip·이벤트로 고정, 내 정보는 위 줄 오른쪽   # 2026-11-26 B안: icons/ui.svg 선 아이콘 / 2026-12-06 세차용품 칸 추가
+             ('goods.html', 'goods', '세차용품Tip', False), ('events.html', 'event', '이벤트·체험단', False)]   # 2026-12-10 대표: 지도·세차 가이드·홈·세차용품Tip·이벤트로 고정, 내 정보는 위 줄 오른쪽   # 2026-11-26 B안: icons/ui.svg 선 아이콘 / 2026-12-06 세차용품 칸 추가
     on_cls = ' class="on"'
     return '<nav class="bnav">' + ''.join(
         (f'<a href="{up}" class="home"><i><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg?v=20261210b#home-fill"/></svg></i><span>{t}</span></a>' if ic == 'home' else   # 홈 칸은 늘 진한 채운 집 (12/10 대표)
@@ -171,7 +171,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 <link rel="icon" href="{up}icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="{up}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}css/seo.css?v=20261210f">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}<script src="{up}js/theme.js?v=20261210e"></script><link rel="stylesheet" href="{up}css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="{up}css/dark/common.css?v=20261210c">
+<link rel="stylesheet" href="{up}css/seo.css?v=20261210g">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}<script src="{up}js/theme.js?v=20261210e"></script><link rel="stylesheet" href="{up}css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="{up}css/dark/common.css?v=20261210c">
 {ld}
 </head>
 <body{' class="has-bnav"' if bnav else ''}>

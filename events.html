@@ -158,9 +158,13 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .nav-item.nav-home{color:#0F4A44}.nav-item.nav-home .nav-item-label{font-weight:800}   /* 홈 칸은 늘 진한 채운 집 (12/10 대표) */
 /* PC(넓은 화면)에서 이벤트·체험단·할인 목록을 3줄로 넓게 (12/10 대표). 자세히 보기 화면과 휴대폰은 그대로 */
 @media (min-width:1024px){
-  #content:has(>a.tr),#content:has(>a.ev){max-width:1180px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;align-content:start}
+  #content:has(>a.tr),#content:has(>a.ev){max-width:1180px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,368px));justify-content:center;gap:0 18px;align-content:start}
   #content:has(>a.tr)>*,#content:has(>a.ev)>*{grid-column:1/-1;width:100%;max-width:560px;margin-left:auto;margin-right:auto;box-sizing:border-box}
   #content:has(>a.tr)>a.tr,#content:has(>a.ev)>a.ev{grid-column:auto;max-width:none}
+  /* 이벤트 목록: 카드가 1~2장이어도 가운데로 (12/10 대표) */
+  #content:has(>.cgrid){max-width:1180px}
+  #content:has(>.cgrid)>*{max-width:560px;margin-left:auto;margin-right:auto}
+  #content>.cgrid{max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,368px));justify-content:center;gap:0 18px}
 }
 </style><link rel="stylesheet" href="css/teal-light.css?v=s3">
 <script src="js/theme.js?v=20261210e"></script><link rel="stylesheet" href="css/dark/events.css?v=20261210c"><link rel="stylesheet" href="css/dark/common.css?v=20261210c">
@@ -180,7 +184,7 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
   <a href="guide/" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210#guide"/></svg></div><div class="nav-item-label">세차 가이드</div></a>
   <a href="./" class="nav-item nav-home"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#home-fill"/></svg></div><div class="nav-item-label">홈</div></a>
   <a href="goods.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210#goods"/></svg></div><div class="nav-item-label">세차용품Tip</div></a>
-  <a href="events.html" class="nav-item active" data-ev><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210#event"/></svg></div><div class="nav-item-label">이벤트</div></a>
+  <a href="events.html" class="nav-item active" data-ev><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210#event"/></svg></div><div class="nav-item-label">이벤트·체험단</div></a>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
@@ -290,7 +294,7 @@ function renderList() {
   document.getElementById('content').innerHTML = `
     ${bigTabs('ev')}
     <div class="tabs">${tab('on', '진행 중')}${tab('end', '마감')}${tab('win', '당첨자 발표')}</div>
-    ${shown.length ? shown.map(card).join('') : '<div class="empty">아직 여기에 해당하는 이벤트가 없어요</div>'}`;
+    ${shown.length ? `<div class="cgrid">${shown.map(card).join('')}</div>` : '<div class="empty">아직 여기에 해당하는 이벤트가 없어요</div>'}`;
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { filter = b.dataset.f; renderList(); });
 }
 

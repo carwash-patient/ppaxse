@@ -327,7 +327,7 @@ header.bar .me .ic{width:24px;height:24px}
   </div>
 </div>
 
-<nav class="bottom-nav" aria-label="아래 메뉴"><a href="map.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#map"/></svg></div><div class="nav-item-label">지도</div></a><a href="guide/" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#guide"/></svg></div><div class="nav-item-label">세차 가이드</div></a><a href="./" class="nav-item nav-home" aria-current="page"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#home-fill"/></svg></div><div class="nav-item-label">홈</div></a><a href="goods.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#goods"/></svg></div><div class="nav-item-label">세차용품Tip</div></a><a href="events.html" class="nav-item" data-ev><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#event"/></svg></div><div class="nav-item-label">이벤트</div></a></nav>
+<nav class="bottom-nav" aria-label="아래 메뉴"><a href="map.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#map"/></svg></div><div class="nav-item-label">지도</div></a><a href="guide/" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#guide"/></svg></div><div class="nav-item-label">세차 가이드</div></a><a href="./" class="nav-item nav-home" aria-current="page"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#home-fill"/></svg></div><div class="nav-item-label">홈</div></a><a href="goods.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#goods"/></svg></div><div class="nav-item-label">세차용품Tip</div></a><a href="events.html" class="nav-item" data-ev><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261210b#event"/></svg></div><div class="nav-item-label">이벤트·체험단</div></a></nav>
 
 
 <div class="pop" id="pop" hidden>
@@ -467,8 +467,19 @@ let spSeen = false; try { spSeen = sessionStorage.getItem('ppxSplash') === '1'; 
 if (/[?&](q|nointro)=/.test(location.search) || (spSeen && !/[?&]intro/.test(location.search))) splash.hidden = true; else startSplash();
 
 // 체험단 모집 수 (실제 데이터)
+// 이벤트 화면 '체험단소식' 숫자와 같은 기준 (2026-12-10 대표): 모집 중인 공고만, 같은 업체·기간·사이트에서 SNS별로 나눈 공고는 1건
+function trialOpenCount(j) {
+  const n = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '), d = n.slice(0, 10);
+  const ok = u => /^https:\/\/[^\s"'<>]+$/.test(u || '');
+  const on = x => { if(x.start && n < (x.start.length > 10 ? x.start : x.start + ' 00:00')) return false;
+    if(x.end) return n <= (x.end.length > 10 ? x.end : x.end + ' 23:59');
+    if(!x.checked) return false; const c = new Date(x.checked.slice(0, 10) + 'T00:00:00Z'); c.setUTCDate(c.getUTCDate() + 3); return c.toISOString().slice(0, 10) >= d; };
+  const keys = (j.items || []).filter(x => x && x.id && x.title && x.brand && ok(x.apply) && !x.test && !x.hidden && on(x))
+    .map(x => [x.brand, x.start || '', x.end || '', (x.apply.match(/^https:\/\/([^/]+)/) || [])[1] || ''].join('|'));
+  return new Set(keys).size;
+}
 fetch('data/trials.json', {cache: 'no-cache'}).then(r => r.json()).then(j => {
-  const n = (j.items || []).filter(x => !x.end || x.end >= today).length;
+  const n = trialOpenCount(j);
   if (n) { const b = document.getElementById('trialN'); b.textContent = n + '건'; b.hidden = false; }
 }).catch(() => {});
 // 할인·혜택 칸도 지금 볼 수 있는 건수 (이벤트 화면과 같은 기준)
@@ -585,7 +596,7 @@ function phShow(i, first) {
 }
 function phStart() { clearInterval(phT); phT = setInterval(() => { if (document.hidden || !$('results').hidden) return; phI = (phI + 1) % PH.length; phShow(phI); }, 4500); }
 phShow(0, true); phStart();
-fetch('data/trials.json').then(r => r.json()).then(j => { const t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); const n = (j.items || []).filter(x => !x.end || x.end >= t).length; if (n) { PH[1].t = '세차장 체험단 ' + n + '건 모집 중'; if (phI === 1) $('ph').querySelector('span:not(.up)').innerHTML = phHTML(PH[1]); } }).catch(() => {});
+fetch('data/trials.json').then(r => r.json()).then(j => { const n = trialOpenCount(j); if (n) { PH[1].t = '세차장 체험단 ' + n + '건 모집 중'; if (phI === 1) $('ph').querySelector('span:not(.up)').innerHTML = phHTML(PH[1]); } }).catch(() => {});
 $('search').addEventListener('submit', e => {
   e.preventDefault(); $('query').blur();
   if ($('query').value.trim()) return doSearch();
@@ -613,7 +624,7 @@ let pi = 0, pT = null;
 function popGo(i) { pi = (i + POPS.length) % POPS.length; $('popTrack').style.transform = `translateX(-${pi * 100}%)`; $('popN').textContent = (pi + 1) + ' / ' + POPS.length; }
 function popOpen() {
   $('popTrack').innerHTML = POPS.map(p => `<a class="pop-s" href="${p.href}"><div class="im" style="background-image:url('${p.img}')"><div class="tx"><small>${p.ad ? 'AD · ' : ''}${p.tag}</small><b>${p.title}</b></div></div><span class="cta" style="background:${p.bg}">${p.cta}</span></a>`).join('');
-  fetch('data/trials.json').then(r => r.json()).then(j => { const n = (j.items || []).filter(x => !x.end || x.end >= today).length; const e = document.getElementById('popTrial'); if (e && n) e.textContent = '지금 ' + n + '건 모집 중'; }).catch(() => {});
+  fetch('data/trials.json').then(r => r.json()).then(j => { const n = trialOpenCount(j); const e = document.getElementById('popTrial'); if (e && n) e.textContent = '지금 ' + n + '건 모집 중'; }).catch(() => {});
   $('pop').hidden = false; popGo(0); clearInterval(pT); pT = setInterval(() => popGo(pi + 1), 3500);
 }
 function popClose() { clearInterval(pT); $('pop').hidden = true; }
