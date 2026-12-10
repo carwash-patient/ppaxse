@@ -30,7 +30,6 @@ html[data-theme=dark] .dd.end{background:rgba(54,63,75,0.15);color:#A5A9AF;borde
 html[data-theme=dark] :focus-visible{outline:2px solid var(--aqua)}
 html[data-theme=dark] .topbar-title .ic{color:var(--aqua)}
 html[data-theme=dark] .panel-title small{color:var(--muted)}
-html[data-theme=dark] .intro{color:var(--muted)}
 html[data-theme=dark] .step,html[data-theme=dark] .tile,html[data-theme=dark] .detail,html[data-theme=dark] .product,html[data-theme=dark] .brand-card,html[data-theme=dark] .empty{background:var(--card);border:1px solid var(--line)}
 html[data-theme=dark] .step-num,html[data-theme=dark] .tile-icon,html[data-theme=dark] .brand-mark{background:rgba(43,90,84,0.195);color:var(--aqua)}
 html[data-theme=dark] .step p,html[data-theme=dark] .tile small,html[data-theme=dark] .product p,html[data-theme=dark] .brand-card p,html[data-theme=dark] .detail p{color:var(--muted)}
@@ -55,7 +54,7 @@ html[data-theme=dark] .more{border:1px solid var(--line);color:var(--aqua);backg
 html[data-theme=dark] .soon-box{background:#1D2825;border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,0.35)}
 html[data-theme=dark] .soon-box h2{color:#D9DCE3}
 html[data-theme=dark] .soon-box p{color:rgba(217,220,227,0.7)}
-html[data-theme=dark] .tabs.more::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%23262B33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(22,30,28,0),#161E1C 45%)}
+html[data-theme=dark] .tabs.more::after{background-color:rgba(22,30,28,0)}
 html[data-theme=dark] .logo-icon{background:#2D323C;color:#6FDCCD}
 html[data-theme=dark] .logo-text{color:#D9DCE3}
 html[data-theme=dark] .logo-text em{color:#E08A3C}
@@ -81,7 +80,7 @@ html[data-theme=dark] .top .go .ic{color:#FFFFFF}
 html[data-theme=dark] .top.app .ttl,html[data-theme=dark] .topbar-title{color:#74DCD2}
 html[data-theme=dark] .chips button,html[data-theme=dark] .tabs button{background:#1D2825;border-color:#455752;color:#B8C8C4}
 html[data-theme=dark] .chips button.on,html[data-theme=dark] .tabs .on,html[data-theme=dark] .dsel select.treg.on{background:#101715;border-color:#11675D;color:#74DCD2}
-html[data-theme=dark] .chips.more::after,html[data-theme=dark] .tabs.more::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%230F4A44' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(23,32,30,0),#17201E 45%)}
+html[data-theme=dark] .chips.more::after,html[data-theme=dark] .tabs.more::after{background-color:rgba(23,32,30,0)}
 html[data-theme=dark] .bigtabs{background:rgba(255,255,255,0.054)}
 html[data-theme=dark] .bigtabs a.on{color:#74DCD2}
 html[data-theme=dark] .bigtabs .cnt,html[data-theme=dark] .new{color:#DC9C74}

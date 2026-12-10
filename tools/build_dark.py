@@ -255,6 +255,9 @@ def prefix_sel(sel):
     return ','.join(res)
 
 
+KEEP_SEL = re.compile(r'[.]splash|[.]intro')
+
+
 def convert(css):
     out = []
     for head, body in blocks(strip_comments(css)):
@@ -266,6 +269,8 @@ def convert(css):
             continue
         if h.startswith('@'):
             continue                                   # @keyframes, @font-face 등은 그대로 둠
+        if KEEP_SEL.search(head):
+            continue                                   # 첫 화면(새벽 사진 시작 화면)은 다크모드여도 그대로 (12/10 대표)
         ds = []
         for p, v in decls(body):
             imp = v.endswith('!important')
@@ -273,6 +278,13 @@ def convert(css):
                 v = v[:-10].strip()
             if p.strip().lower().startswith('--car-'):
                 continue                               # 로고 차 그림 색은 밝은 화면과 같게
+            if 'url(' in v:
+                # 사진 주소는 css/dark/ 기준으로 바뀌면 깨지므로 그대로 두고, 바탕색만 바꿈
+                col = COLOR_RE.search(v)
+                nv = map_value('background-color', col.group(0)) if (col and p.strip().lower() in ('background', 'background-color')) else None
+                if nv:
+                    ds.append(f'background-color:{nv}{" !important" if imp else ""}')
+                continue
             nv = map_value(p, v)
             if nv is None and keep_prop(p, v):
                 nv = v                                 # 안 바뀌는 색도 다시 적어야 원래 이기던 규칙이 계속 이김
