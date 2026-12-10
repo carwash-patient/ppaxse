@@ -328,6 +328,14 @@ TAIL = f"""
 {P} .nav-item.active .nav-item-icon,{P} nav.bnav a.on i{{background:#1E3B36}}
 """
 FIX = {
+    'index': f"""
+/* 세차 날씨 10일 달력: 추천·비·비추 칸이 어두운 화면에서도 구분되게 (12/10) */
+{P} .wx-cal .d.good,{P} .wx-cal .d.clear{{background:#1F3A35}}
+{P} .wx-cal .d.rain{{background:#23272E}}
+{P} .wx-cal .d.skip{{background:#3A2A20}}
+{P} .wx-cal .h.su,{P} .wx-cal .su b{{color:#FF8F87}}
+{P} .wx-cal .h.sa,{P} .wx-cal .sa b{{color:#86B6FF}}
+""",
     'map': f"""
 /* 네이버 지도 그림을 어둡게 (12/10 대표). 네이버 공식 어두운 지도는 지금 열쇠로 '서비스 오류'라, 지도 그림 조각에만 색 뒤집기.
    세차장 표시·글자 상자는 그림 조각이 아니라 그대로 */

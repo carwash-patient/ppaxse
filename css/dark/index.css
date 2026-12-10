@@ -33,6 +33,16 @@ html[data-theme=dark] .banner{background:var(--ban);color:#FFFFFF}
 html[data-theme=dark] .banner small{color:#A8EDE2}
 html[data-theme=dark] .card{background:#1D2825;border:1px solid var(--line)}
 html[data-theme=dark] .wx-row .w{color:var(--sub)}
+html[data-theme=dark] .wx-cal .h{color:var(--sub)}
+html[data-theme=dark] .wx-cal .h.su,html[data-theme=dark] .wx-cal .su b{color:#DC7774}
+html[data-theme=dark] .wx-cal .h.sa,html[data-theme=dark] .wx-cal .sa b{color:#749CDC}
+html[data-theme=dark] .wx-cal .d{background:#192320;color:var(--sub)}
+html[data-theme=dark] .wx-cal .d b{color:var(--ink)}
+html[data-theme=dark] .wx-cal .d.good,html[data-theme=dark] .wx-cal .d.clear{background:#161E1C}
+html[data-theme=dark] .wx-cal .d.rain{background:#151D1B}
+html[data-theme=dark] .wx-cal .d.skip{background:#151D1B}
+html[data-theme=dark] .wx-cal .d.today{border-color:var(--teal)}
+html[data-theme=dark] .wx-leg{color:var(--sub)}
 html[data-theme=dark] .wx-days div{background:#192320;color:var(--sub)}
 html[data-theme=dark] .wx-days div b{color:var(--ink)}
 html[data-theme=dark] .wx-days .good,html[data-theme=dark] .wx-days .clear{background:#161E1C}
@@ -105,4 +115,11 @@ html[data-theme=dark] .nav-item,html[data-theme=dark] nav.bnav a{color:rgba(214,
 html[data-theme=dark] .nav-item.active,html[data-theme=dark] nav.bnav a.on,html[data-theme=dark] .nav-item.nav-home,html[data-theme=dark] nav.bnav a.home{color:#7FDCCF}
 html[data-theme=dark] .nav-item.active .nav-item-icon,html[data-theme=dark] nav.bnav a.on i{background:#1E3B36}
 
+
+/* 세차 날씨 10일 달력: 추천·비·비추 칸이 어두운 화면에서도 구분되게 (12/10) */
+html[data-theme=dark] .wx-cal .d.good,html[data-theme=dark] .wx-cal .d.clear{background:#1F3A35}
+html[data-theme=dark] .wx-cal .d.rain{background:#23272E}
+html[data-theme=dark] .wx-cal .d.skip{background:#3A2A20}
+html[data-theme=dark] .wx-cal .h.su,html[data-theme=dark] .wx-cal .su b{color:#FF8F87}
+html[data-theme=dark] .wx-cal .h.sa,html[data-theme=dark] .wx-cal .sa b{color:#86B6FF}
 
