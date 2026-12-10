@@ -91,6 +91,8 @@
   // 12/10: 위 줄 '내 정보' 버튼에 쓸 내 차 그림을 이 기기에 저장 (가이드 화면처럼 회원 정보를 못 불러오는 곳에서도 보이게). theme.js가 그림
   function saveAvatar(p) {
     try {
+      // 운영자 표시: 홈 광고창을 '오늘 그만 보기'와 상관없이 띄우는 데만 씀 (권한은 서버에서 따로 검사)
+      if (p && p.role === 'admin') localStorage.setItem('ppxIsAdmin', '1'); else localStorage.removeItem('ppxIsAdmin');
       if (!p) localStorage.removeItem('ppxAvatarSvg');
       else localStorage.setItem('ppxAvatarSvg', carAvatar(p.avatar_car || (p.cars || [])[0] || 'sedan', p.avatar_color, 24));
       window.dispatchEvent(new Event('ppx-avatar'));
@@ -372,7 +374,7 @@
       try { await db.auth.signOut(); } catch (e) {}
       profileCache = null;
       syncLocalUser(null);
-      try { ['ppxNick', 'ppaxseUser', 'ppxAvatarSvg'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      try { ['ppxNick', 'ppaxseUser', 'ppxAvatarSvg', 'ppxIsAdmin'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     },
     // 운영자: 채널별 새 방문자 → 응모 → 가입
     async adminChannelStats(days) {

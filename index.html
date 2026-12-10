@@ -323,7 +323,7 @@ header.bar .me .ic{width:24px;height:24px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261210a"></script>
+<script src="js/ppx.js?v=20261210b"></script>
 <script src="js/ev.js?v=20261126a"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/install.js?v=20261208a" defer></script>
@@ -592,7 +592,8 @@ $('popToday').onclick = () => { try { localStorage.setItem('ppxPopOff', today); 
   t.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; clearInterval(pT); }, {passive: true});
   t.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) popGo(pi + (dx < 0 ? 1 : -1)); x0 = null; pT = setInterval(() => popGo(pi + 1), 3500); }); }
 // 시작 화면이 끝나면 띄움 (오늘 그만 보기 안 했을 때). ?pop=1 이면 항상
-const popWanted = () => /[?&]pop=1/.test(location.search) || (() => { try { return localStorage.getItem('ppxPopOff') !== today; } catch (e) { return true; } })();
+// 운영자 계정은 '오늘 그만 보기'를 눌렀어도 들어올 때마다 띄움 (대표 요청 12/10)
+const popWanted = () => /[?&]pop=1/.test(location.search) || (() => { try { return localStorage.getItem('ppxIsAdmin') === '1' || localStorage.getItem('ppxPopOff') !== today; } catch (e) { return true; } })();
 const _finish = finish;
 finish = function () { const first = !splash.hidden && !splash.classList.contains('fade'); _finish(); if (first && popWanted() && !window._popShown && !/[?&]q=/.test(location.search)) { window._popShown = true; setTimeout(popOpen, 260); } };
 if (splash.hidden && /[?&]pop=1/.test(location.search)) { window._popShown = true; popOpen(); }
