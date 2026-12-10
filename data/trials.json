@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-10 09:50",
- "built": "2026-12-10 09:40",
+ "updated": "2026-12-10 09:58",
+ "built": "2026-12-10 09:59",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -865,6 +865,24 @@
    "source": "강남맛집 캠페인 페이지",
    "checked": "2026-12-10 09:50",
    "img": "data/trials-img/crystaldetailing-yongin-20261209"
+  },
+  {
+   "id": "dexwash-unyang-gimpo-20261204",
+   "brand": "덱스워시 운양점",
+   "title": "덱스워시 운양점 세차 체험단",
+   "category": "방문 체험",
+   "type": "방문형",
+   "region": "경기 김포",
+   "item": "크리스탈 기본세차 (실내·실외·휠·퀵디테일러(물왁스))",
+   "people": 10,
+   "channel": "네이버 블로그",
+   "mission": "방문 체험 후 블로그 후기 (제목 키워드: 김포스팀세차, 김포디테)",
+   "how": "나우체험단 가입·로그인 → 캠페인 페이지에서 신청(차종 함께 적기) → 상시모집이라 영업일 24시간 안에 선정되면 방문",
+   "condition": "네이버 블로그·인스타그램·유튜브 중 하나 이상 보유. 짐이 많으면 시간이 더 걸릴 수 있음",
+   "apply": "https://noww.kr/campaigns/663",
+   "post": "https://noww.kr/campaigns/663",
+   "source": "나우체험단 캠페인 페이지",
+   "checked": "2026-12-10 09:58"
   }
  ]
 }
