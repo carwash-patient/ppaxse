@@ -21,7 +21,8 @@ DOMAINS = ('instagram.com', 'getcha.kr', 'naver.com', 'naver.me', 'forms.gle', '
            'xn--939au0g4vj8sq.net',      # 강남맛집.net (실제 신청 주소. gangnam-mat.com은 접속 안 됨)
            'xn--o39a04kpnjo4k9hgflp.com', # 가보자체험단
            'ddok.it', 'mrblog.net', 'seoulouba.co.kr', '4blog.net', 'reviewplace.co.kr', 'ringble.co.kr', 'chvu.co.kr',
-           'tble.kr', 'cometoplay.kr', 'modublog.co.kr', 'popomon.com', 'storyn.kr', 'dailyview.kr', 'real-review.kr')
+           'tble.kr', 'cometoplay.kr', 'modublog.co.kr', 'popomon.com', 'storyn.kr', 'dailyview.kr', 'real-review.kr',
+           'noww.kr')                     # 나우체험단 (2026-12-10 대표 허용, 덱스워시 운양점 공고)
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$')
 ID = re.compile(r'^[a-z0-9][a-z0-9-]{2,60}$')
 
