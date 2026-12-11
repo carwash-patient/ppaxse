@@ -19,6 +19,7 @@ button{font-family:inherit;color:inherit}
 .demo-bar b{white-space:nowrap;flex:none;background:#262B33;color:#fff;border-radius:6px;padding:2px 7px;font-size:11px}
 .tabs{display:flex;gap:4px;background:rgba(38,43,51,.06);border-radius:14px;padding:4px;margin-bottom:14px;position:sticky;top:6px;z-index:5;backdrop-filter:blur(6px)}
 .tabs button{flex:1;min-height:42px;border:0;border-radius:11px;background:none;font-weight:800;font-size:13.5px;color:var(--muted);position:relative}
+.tabs button small{font-size:10.5px;font-weight:700}
 .tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .tabs .cnt{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--orange);color:#fff;font-size:11px;margin-left:4px;padding:0 5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
@@ -40,6 +41,39 @@ button{font-family:inherit;color:inherit}
 .day b{font-size:16px}
 .day.on{border-color:var(--green);background:var(--green);color:#fff}
 .day.off{opacity:.4}
+.cal-hd{display:flex;align-items:center;justify-content:center;gap:18px;font-weight:900;font-size:16px;margin-bottom:6px}
+.cal-hd button{border:0;background:none;width:36px;height:36px;font-size:18px;color:var(--muted)}
+.cal-hd button:disabled{opacity:.25}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 2px;text-align:center}
+.cal .w{font-size:12px;font-weight:800;color:var(--muted);padding:4px 0}
+.cal .w.sun,.cal .dd.sun b{color:var(--red)}
+.cal .w.sat,.cal .dd.sat b{color:var(--blue)}
+.dd{border:0;background:none;border-radius:12px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;font-family:inherit}
+.dd b{font-size:15.5px;font-weight:700;line-height:1.2}
+.dd small{font-size:10px;line-height:1.3;color:var(--muted);min-height:13px}
+.dd:disabled b{color:rgba(38,43,51,.28)!important}
+.dd.full small{color:var(--orange);font-weight:800}
+.dd.on{background:var(--green)}
+.dd.on b,.dd.on small{color:#fff!important}
+.ld{border:0;background:none;border-radius:10px;min-height:58px;display:flex;flex-direction:column;align-items:center;padding:5px 2px 4px;font-family:inherit;gap:1px}
+.ld b{font-size:15px;position:relative;line-height:1.2}
+.ld small{font-size:10.5px;color:var(--muted);min-height:13px;line-height:1.25}
+.ld.full small{color:var(--orange);font-weight:800}
+.ld.sun b{color:var(--red)} .ld.sat b{color:var(--blue)}
+.ld.past{opacity:.55}
+.ld.on{background:rgba(157,180,63,.22);box-shadow:inset 0 0 0 1.5px var(--green);opacity:1}
+.ld .bar{width:70%;height:4px;border-radius:2px;background:rgba(38,43,51,.08);overflow:hidden;margin-top:2px}
+.ld .bar span{display:block;height:100%;background:var(--green)}
+.rd{position:absolute;top:-1px;right:-8px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.bk.nos{background:#C9CCD0;color:#3D434C}
+.stt{width:100%;border-collapse:collapse;font-size:13.5px}
+.stt th{text-align:left;font-weight:700;padding:7px 0}
+.stt td{text-align:right;padding:7px 4px;font-variant-numeric:tabular-nums}
+.stt tr:first-child td{font-size:11.5px;color:var(--muted);font-weight:800;line-height:1.2}
+.stt tr+tr{border-top:1px solid var(--line)}
+.stt tr.tot{border-top:1.5px solid var(--ink);font-weight:900}
+.stt td.bad{color:var(--red);font-weight:800}
+.cal-key{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:6px;justify-content:flex-end}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .slot{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;font-weight:800;font-size:14px}
 .slot.on{border-color:var(--green);background:var(--green);color:#fff}
@@ -66,7 +100,7 @@ button{font-family:inherit;color:inherit}
 .kv b{color:var(--ink);font-weight:700}
 .due{font-size:12.5px;font-weight:800;color:var(--orange);margin:6px 0 10px}
 .empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 0}
-/* 주간 장부 */
+/* 예약 현황: 주간 표 */
 .legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11.5px;color:var(--muted);margin-bottom:10px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .week{display:grid;grid-template-columns:30px repeat(7,1fr);grid-auto-rows:46px;gap:2px;font-size:11px}
@@ -102,9 +136,10 @@ button{font-family:inherit;color:inherit}
 <div class="wrap">
   <div class="demo-bar"><b>시연용</b><span>가상 매장·가상 손님 · 이 기기에만 저장돼요 · 시연 시각 <span id="clock"></span></span></div>
   <div class="tabs" role="tablist">
-    <button data-v="customer">손님 화면</button>
-    <button data-v="inbox">사장님 요청함<span class="cnt" id="reqCnt" hidden></span></button>
-    <button data-v="week">주간 장부</button>
+    <button data-v="customer">손님<small>(시연)</small></button>
+    <button data-v="inbox">요청함<span class="cnt" id="reqCnt" hidden></span></button>
+    <button data-v="week">예약 현황</button>
+    <button data-v="stats">통계</button>
   </div>
   <div id="view"></div>
   <div class="tools">
@@ -125,26 +160,65 @@ const COURSES = [
 ];
 const DAYS = ['2027-01-18','2027-01-19','2027-01-20','2027-01-21','2027-01-22','2027-01-23','2027-01-24'];
 const WD = ['월','화','수','목','금','토','일'];
+const WD0 = ['일','월','화','수','목','금','토'];
+const CLOSED_WD = 0;               // 정기 휴무: 일요일
+const MONTH = { y: 2027, m: 1 };   // 손님 달력에 보이는 달 (시연)
+const TODAY = '2027-01-14';
+const wdOf = d => new Date(d + 'T00:00:00Z').getUTCDay();
+const isClosed = d => wdOf(d) === CLOSED_WD;
 const BASE_NOW = Date.parse('2027-01-14T10:00:00+09:00');
 const DUE_MIN = 30;                 // 사장님 응답 기한 (분)
-const KEY = 'ppxBookingDemo1';
+const KEY = 'ppxBookingDemo3';
 
 const won = n => n.toLocaleString('ko-KR') + '원';
-const md = d => { const [, m, dd] = d.split('-'); return `${+m}/${+dd}(${WD[DAYS.indexOf(d)]})`; };
+const md = d => { const [, m, dd] = d.split('-'); return `${+m}/${+dd}(${WD0[wdOf(d)]})`; };
 const hh = h => String(h).padStart(2, '0') + ':00';
 const course = id => COURSES.find(c => c.id === id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
+// 예약이 꽉 찬 날 (시연용: 잘 되는 매장은 주말이 미리 다 참)
+function fullDay(day, i) {
+  return [
+    { id: `f${i}a`, src: 'ppaxse', st: 'confirmed', c: 'coat',     day, h: 9,  len: 3, name: '김*현', car: 'G80' },
+    { id: `f${i}b`, src: 'phone',  st: 'confirmed', c: 'coat',     day, h: 12, len: 3, name: '전화 손님', memo: '전화 예약' },
+    { id: `f${i}c`, src: 'kakao',  st: 'confirmed', c: 'interior', day, h: 15, len: 2, name: '윤*아', memo: '카톡 예약' },
+    { id: `f${i}d`, src: 'ppaxse', st: 'confirmed', c: 'interior', day, h: 17, len: 2, name: '오*준', car: '팰리세이드' },
+  ];
+}
+// 지난 기록 (12/1 ~ 1/13): 통계 시연용 가상 기록. 같은 씨앗이라 늘 같은 숫자
+function history() {
+  let x = 20261213; const rnd = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const pick = (arr) => { const r = rnd(); let t = 0; for (const [v, w] of arr) { t += w; if (r < t) return v; } return arr[arr.length - 1][0]; };
+  const NM = ['김*수','이*진','박*현','최*영','정*호','강*민','조*아','윤*준','장*희','임*우'];
+  const out = []; let n = 0;
+  for (const d of [...monthDays('2026-12'), ...monthDays('2027-01')]) {
+    if (d >= TODAY || isClosed(d)) continue;
+    const sat = wdOf(d) === 6, k = sat ? 9 : 2 + Math.floor(rnd() * 4);
+    let h = STORE.open;
+    for (let i = 0; i < k; i++) {
+      const c = pick([['basic', .5], ['interior', .3], ['coat', .2]]), len = course(c).h;
+      if (!sat && rnd() < .4) h++;
+      if (h + len > STORE.close) break;
+      const src = pick([['naver', .42], ['phone', .22], ['ppaxse', .2], ['kakao', .1], ['walk', .06]]);
+      let r = rnd(), st = r < .07 ? 'canceled' : r < .11 ? 'noshow' : 'confirmed';
+      if (src === 'ppaxse' && st === 'confirmed') { const r2 = rnd(); st = r2 < .05 ? 'expired' : r2 < .08 ? 'rejected' : st; }
+      out.push({ id: 'h' + (n++), src, st, c, day: d, h, len, name: NM[Math.floor(rnd() * NM.length)] });
+      if (st === 'confirmed' || st === 'noshow') h += len;
+    }
+  }
+  return out;
+}
 function seed() {
   const t = BASE_NOW;
-  return { clock: 0, sel: { c: 'basic', day: '2027-01-19', h: null }, view: 'customer', list: [
+  return { clock: 0, sel: { c: 'basic', day: '2027-01-19', h: null }, view: 'customer', ledM: '2027-01', ledDay: '2027-01-19', stM: '2026-12', list: [
+    ...history(),
     { id: 'b1', src: 'ppaxse', st: 'confirmed', c: 'basic',    day: '2027-01-18', h: 10, len: 1, name: '박*수', car: '쏘렌토' },
     { id: 'b2', src: 'phone',  st: 'confirmed', c: 'interior', day: '2027-01-19', h: 14, len: 2, name: '단골 김 사장님', memo: '전화 예약' },
     { id: 'b3', src: 'block',  st: 'confirmed',                day: '2027-01-19', h: 9,  len: 2, memo: '장비 점검' },
     { id: 'b4', src: 'ppaxse', st: 'requested', c: 'basic',    day: '2027-01-20', h: 15, len: 1, name: '이*영', car: '아반떼', tel: '010-****-2841', at: t - 12 * 60e3 },
     { id: 'b5', src: 'kakao',  st: 'confirmed', c: 'coat',     day: '2027-01-21', h: 10, len: 3, name: '최*호', memo: '카톡 예약' },
     { id: 'b6', src: 'ppaxse', st: 'confirmed', c: 'interior', day: '2027-01-22', h: 13, len: 2, name: '정*민', car: '카니발' },
-    { id: 'b7', src: 'block',  st: 'confirmed',                day: '2027-01-24', h: 9,  len: 10, memo: '정기 휴무' },
+    ...['2027-01-15','2027-01-16','2027-01-23','2027-01-29','2027-01-30'].flatMap(fullDay),
   ]};
 }
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { S = seed(); }
@@ -174,12 +248,29 @@ function sheet(html, bind) {
   document.body.appendChild(bg); bind && bind(bg.querySelector('.sheet'), () => bg.remove());
 }
 
+// ── 손님 달력 (한 달) ─────────────────────────
+const dayOpen = d => d >= TODAY && !isClosed(d);
+const dayFull = (d, c) => { for (let h = STORE.open; h + c.h <= STORE.close; h++) if (!clash(d, h, c.h)) return false; return true; };
+function calendar(c) {
+  const { y, m } = MONTH, first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  let g = WD0.map((w, i) => `<div class="w${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let dd = 1; dd <= last; dd++) {
+    const d = `${y}-${String(m).padStart(2, '0')}-${String(dd).padStart(2, '0')}`, wd = wdOf(d);
+    const past = d < TODAY, closed = isClosed(d), full = !past && !closed && dayFull(d, c);
+    const note = d === TODAY ? '오늘' : past ? '' : closed ? '휴무' : full ? '마감' : '';
+    g += `<button class="dd${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}${full ? ' full' : ''}${d === S.sel.day ? ' on' : ''}" data-d="${d}" ${past || closed || full ? 'disabled' : ''} aria-label="${md(d)}${note ? ' ' + note : ''}"><b>${dd}</b><small>${note}</small></button>`;
+  }
+  return `<div class="cal-hd"><button disabled aria-label="이전 달">‹</button><span>${y}. ${String(m).padStart(2, '0')}</span><button disabled aria-label="다음 달">›</button></div>
+    <div class="cal">${g}</div>
+    <div class="cal-key"><span><b style="color:var(--orange)">마감</b> 예약이 다 찬 날</span><span>휴무 매장 쉬는 날</span></div>`;
+}
+
 // ── 손님 화면 ───────────────────────────────
 function viewCustomer() {
   const sel = S.sel, c = course(sel.c);
   const mine = S.list.filter(b => b.mine).sort((a, b) => b.at - a.at);
   const slots = [];
-  for (let h = STORE.open; h + c.h <= STORE.close; h++) slots.push({ h, ok: !clash(sel.day, h, c.h) });
+  for (let h = STORE.open; h + c.h <= STORE.close; h++) slots.push({ h, ok: dayOpen(sel.day) && !clash(sel.day, h, c.h) });
   if (sel.h != null && !slots.find(s => s.h === sel.h && s.ok)) sel.h = null;
   const stOf = b => ({
     requested: `<span class="st req">매장 확인 중 · 확정 전</span>`,
@@ -210,9 +301,7 @@ function viewCustomer() {
       <button class="course${x.id === sel.c ? ' on' : ''}" data-c="${x.id}"><div><div class="n">${x.n}</div><div class="sub">${x.d} · 약 ${x.h}시간</div></div><div class="p">${won(x.p)}</div></button>`).join('')}
     </div>
     <div class="lbl">날짜</div>
-    <div class="days">${DAYS.map((d, i) => { const full = !Array.from({ length: STORE.close - STORE.open - c.h + 1 }, (_, k) => STORE.open + k).some(h => !clash(d, h, c.h)); return `
-      <button class="day${d === sel.day ? ' on' : ''}${full ? ' off' : ''}" data-d="${d}" ${full ? 'disabled' : ''}><span>${WD[i]}</span><b>${+d.slice(8)}</b></button>`; }).join('')}
-    </div>
+    ${calendar(c)}
     <div class="lbl">시간 <span style="font-weight:400">· 줄 그은 시간은 이미 찬 시간이에요</span></div>
     <div class="slots">${slots.map(s => `<button class="slot${s.h === sel.h ? ' on' : ''}" data-h="${s.h}" ${s.ok ? '' : 'disabled'}>${hh(s.h)}</button>`).join('')}</div>
   </div>
@@ -247,7 +336,7 @@ function viewInbox() {
   const lab = { confirmed: '<span class="st ok">수락함</span>', rejected: '<span class="st no">거절함</span>', expired: '<span class="st gray">응답 시간 초과 · 미확정</span>', canceled: '<span class="st gray">손님이 취소</span>' };
   return `
   <div class="card">
-    <div class="h">새 예약 요청 <span class="sub" style="font-weight:400">${req.length}건</span></div>
+    <div class="h">새 예약 요청 <span class="sub" style="font-weight:400">${req.length ? `<b style="color:var(--red)">${req.length}건</b>` : '0건'}</span></div>
     <div class="sub" style="margin:2px 0 8px">${DUE_MIN}분 안에 수락하거나 거절해 주세요 <span class="tag">시연 설정</span> 지나면 그 요청은 확정되지 않고 손님에게 안내돼요.</div>
     ${req.length ? req.map(b => { const c = course(b.c); return `
     <div class="item">
@@ -290,44 +379,108 @@ function bindInbox() {
   document.querySelectorAll('[data-no]').forEach(b => b.onclick = () => reject(b.dataset.no));
 }
 
-// ── 주간 장부 ───────────────────────────────
-const SRC = { ppaxse: '빡세', phone: '전화', kakao: '카톡', naver: '네이버', walk: '방문', block: '막음' };
+// ── 예약 현황 (월·주·일) ───────────────────────────────
+const SRC = { ppaxse: '빡세', naver: '네이버', kakao: '카톡', phone: '전화', walk: '방문', block: '막음' };
+const SHOWN = b => ACTIVE(b) || b.st === 'noshow';
+const ym = d => d.slice(0, 7);
+const LED_MONTHS = ['2026-12', '2027-01'];
+function monthDays(m) { const [y, mm] = m.split('-').map(Number), last = new Date(Date.UTC(y, mm, 0)).getUTCDate(); return Array.from({ length: last }, (_, i) => `${m}-${String(i + 1).padStart(2, '0')}`); }
+const redN = n => `<b style="color:var(--red)">${n}건</b>`;
+const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const monOf = d => addDays(d, -((wdOf(d) + 6) % 7));
+const WK_FIRST = '2026-11-30', WK_LAST = '2027-01-25';
 function viewWeek() {
-  const rows = STORE.close - STORE.open;
-  let g = `<div></div>` + DAYS.map((d, i) => `<div class="hd">${WD[i]}<span style="font-size:13px;color:var(--ink)">${+d.slice(5,7)}/${+d.slice(8)}</span></div>`).join('');
+  const mode = S.ledMode || 'm';
+  const seg = `<div class="seg" style="margin:0 0 12px"><button data-lmode="m" class="${mode === 'm' ? 'on' : ''}">월</button><button data-lmode="w" class="${mode === 'w' ? 'on' : ''}">주</button></div>`;
+  return seg + (mode === 'w' ? viewWeekGrid() : viewMonth());
+}
+function viewWeekGrid() {
+  const mon = S.ledW || monOf(S.ledDay || TODAY), days = Array.from({ length: 7 }, (_, i) => addDays(mon, i)), rows = STORE.close - STORE.open;
+  let g = `<div></div>` + days.map((d, i) => `<button class="hd${d === S.ledDay ? ' sel' : ''}" data-ld="${d}" style="border:0;background:none;font-family:inherit;${d === S.ledDay ? 'box-shadow:inset 0 -3px 0 var(--green)' : ''}">${WD[i]}<span style="font-size:13px;color:var(--ink)">${+d.slice(5,7)}/${+d.slice(8)}</span>${S.list.some(b => b.day === d && b.st === 'requested') ? '<i class="rd" style="position:static;margin-top:2px"></i>' : ''}</button>`).join('');
   for (let r = 0; r < rows; r++) {
     g += `<div class="hr" style="grid-row:${r + 2};grid-column:1">${STORE.open + r}</div>`;
-    DAYS.forEach((d, i) => g += `<button class="cell" aria-label="${md(d)} ${hh(STORE.open + r)} 비어 있음" data-cell="${d}|${STORE.open + r}" style="grid-row:${r + 2};grid-column:${i + 2}"></button>`);
+    days.forEach((d, i) => g += `<button class="cell" aria-label="${md(d)} ${hh(STORE.open + r)} 비어 있음" data-cell="${d}|${STORE.open + r}" style="grid-row:${r + 2};grid-column:${i + 2}"></button>`);
   }
-  S.list.filter(ACTIVE).sort((a, b) => (b.st === 'requested') - (a.st === 'requested')).forEach(b => {
-    const col = DAYS.indexOf(b.day) + 2; if (col < 2) return;
-    const cls = b.src === 'block' ? 'block' : b.st === 'requested' ? 'req' : b.src === 'ppaxse' ? 'ppaxse' : 'ext';
+  S.list.filter(SHOWN).sort((a, b) => (b.st === 'requested') - (a.st === 'requested')).forEach(b => {
+    const col = days.indexOf(b.day) + 2; if (col < 2) return;
+    const cls = b.src === 'block' ? 'block' : b.st === 'requested' ? 'req' : b.st === 'noshow' ? 'nos' : b.src === 'ppaxse' ? 'ppaxse' : 'ext';
     const title = b.src === 'block' ? esc(b.memo || '막음') : course(b.c).n.replace(' ', '<br>');
-    const who = b.src === 'block' ? '' : `<small>${b.st === 'requested' ? '요청 대기' : SRC[b.src]}</small>`;
+    const who = b.src === 'block' ? '' : `<small>${b.st === 'requested' ? '요청 대기' : b.st === 'noshow' ? '미방문' : SRC[b.src]}</small>`;
     g += `<button class="bk ${cls}" data-bk="${b.id}" style="grid-column:${col};grid-row:${b.h - STORE.open + 2} / span ${b.len}">${title}${who}</button>`;
   });
-  const wk = S.list.filter(b => ACTIVE(b) && b.src !== 'block');
+  days.forEach((d, i) => { if (isClosed(d)) g += `<div class="bk block" style="grid-column:${i + 2};grid-row:2 / span ${rows};display:flex;align-items:center">정기<br>휴무</div>`; });
+  const wk = S.list.filter(b => ACTIVE(b) && b.src !== 'block' && days.includes(b.day)), pend = wk.filter(b => b.st === 'requested').length;
   return `
   <div class="card" style="padding:14px 10px">
-    <div style="display:flex;align-items:baseline;gap:8px;padding:0 4px"><div class="h">1/18~1/24</div><div class="sub">확정 ${wk.filter(b => b.st === 'confirmed').length}건 · 확인 전 요청 ${wk.filter(b => b.st === 'requested').length}건</div></div>
-    <div class="legend" style="padding:8px 4px 0">
-      <span><i style="background:var(--green)"></i>빡세 예약</span>
-      <span><i style="border:1.5px dashed var(--orange);background:#fff"></i>확인 전 요청</span>
-      <span><i style="background:var(--blue)"></i>전화·카톡 등</span>
-      <span><i style="background:#8A8F96"></i>막은 시간</span>
+    <div class="cal-hd"><button data-lw="-7" ${mon <= WK_FIRST ? 'disabled' : ''} aria-label="이전 주">‹</button><span>${+mon.slice(5,7)}/${+mon.slice(8)} ~ ${+days[6].slice(5,7)}/${+days[6].slice(8)}</span><button data-lw="7" ${mon >= WK_LAST ? 'disabled' : ''} aria-label="다음 주">›</button></div>
+    <div class="sub" style="text-align:center;margin-bottom:8px">확정 ${wk.filter(b => b.st === 'confirmed').length}건 · 확인 전 요청 ${pend ? redN(pend) : '0건'}</div>
+    <div class="legend" style="padding:0 4px 6px">
+      <span><i style="background:var(--green)"></i>빡세</span><span><i style="background:var(--blue)"></i>네이버·전화·카톡</span>
+      <span><i style="border:1.5px dashed var(--orange);background:#fff"></i>확인 전 요청</span><span><i style="background:#8A8F96"></i>막은 시간</span><span><i style="background:#C9CCD0"></i>미방문</span>
     </div>
-    <div class="week" style="grid-template-rows:38px repeat(${rows},46px)">${g}</div>
+    <div class="week" style="grid-template-rows:44px repeat(${rows},46px)">${g}</div>
   </div>
-  <div class="note" style="padding:0 4px">· 빈 칸을 누르면 전화·카톡 예약을 기록하거나 시간만 막을 수 있어요.<br>· 막은 시간, 전화·카톡 예약, 확인 전 요청 시간은 손님 화면에서 고를 수 없어요. 예약 칸을 누르면 '손님 화면에서 보기'로 바로 확인할 수 있어요.<br>· 확인 전 요청과 겹치게 전화 예약을 기록하면, 그 요청은 수락할 수 없게 돼요 (서버가 수락 직전에 다시 확인).</div>`;
+  ${S.ledDay && days.includes(S.ledDay) ? dayView(S.ledDay) : ''}
+  <div class="note" style="padding:0 4px">· 위 날짜를 누르면 그날 시간표가 아래에 크게 열려요. 빈 칸을 누르면 다른 곳 예약을 기록하거나 시간만 막을 수 있어요.</div>`;
+}
+function viewMonth() {
+  const m = S.ledM || '2027-01', days = monthDays(m), first = wdOf(days[0]);
+  const inM = S.list.filter(b => ym(b.day) === m && b.src !== 'block');
+  const conf = inM.filter(b => b.st === 'confirmed').length, pend = inM.filter(b => b.st === 'requested').length;
+  let g = WD0.map((w, i) => `<div class="w${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('') + '<div></div>'.repeat(first);
+  days.forEach(d => {
+    const wd = wdOf(d), its = S.list.filter(b => b.day === d && SHOWN(b) && b.src !== 'block');
+    const used = S.list.filter(b => b.day === d && ACTIVE(b)).reduce((t, b) => t + b.len, 0);
+    const closed = isClosed(d), full = !closed && used >= STORE.close - STORE.open, req = its.some(b => b.st === 'requested');
+    const note = closed ? '휴무' : full ? '마감' : its.length ? `${its.length}건` : '';
+    g += `<button class="ld${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}${d === S.ledDay ? ' on' : ''}${d < TODAY ? ' past' : ''}${full ? ' full' : ''}" data-ld="${d}">
+      <b>${+d.slice(8)}${req ? '<i class="rd"></i>' : ''}</b><small>${note}</small>
+      ${closed ? '' : `<span class="bar"><span style="width:${Math.min(100, used * 10)}%"></span></span>`}</button>`;
+  });
+  const [y, mm] = m.split('-');
+  return `
+  <div class="card" style="padding:14px 10px">
+    <div class="cal-hd"><button data-lm="-1" ${m === LED_MONTHS[0] ? 'disabled' : ''} aria-label="이전 달">‹</button><span>${y}. ${mm}</span><button data-lm="1" ${m === LED_MONTHS[LED_MONTHS.length - 1] ? 'disabled' : ''} aria-label="다음 달">›</button></div>
+    <div class="sub" style="text-align:center;margin-bottom:8px">확정 ${conf}건 · 확인 전 요청 ${pend ? redN(pend) : '0건'}</div>
+    <div class="cal ledger">${g}</div>
+    <div class="cal-key"><span><i class="rd" style="position:static;display:inline-block"></i> 확인 전 요청</span><span>막대: 하루 중 찬 시간</span></div>
+  </div>
+  ${S.ledDay && ym(S.ledDay) === m ? dayView(S.ledDay) : ''}
+  <div class="note" style="padding:0 4px">· 날짜를 누르면 그날 시간표가 열려요. 빈 칸을 누르면 전화·카톡·네이버 예약을 기록하거나 시간만 막을 수 있어요.<br>· 막은 시간, 다른 곳 예약, 확인 전 요청 시간은 손님 화면에서 고를 수 없어요.<br>· 확인 전 요청과 겹치게 전화 예약을 기록하면, 그 요청은 수락할 수 없게 돼요 (서버가 수락 직전에 다시 확인).</div>`;
+}
+function dayView(d) {
+  const rows = STORE.close - STORE.open, past = d < TODAY;
+  if (isClosed(d)) return `<div class="card" id="dayv"><div class="h">${md(d)}</div><div class="empty">정기 휴무예요</div></div>`;
+  let g = '';
+  for (let r = 0; r < rows; r++) {
+    g += `<div class="hr" style="grid-row:${r + 1};grid-column:1">${hh(STORE.open + r)}</div>`;
+    g += `<button class="cell" aria-label="${md(d)} ${hh(STORE.open + r)} 비어 있음" data-cell="${d}|${STORE.open + r}" style="grid-row:${r + 1};grid-column:2"></button>`;
+  }
+  const its = S.list.filter(b => b.day === d && SHOWN(b)).sort((a, b) => (b.st === 'requested') - (a.st === 'requested'));
+  its.forEach(b => {
+    const cls = b.src === 'block' ? 'block' : b.st === 'requested' ? 'req' : b.st === 'noshow' ? 'nos' : b.src === 'ppaxse' ? 'ppaxse' : 'ext';
+    const txt = b.src === 'block' ? `막은 시간 · ${esc(b.memo || '')}` : `${course(b.c).n} · ${SRC[b.src]}${b.name ? ' · ' + esc(b.name) : ''}${b.st === 'requested' ? ' · 확인 전 요청' : b.st === 'noshow' ? ' · 미방문' : ''}`;
+    g += `<button class="bk ${cls}" data-bk="${b.id}" style="grid-column:2;grid-row:${b.h - STORE.open + 1} / span ${b.len};font-size:12px">${hh(b.h)}~${hh(b.h + b.len)}<small>${txt}</small></button>`;
+  });
+  const n = its.filter(b => b.src !== 'block').length, rq = its.filter(b => b.st === 'requested').length;
+  return `<div class="card" id="dayv" style="padding:14px 10px">
+    <div style="display:flex;align-items:baseline;gap:8px;padding:0 4px 8px"><div class="h">${md(d)}</div><div class="sub">예약 ${n}건${rq ? ` · 확인 전 요청 ${redN(rq)}` : ''}${past ? ' · 지난 날' : ''}</div></div>
+    <div class="legend" style="padding:0 4px">
+      <span><i style="background:var(--green)"></i>빡세</span><span><i style="background:var(--blue)"></i>네이버·전화·카톡</span>
+      <span><i style="border:1.5px dashed var(--orange);background:#fff"></i>확인 전 요청</span><span><i style="background:#8A8F96"></i>막은 시간</span><span><i style="background:#C9CCD0"></i>미방문</span>
+    </div>
+    <div class="week" style="grid-template-columns:48px 1fr;grid-template-rows:repeat(${rows},46px)">${g}</div>
+  </div>`;
 }
 function addSheet(day, h) {
+  if (day < TODAY) return toast('지난 날에는 새로 기록할 수 없어요', true);
   let mode = 'ext', src = 'phone';
   const draw = el => {
     el.innerHTML = `<div class="h">${md(day)} ${hh(h)}</div>
-      <div class="seg"><button data-m="ext" class="${mode === 'ext' ? 'on' : ''}">전화·카톡 예약 기록</button><button data-m="block" class="${mode === 'block' ? 'on' : ''}">시간만 막기</button></div>
+      <div class="seg"><button data-m="ext" class="${mode === 'ext' ? 'on' : ''}">다른 곳 예약 기록</button><button data-m="block" class="${mode === 'block' ? 'on' : ''}">시간만 막기</button></div>
       ${mode === 'ext' ? `
         <div class="lbl">어디서 받은 예약인가요</div>
-        <div class="chips">${['phone','kakao','naver','walk'].map(s => `<button class="chip${s === src ? ' on' : ''}" data-s="${s}">${SRC[s]}</button>`).join('')}</div>
+        <div class="chips">${['naver','phone','kakao','walk'].map(s => `<button class="chip${s === src ? ' on' : ''}" data-s="${s}">${SRC[s]}</button>`).join('')}</div>
         <div class="lbl">코스</div>
         <select id="fC">${COURSES.map(c => `<option value="${c.id}">${c.n} (약 ${c.h}시간)</option>`).join('')}</select>
         <div class="lbl">손님 이름·메모 (선택)</div>
@@ -338,7 +491,7 @@ function addSheet(day, h) {
         <select id="fL">${[1,2,3,4].map(n => `<option value="${n}">${n}시간</option>`).join('')}<option value="day">이날 영업 끝까지</option></select>
         <div class="lbl">메모 (선택, 사장님만 보여요)</div>
         <input id="fM" maxlength="30" placeholder="예) 장비 점검, 개인 일정">`}
-      <button class="btn" id="fGo" style="margin-top:16px">${mode === 'ext' ? '장부에 기록하기' : '이 시간 막기'}</button>`;
+      <button class="btn" id="fGo" style="margin-top:16px">${mode === 'ext' ? '예약 현황에 기록하기' : '이 시간 막기'}</button>`;
     el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; draw(el); });
     el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { src = b.dataset.s; draw(el); });
     el.querySelector('#fGo').onclick = () => {
@@ -351,34 +504,99 @@ function addSheet(day, h) {
       if (other) return toast(`겹치는 예약이 있어요 (${hh(other.h)})`, true);
       const pend = clash(day, h, len);
       S.list.push(mode === 'ext'
-        ? { id: 'x' + Date.now(), src, st: 'confirmed', c, day, h, len, name: memo, memo: SRC[src] + ' 예약' }
+        ? { id: 'x' + Date.now(), src, st: 'confirmed', c, day, h, len, name: memo }
         : { id: 'k' + Date.now(), src: 'block', st: 'confirmed', day, h, len, memo: memo || '막음' });
       el.closest('.sheet-bg').remove();
-      toast(pend ? '기록했어요 · 이 시간의 확인 전 요청은 이제 수락할 수 없어요. 요청함에서 거절해 주세요' : (mode === 'ext' ? '장부에 기록했어요' : '이 시간을 막았어요'), !!pend); render();
+      toast(pend ? '기록했어요 · 이 시간의 확인 전 요청은 이제 수락할 수 없어요. 요청함에서 거절해 주세요' : (mode === 'ext' ? '예약 현황에 기록했어요' : '이 시간을 막았어요'), !!pend); render();
     };
   };
   sheet('', el => draw(el));
 }
 function bkSheet(id) {
-  const b = S.list.find(x => x.id === id), c = b.c && course(b.c);
+  const b = S.list.find(x => x.id === id), c = b.c && course(b.c), past = b.day < TODAY;
+  let btns;
+  if (b.st === 'requested') btns = `<div class="row2"><button class="btn line" id="sNo">거절</button><button class="btn g" id="sOk">수락</button></div><button class="btn line" id="sExt" style="margin-top:8px;min-height:42px;font-size:13.5px">그사이 다른 곳으로 온 예약 기록하기</button>`;
+  else if (past && b.src !== 'block') btns = b.st === 'noshow'
+    ? `<button class="btn line" id="sShow">방문한 것으로 되돌리기</button>`
+    : `<div class="row2"><button class="btn line" id="sNos">미방문으로 표시</button><button class="btn line" id="sCan">취소로 표시</button></div>`;
+  else btns = `<button class="btn g" id="sView" style="margin-bottom:8px">손님 화면에서 이 날 보기</button><button class="btn line" id="sDel">${b.src === 'block' ? '막기 풀기' : b.src === 'ppaxse' ? '매장 사정으로 취소 (손님에게 알림)' : '취소로 표시'}</button>`;
   sheet(`<div class="h">${md(b.day)} ${hh(b.h)}~${hh(b.h + b.len)}</div>
-    <div class="kv" style="margin:8px 0 14px">${b.src === 'block' ? `막은 시간 · ${esc(b.memo)}` : `<b>${c.n}</b> · ${won(c.p)}<br>${SRC[b.src]} 예약${b.name ? ` · ${esc(b.name)}` : ''}${b.car ? ` · ${esc(b.car)}` : ''}${b.tel ? ` · ${esc(b.tel)}` : ''}`}</div>
-    ${b.st === 'requested'
-      ? `<div class="row2"><button class="btn line" id="sNo">거절</button><button class="btn g" id="sOk">수락</button></div><button class="btn line" id="sExt" style="margin-top:8px;min-height:42px;font-size:13.5px">그사이 전화·카톡으로 온 예약 기록하기</button>`
-      : `<button class="btn g" id="sView" style="margin-bottom:8px">손님 화면에서 이 날 보기</button><button class="btn line" id="sDel">${b.src === 'block' ? '막기 풀기' : b.src === 'ppaxse' ? '매장 사정으로 취소 (손님에게 알림)' : '기록 지우기'}</button>`}`, (el, close) => {
-    const ok = el.querySelector('#sOk'), no = el.querySelector('#sNo'), del = el.querySelector('#sDel');
-    if (ok) ok.onclick = () => { close(); accept(id); };
-    if (no) no.onclick = () => { close(); reject(id); };
-    const ex = el.querySelector('#sExt');
-    if (ex) ex.onclick = () => { close(); addSheet(b.day, b.h); };
-    const vw = el.querySelector('#sView');
-    if (vw) vw.onclick = () => { S.sel.day = b.day; S.sel.h = null; if (b.c) S.sel.c = b.c; S.view = 'customer'; close(); render(); const t = document.querySelector('.slots'); t && t.scrollIntoView({ block: 'center' }); toast(`${md(b.day)} ${hh(b.h)}~${hh(b.h + b.len)}은 고를 수 없게 줄이 그어져 있어요`); };
-    if (del) del.onclick = () => { b.st = 'canceled'; b.doneAt = now(); if (b.src === 'ppaxse') b.reason = '매장 사정으로 취소'; close(); toast(b.src === 'block' ? '막은 시간을 풀었어요' : '취소했어요'); render(); };
+    <div class="kv" style="margin:8px 0 14px">${b.src === 'block' ? `막은 시간 · ${esc(b.memo)}` : `<b>${c.n}</b> · ${won(c.p)}<br>${SRC[b.src]} 예약${b.name ? ` · ${esc(b.name)}` : ''}${b.car ? ` · ${esc(b.car)}` : ''}${b.tel ? ` · ${esc(b.tel)}` : ''}${b.st === 'noshow' ? '<br><b style="color:var(--red)">미방문</b>' : past ? '<br>방문 완료' : ''}`}</div>
+    ${btns}`, (el, close) => {
+    const q = s => el.querySelector(s);
+    if (q('#sOk')) q('#sOk').onclick = () => { close(); accept(id); };
+    if (q('#sNo')) q('#sNo').onclick = () => { close(); reject(id); };
+    if (q('#sExt')) q('#sExt').onclick = () => { close(); addSheet(b.day, b.h); };
+    if (q('#sNos')) q('#sNos').onclick = () => { b.st = 'noshow'; close(); toast('미방문으로 표시했어요 · 통계에 반영돼요'); render(); };
+    if (q('#sCan')) q('#sCan').onclick = () => { b.st = 'canceled'; close(); toast('취소로 표시했어요 · 통계에 반영돼요'); render(); };
+    if (q('#sShow')) q('#sShow').onclick = () => { b.st = 'confirmed'; close(); toast('방문 완료로 되돌렸어요'); render(); };
+    if (q('#sView')) q('#sView').onclick = () => { S.sel.day = b.day; S.sel.h = null; if (b.c) S.sel.c = b.c; S.view = 'customer'; close(); render(); const t = document.querySelector('.slots'); t && t.scrollIntoView({ block: 'center' }); toast(`${md(b.day)} ${hh(b.h)}~${hh(b.h + b.len)}은 고를 수 없게 줄이 그어져 있어요`); };
+    if (q('#sDel')) q('#sDel').onclick = () => { b.st = 'canceled'; b.doneAt = now(); if (b.src === 'ppaxse') b.reason = '매장 사정으로 취소'; close(); toast(b.src === 'block' ? '막은 시간을 풀었어요' : '취소했어요'); render(); };
   });
 }
 function bindWeek() {
+  document.querySelectorAll('[data-lmode]').forEach(b => b.onclick = () => { S.ledMode = b.dataset.lmode; if (S.ledMode === 'w') S.ledW = monOf(S.ledDay || TODAY); else if (S.ledDay) S.ledM = ym(S.ledDay); render(); });
+  document.querySelectorAll('[data-lw]').forEach(b => b.onclick = () => { S.ledW = addDays(S.ledW || monOf(S.ledDay || TODAY), +b.dataset.lw); render(); });
+  document.querySelectorAll('[data-ld]').forEach(b => b.onclick = () => { S.ledDay = b.dataset.ld; render(); const dv = document.getElementById('dayv'); dv && dv.scrollIntoView({ block: 'start' }); scrollBy(0, -70); });
+  document.querySelectorAll('[data-lm]').forEach(b => b.onclick = () => { const i = LED_MONTHS.indexOf(S.ledM || '2027-01') + +b.dataset.lm; S.ledM = LED_MONTHS[i]; render(); });
   document.querySelectorAll('[data-cell]').forEach(b => b.onclick = () => { const [d, h] = b.dataset.cell.split('|'); addSheet(d, +h); });
   document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => bkSheet(b.dataset.bk));
+}
+
+// ── 통계 (예약 현황 기록으로 계산) ───────────────────
+function viewStats() {
+  const m = S.stM || '2026-12', [y, mm] = m.split('-'), cur = m === ym(TODAY);
+  const its = S.list.filter(b => ym(b.day) === m && b.src !== 'block');
+  const kind = b => b.st === 'confirmed' ? 'ok' : b.st === 'canceled' ? 'can' : b.st === 'noshow' ? 'nos' : (b.st === 'expired' || b.st === 'rejected') ? 'miss' : b.st === 'requested' ? 'req' : '';
+  const cnt = (arr, k) => arr.filter(b => kind(b) === k).length;
+  const pct = (a, t) => t ? Math.round(a / t * 100) : 0;
+  const row = (label, arr, cols, bold) => `<tr${bold ? ' class="tot"' : ''}><th>${label}</th>${cols.map(k => `<td${k === 'nos' && cnt(arr, k) ? ' class="bad"' : ''}>${cnt(arr, k)}</td>`).join('')}</tr>`;
+  const chans = ['ppaxse', 'naver', 'kakao', 'phone', 'walk'].filter(s => its.some(b => b.src === s));
+  const visited = its.filter(b => kind(b) === 'ok' && b.day < TODAY), upcoming = its.filter(b => kind(b) === 'ok' && b.day >= TODAY);
+  const sum = arr => arr.reduce((t, b) => t + course(b.c).p, 0);
+  const okAll = its.filter(b => kind(b) === 'ok');
+  // 한 줄 정리
+  const top = chans.map(s => [s, cnt(its.filter(b => b.src === s), 'ok')]).sort((a, b) => b[1] - a[1])[0];
+  const nosRate = chans.map(s => { const a = its.filter(b => b.src === s); return [s, pct(cnt(a, 'nos'), cnt(a, 'ok') + cnt(a, 'nos'))]; }).sort((a, b) => b[1] - a[1])[0];
+  const bestC = COURSES.map(c => [c, sum(okAll.filter(b => b.c === c.id))]).sort((a, b) => b[1] - a[1])[0];
+  const byWd = [0,1,2,3,4,5,6].map(w => [w, okAll.filter(b => wdOf(b.day) === w).length]).sort((a, b) => b[1] - a[1])[0];
+  const pp = okAll.filter(b => b.src === 'ppaxse');
+  const lines = its.length ? [
+    top && top[1] ? `예약이 가장 많이 들어온 곳은 <b>${SRC[top[0]]}</b>예요 (확정의 ${pct(top[1], okAll.length)}%).` : '',
+    nosRate && nosRate[1] ? `미방문이 가장 잦은 곳은 <b>${SRC[nosRate[0]]}</b> 예약이에요 (${nosRate[1]}%). 전날 확인 연락을 해 보세요.` : '미방문이 없었어요.',
+    bestC && bestC[1] ? `매출이 가장 큰 코스는 <b>${bestC[0].n}</b>예요 (${won(bestC[1])}).` : '',
+    byWd && byWd[1] ? `가장 바쁜 요일은 <b>${WD0[byWd[0]]}요일</b>이에요 (확정 ${byWd[1]}건).` : '',
+    pp.length ? `빡세로 들어온 확정 예약 <b>${pp.length}건</b> · ${won(sum(pp))}.` : '',
+  ].filter(Boolean) : [];
+  return `
+  <div class="card">
+    <div class="cal-hd"><button data-sm="-1" ${m === LED_MONTHS[0] ? 'disabled' : ''} aria-label="이전 달">‹</button><span>${y}년 ${+mm}월</span><button data-sm="1" ${m === LED_MONTHS[LED_MONTHS.length - 1] ? 'disabled' : ''} aria-label="다음 달">›</button></div>
+    <div class="sub" style="text-align:center">예약 현황 기록으로 계산했어요${cur ? ` · ${+TODAY.slice(5,7)}/${+TODAY.slice(8)}까지 진행 중` : ''} <span class="tag">시연용 가상 숫자</span></div>
+  </div>
+  <div class="card">
+    <div class="h" style="margin-bottom:4px">매출 <span class="sub" style="font-weight:400">현장 결제 · 코스 정가 기준, 추가금 빼고</span></div>
+    <div class="sum"><span class="sub">방문 완료 ${visited.length}건</span><b style="font-size:18px">${won(sum(visited))}</b></div>
+    ${upcoming.length ? `<div class="sum"><span class="sub">남은 확정 예약 ${upcoming.length}건 (예정)</span><b>${won(sum(upcoming))}</b></div>` : ''}
+    <div class="sum"><span class="sub">미방문으로 놓친 금액 (${cnt(its, 'nos')}건)</span><b style="color:var(--red)">${won(sum(its.filter(b => kind(b) === 'nos')))}</b></div>
+    <div class="sum"><span class="sub">취소된 예약 금액 (${cnt(its, 'can')}건)</span><b>${won(sum(its.filter(b => kind(b) === 'can')))}</b></div>
+  </div>
+  <div class="card">
+    <div class="h" style="margin-bottom:8px">어디서 들어왔나</div>
+    <table class="stt"><tr><th></th><td>확정</td><td>취소</td><td>미방문</td></tr>
+      ${chans.map(s => row(SRC[s], its.filter(b => b.src === s), ['ok', 'can', 'nos'])).join('')}
+      ${row('합계', its, ['ok', 'can', 'nos'], true)}</table>
+  </div>
+  <div class="card">
+    <div class="h" style="margin-bottom:8px">코스별</div>
+    <table class="stt"><tr><th></th><td>확정</td><td>미응답·<br>거절</td><td>취소</td><td>미방문</td></tr>
+      ${COURSES.map(c => row(c.n, its.filter(b => b.c === c.id), ['ok', 'miss', 'can', 'nos'])).join('')}
+      ${row('합계', its, ['ok', 'miss', 'can', 'nos'], true)}</table>
+    <div class="note">미응답·거절은 빡세로 들어온 요청 중 확정되지 않은 건이에요.</div>
+  </div>
+  ${lines.length ? `<div class="card"><div class="h" style="margin-bottom:6px">한 줄 정리</div>${lines.map(l => `<div class="kv" style="color:var(--ink);padding:4px 0">· ${l}</div>`).join('')}</div>` : ''}`;
+}
+function bindStats() {
+  document.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { const i = LED_MONTHS.indexOf(S.stM || '2026-12') + +b.dataset.sm; S.stM = LED_MONTHS[i]; render(); });
 }
 
 // ── 공통 ───────────────────────────────────
@@ -389,13 +607,13 @@ function render() {
   const n = S.list.filter(b => b.st === 'requested').length, rc = document.getElementById('reqCnt');
   rc.hidden = !n; rc.textContent = n;
   document.getElementById('clock').textContent = clockText(now());
-  document.getElementById('view').innerHTML = v === 'inbox' ? viewInbox() : v === 'week' ? viewWeek() : viewCustomer();
-  (v === 'inbox' ? bindInbox : v === 'week' ? bindWeek : bindCustomer)();
+  document.getElementById('view').innerHTML = v === 'inbox' ? viewInbox() : v === 'week' ? viewWeek() : v === 'stats' ? viewStats() : viewCustomer();
+  (v === 'inbox' ? bindInbox : v === 'week' ? bindWeek : v === 'stats' ? bindStats : bindCustomer)();
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.view = b.dataset.v; render(); scrollTo(0, 0); });
 document.getElementById('tFast').onclick = () => { S.clock += 30 * 60e3; toast('시연 시각을 30분 뒤로 옮겼어요'); render(); };
 document.getElementById('tReset').onclick = () => { S = seed(); render(); toast('처음 상태로 돌렸어요'); };
-const hv = location.hash.slice(1); if (['customer','inbox','week'].includes(hv)) S.view = hv;
+const hv = location.hash.slice(1); if (['customer','inbox','week','stats'].includes(hv)) S.view = hv;
 render();
 </script>
 </body>
