@@ -1,0 +1,57 @@
+{
+ "slug": "side-mirror-camera-lens",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "side-mirror-camera-lens-01.jpg",
+   "kind": "cover",
+   "head": "사이드미러·후방카메라 렌즈 닦는 법 — 비 오는 날 잘 안 보일 때"
+  },
+  {
+   "file": "side-mirror-camera-lens-02.jpg",
+   "kind": "section",
+   "head": "왜 유독 거울과 카메라가 먼저 흐려질까요?"
+  },
+  {
+   "file": "side-mirror-camera-lens-03.jpg",
+   "kind": "section",
+   "head": "세차할 때 고압수는 거울·카메라에서 떨어져서"
+  },
+  {
+   "file": "side-mirror-camera-lens-04.jpg",
+   "kind": "section",
+   "head": "사이드미러 닦는 순서"
+  },
+  {
+   "file": "side-mirror-camera-lens-05.jpg",
+   "kind": "section",
+   "head": "후방카메라 렌즈 청소하는 법"
+  },
+  {
+   "file": "side-mirror-camera-lens-06.jpg",
+   "kind": "section",
+   "head": "거울에 발수코팅? 친수코팅? — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "side-mirror-camera-lens-07.jpg",
+   "kind": "section",
+   "head": "비 오는 날 운전 중에 잘 안 보일 때"
+  },
+  {
+   "file": "side-mirror-camera-lens-08.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "side-mirror-camera-lens-09.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "side-mirror-camera-lens-10.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
