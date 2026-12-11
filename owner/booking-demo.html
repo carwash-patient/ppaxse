@@ -35,6 +35,7 @@ button{font-family:inherit;color:inherit}
 .course .p{margin-left:auto;font-weight:900;white-space:nowrap}
 .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
+.days{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
 .day{flex:none;width:52px;min-height:58px;border:1.5px solid var(--line);background:var(--card);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
 .day b{font-size:16px}
 .day.on{border-color:var(--green);background:var(--green);color:#fff}
@@ -152,8 +153,8 @@ const now = () => BASE_NOW + S.clock;
 const ACTIVE = b => b.st === 'requested' || b.st === 'confirmed';
 
 // 같은 시간에 다른 예약·막힌 시간이 있는지 (실제 서비스에서는 서버가 수락 직전에 다시 확인)
-function clash(day, h, len, exceptId) {
-  return S.list.find(b => b.id !== exceptId && ACTIVE(b) && b.day === day && h < b.h + b.len && b.h < h + len);
+function clash(day, h, len, exceptId, skipReq) {
+  return S.list.find(b => b.id !== exceptId && ACTIVE(b) && !(skipReq && b.st === 'requested') && b.day === day && h < b.h + b.len && b.h < h + len);
 }
 // 응답 기한이 지난 요청은 자동 만료
 function expire() {
@@ -181,10 +182,10 @@ function viewCustomer() {
   for (let h = STORE.open; h + c.h <= STORE.close; h++) slots.push({ h, ok: !clash(sel.day, h, c.h) });
   if (sel.h != null && !slots.find(s => s.h === sel.h && s.ok)) sel.h = null;
   const stOf = b => ({
-    requested: `<span class="st req">사장님 확인 중</span>`,
+    requested: `<span class="st req">매장 확인 중 · 확정 전</span>`,
     confirmed: `<span class="st ok">예약 확정</span>`,
     rejected:  `<span class="st no">예약 안 됨</span>`,
-    expired:   `<span class="st gray">응답 없어 자동 취소</span>`,
+    expired:   `<span class="st gray">응답 시간 초과 · 예약 미확정</span>`,
     canceled:  `<span class="st gray">취소함</span>`,
   }[b.st]);
   return `
@@ -192,7 +193,8 @@ function viewCustomer() {
     <div class="item">
       <div class="it-top"><span class="t">${md(b.day)} ${hh(b.h)}</span>${stOf(b)}</div>
       <div class="kv">${esc(STORE.name)} · <b>${course(b.c).n}</b> · ${won(course(b.c).p)}</div>
-      ${b.st === 'requested' ? `<div class="due">사장님이 ${left(b)}분 안에 답하지 않으면 자동으로 취소돼요</div>` : ''}
+      ${b.st === 'requested' ? `<div class="due">아직 예약 확정 전이에요 · 매장 응답 기한 ${left(b)}분 남음</div>` : ''}
+      ${b.st === 'expired' ? `<div class="note">매장이 시간 안에 답하지 않아 예약이 확정되지 않았어요. 다른 시간을 골라 주세요.</div>` : ''}
       ${b.st === 'confirmed' ? `<div class="note" style="margin:4px 0 8px">확정됐어요. 요금은 현장에서 결제해요.</div>` : ''}
       ${b.st === 'rejected' ? `<div class="note">사장님 메모: ${esc(b.reason || '')}</div>` : ''}
       ${ACTIVE(b) ? `<button class="btn line" data-cancel="${b.id}" style="min-height:40px;font-size:13px;margin-top:6px">예약 취소</button>` : ''}
@@ -201,7 +203,7 @@ function viewCustomer() {
     <div class="store"><div class="ph">🚗</div><div>
       <div class="h">${esc(STORE.name)}</div>
       <div class="sub">${esc(STORE.area)} · 손세차·디테일링</div>
-      <div style="margin-top:4px"><span class="tag">빡세 예약</span> <span class="tag">2월 시험 · 결제 없음</span></div>
+      <div style="margin-top:4px"><span class="tag">빡세 예약</span> <span class="tag">예약금 없음</span> <span class="tag">이용료 현장 결제</span></div>
     </div></div>
     <div class="lbl">코스</div>
     <div class="courses">${COURSES.map(x => `
@@ -211,7 +213,7 @@ function viewCustomer() {
     <div class="days">${DAYS.map((d, i) => { const full = !Array.from({ length: STORE.close - STORE.open - c.h + 1 }, (_, k) => STORE.open + k).some(h => !clash(d, h, c.h)); return `
       <button class="day${d === sel.day ? ' on' : ''}${full ? ' off' : ''}" data-d="${d}" ${full ? 'disabled' : ''}><span>${WD[i]}</span><b>${+d.slice(8)}</b></button>`; }).join('')}
     </div>
-    <div class="lbl">시간 <span style="font-weight:400">· 빈 시간만 고를 수 있어요</span></div>
+    <div class="lbl">시간 <span style="font-weight:400">· 줄 그은 시간은 이미 찬 시간이에요</span></div>
     <div class="slots">${slots.map(s => `<button class="slot${s.h === sel.h ? ' on' : ''}" data-h="${s.h}" ${s.ok ? '' : 'disabled'}>${hh(s.h)}</button>`).join('')}</div>
   </div>
   <div class="card">
@@ -219,7 +221,7 @@ function viewCustomer() {
     <div class="sum"><span class="sub">날짜·시간</span><b>${sel.h == null ? '시간을 골라 주세요' : `${md(sel.day)} ${hh(sel.h)} ~ ${hh(sel.h + c.h)}`}</b></div>
     <div class="sum"><span class="sub">요금 (현장 결제)</span><b>${won(c.p)}</b></div>
     <button class="btn g" id="reqBtn" style="margin-top:12px" ${sel.h == null ? 'disabled' : ''}>예약 요청 보내기</button>
-    <div class="note">사장님이 수락하면 예약이 확정돼요. ${DUE_MIN}분 안에 답이 없으면 자동으로 취소되고 알려 드려요.<br>2월 시험 기간에는 예약금 없이 진행해요. 이름·차종·연락처는 예약한 매장에만 보여요.</div>
+    <div class="note">요청을 보내도 바로 확정되지 않아요. <b>매장이 수락하면 확정</b>돼요.<br>${DUE_MIN}분 안에 매장 답이 없으면 예약이 확정되지 않아요 <span class="tag">시연 설정</span><br>예약금 없이 요청하고, 이용료는 방문해서 현장에서 결제해요. 이름·차종·연락처는 예약한 매장에만 보여요.</div>
   </div>`;
 }
 function bindCustomer() {
@@ -227,14 +229,14 @@ function bindCustomer() {
   document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { S.sel.day = b.dataset.d; S.sel.h = null; render(); });
   document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { S.sel.h = +b.dataset.h; render(); });
   document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => {
-    const x = S.list.find(y => y.id === b.dataset.cancel); x.st = 'canceled'; x.doneAt = now(); toast('예약을 취소했어요. 사장님께도 알려 드려요'); render();
+    const x = S.list.find(y => y.id === b.dataset.cancel); x.st = 'canceled'; x.doneAt = now(); toast('예약을 취소했어요 · (알림 예시) 매장에 취소 알림'); render();
   });
   const rb = document.getElementById('reqBtn');
   if (rb) rb.onclick = () => {
     const c = course(S.sel.c);
     if (clash(S.sel.day, S.sel.h, c.h)) { toast('방금 다른 예약이 들어왔어요. 다른 시간을 골라 주세요', true); S.sel.h = null; return render(); }
     S.list.push({ id: 'm' + Date.now(), src: 'ppaxse', st: 'requested', c: c.id, day: S.sel.day, h: S.sel.h, len: c.h, name: '홍*동', car: '그랜저', tel: '010-****-5730', at: now(), mine: true });
-    S.sel.h = null; toast('예약 요청을 보냈어요. 사장님 휴대폰에 알림이 가요'); render(); scrollTo(0, 0);
+    S.sel.h = null; toast('예약 요청을 보냈어요 · (알림 예시) 매장 휴대폰에 새 요청 알림'); render(); scrollTo(0, 0);
   };
 }
 
@@ -242,11 +244,11 @@ function bindCustomer() {
 function viewInbox() {
   const req = S.list.filter(b => b.st === 'requested').sort((a, b) => a.at - b.at);
   const done = S.list.filter(b => b.src === 'ppaxse' && b.at && b.st !== 'requested').sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).slice(0, 6);
-  const lab = { confirmed: '<span class="st ok">수락함</span>', rejected: '<span class="st no">거절함</span>', expired: '<span class="st gray">기한 지나 자동 취소</span>', canceled: '<span class="st gray">손님이 취소</span>' };
+  const lab = { confirmed: '<span class="st ok">수락함</span>', rejected: '<span class="st no">거절함</span>', expired: '<span class="st gray">응답 시간 초과 · 미확정</span>', canceled: '<span class="st gray">손님이 취소</span>' };
   return `
   <div class="card">
     <div class="h">새 예약 요청 <span class="sub" style="font-weight:400">${req.length}건</span></div>
-    <div class="sub" style="margin:2px 0 8px">${DUE_MIN}분 안에 수락하거나 거절해 주세요. 지나면 손님에게 자동 취소로 안내돼요.</div>
+    <div class="sub" style="margin:2px 0 8px">${DUE_MIN}분 안에 수락하거나 거절해 주세요 <span class="tag">시연 설정</span> 지나면 그 요청은 확정되지 않고 손님에게 안내돼요.</div>
     ${req.length ? req.map(b => { const c = course(b.c); return `
     <div class="item">
       <div class="it-top"><span class="t">${md(b.day)} ${hh(b.h)}~${hh(b.h + b.len)}</span><span class="st req">요청</span></div>
@@ -264,10 +266,10 @@ function viewInbox() {
 function accept(id) {
   const b = S.list.find(x => x.id === id);
   if (!b || b.st !== 'requested') return toast('이미 처리된 요청이에요', true);
-  if (now() > b.at + DUE_MIN * 60e3) { expire(); render(); return toast('응답 기한이 지나 자동 취소된 요청이에요', true); }
-  const other = clash(b.day, b.h, b.len, b.id);
+  if (now() > b.at + DUE_MIN * 60e3) { expire(); render(); return toast('응답 시간이 지나 확정되지 않은 요청이에요', true); }
+  const other = clash(b.day, b.h, b.len, b.id, true);
   if (other) return toast(`그 시간에 이미 ${other.src === 'block' ? '막아 둔 시간' : '다른 예약'}이 있어요. 거절해 주세요`, true);
-  b.st = 'confirmed'; b.doneAt = now(); toast('수락했어요. 손님에게 확정 알림이 가요'); render();
+  b.st = 'confirmed'; b.doneAt = now(); toast('수락했어요 · (알림 예시) 손님에게 예약 확정 알림'); render();
 }
 function reject(id) {
   const reasons = ['그 시간 예약이 다 찼어요', '오늘은 작업이 어려워요', '그 코스는 지금 안 해요'];
@@ -278,7 +280,7 @@ function reject(id) {
     el.querySelectorAll('[data-r]').forEach(c => c.onclick = () => { pick = reasons[+c.dataset.r]; el.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === c)); });
     el.querySelector('#rjGo').onclick = () => {
       const b = S.list.find(x => x.id === id);
-      if (b && b.st === 'requested') { b.st = 'rejected'; b.reason = pick; b.doneAt = now(); toast('거절했어요. 손님에게 알려 드려요'); }
+      if (b && b.st === 'requested') { b.st = 'rejected'; b.reason = pick; b.doneAt = now(); toast('거절했어요 · (알림 예시) 손님에게 거절 이유 알림'); }
       close(); render();
     };
   });
@@ -292,12 +294,12 @@ function bindInbox() {
 const SRC = { ppaxse: '빡세', phone: '전화', kakao: '카톡', naver: '네이버', walk: '방문', block: '막음' };
 function viewWeek() {
   const rows = STORE.close - STORE.open;
-  let g = `<div></div>` + DAYS.map((d, i) => `<div class="hd">${WD[i]}<span style="font-size:13px;color:var(--ink)">${+d.slice(8)}</span></div>`).join('');
+  let g = `<div></div>` + DAYS.map((d, i) => `<div class="hd">${WD[i]}<span style="font-size:13px;color:var(--ink)">${+d.slice(5,7)}/${+d.slice(8)}</span></div>`).join('');
   for (let r = 0; r < rows; r++) {
     g += `<div class="hr" style="grid-row:${r + 2};grid-column:1">${STORE.open + r}</div>`;
     DAYS.forEach((d, i) => g += `<button class="cell" aria-label="${md(d)} ${hh(STORE.open + r)} 비어 있음" data-cell="${d}|${STORE.open + r}" style="grid-row:${r + 2};grid-column:${i + 2}"></button>`);
   }
-  S.list.filter(ACTIVE).forEach(b => {
+  S.list.filter(ACTIVE).sort((a, b) => (b.st === 'requested') - (a.st === 'requested')).forEach(b => {
     const col = DAYS.indexOf(b.day) + 2; if (col < 2) return;
     const cls = b.src === 'block' ? 'block' : b.st === 'requested' ? 'req' : b.src === 'ppaxse' ? 'ppaxse' : 'ext';
     const title = b.src === 'block' ? esc(b.memo || '막음') : course(b.c).n.replace(' ', '<br>');
@@ -307,16 +309,16 @@ function viewWeek() {
   const wk = S.list.filter(b => ACTIVE(b) && b.src !== 'block');
   return `
   <div class="card" style="padding:14px 10px">
-    <div style="display:flex;align-items:baseline;gap:8px;padding:0 4px"><div class="h">1월 셋째 주</div><div class="sub">예약 ${wk.length}건 · 빈 칸을 누르면 기록·막기</div></div>
+    <div style="display:flex;align-items:baseline;gap:8px;padding:0 4px"><div class="h">1/18~1/24</div><div class="sub">확정 ${wk.filter(b => b.st === 'confirmed').length}건 · 확인 전 요청 ${wk.filter(b => b.st === 'requested').length}건</div></div>
     <div class="legend" style="padding:8px 4px 0">
       <span><i style="background:var(--green)"></i>빡세 예약</span>
-      <span><i style="border:1.5px dashed var(--orange);background:#fff"></i>요청 대기</span>
+      <span><i style="border:1.5px dashed var(--orange);background:#fff"></i>확인 전 요청</span>
       <span><i style="background:var(--blue)"></i>전화·카톡 등</span>
       <span><i style="background:#8A8F96"></i>막은 시간</span>
     </div>
     <div class="week" style="grid-template-rows:38px repeat(${rows},46px)">${g}</div>
   </div>
-  <div class="note" style="padding:0 4px">막은 시간과 전화·카톡 예약 시간은 손님 화면에서 빈 시간으로 보이지 않아요.</div>`;
+  <div class="note" style="padding:0 4px">· 빈 칸을 누르면 전화·카톡 예약을 기록하거나 시간만 막을 수 있어요.<br>· 막은 시간, 전화·카톡 예약, 확인 전 요청 시간은 손님 화면에서 고를 수 없어요. 예약 칸을 누르면 '손님 화면에서 보기'로 바로 확인할 수 있어요.<br>· 확인 전 요청과 겹치게 전화 예약을 기록하면, 그 요청은 수락할 수 없게 돼요 (서버가 수락 직전에 다시 확인).</div>`;
 }
 function addSheet(day, h) {
   let mode = 'ext', src = 'phone';
@@ -345,12 +347,14 @@ function addSheet(day, h) {
       if (mode === 'ext') { c = el.querySelector('#fC').value; len = course(c).h; }
       else { const v = el.querySelector('#fL').value; len = v === 'day' ? STORE.close - h : +v; }
       if (h + len > STORE.close) return toast('영업시간을 넘어가요. 더 짧게 골라 주세요', true);
-      const other = clash(day, h, len);
-      if (other) return toast(`겹치는 ${other.st === 'requested' ? '요청' : '예약'}이 있어요 (${hh(other.h)})`, true);
+      const other = clash(day, h, len, null, true);
+      if (other) return toast(`겹치는 예약이 있어요 (${hh(other.h)})`, true);
+      const pend = clash(day, h, len);
       S.list.push(mode === 'ext'
         ? { id: 'x' + Date.now(), src, st: 'confirmed', c, day, h, len, name: memo, memo: SRC[src] + ' 예약' }
         : { id: 'k' + Date.now(), src: 'block', st: 'confirmed', day, h, len, memo: memo || '막음' });
-      el.closest('.sheet-bg').remove(); toast(mode === 'ext' ? '장부에 기록했어요' : '이 시간을 막았어요'); render();
+      el.closest('.sheet-bg').remove();
+      toast(pend ? '기록했어요 · 이 시간의 확인 전 요청은 이제 수락할 수 없어요. 요청함에서 거절해 주세요' : (mode === 'ext' ? '장부에 기록했어요' : '이 시간을 막았어요'), !!pend); render();
     };
   };
   sheet('', el => draw(el));
@@ -360,11 +364,15 @@ function bkSheet(id) {
   sheet(`<div class="h">${md(b.day)} ${hh(b.h)}~${hh(b.h + b.len)}</div>
     <div class="kv" style="margin:8px 0 14px">${b.src === 'block' ? `막은 시간 · ${esc(b.memo)}` : `<b>${c.n}</b> · ${won(c.p)}<br>${SRC[b.src]} 예약${b.name ? ` · ${esc(b.name)}` : ''}${b.car ? ` · ${esc(b.car)}` : ''}${b.tel ? ` · ${esc(b.tel)}` : ''}`}</div>
     ${b.st === 'requested'
-      ? `<div class="row2"><button class="btn line" id="sNo">거절</button><button class="btn g" id="sOk">수락</button></div>`
-      : `<button class="btn line" id="sDel">${b.src === 'block' ? '막기 풀기' : b.src === 'ppaxse' ? '매장 사정으로 취소 (손님에게 알림)' : '기록 지우기'}</button>`}`, (el, close) => {
+      ? `<div class="row2"><button class="btn line" id="sNo">거절</button><button class="btn g" id="sOk">수락</button></div><button class="btn line" id="sExt" style="margin-top:8px;min-height:42px;font-size:13.5px">그사이 전화·카톡으로 온 예약 기록하기</button>`
+      : `<button class="btn g" id="sView" style="margin-bottom:8px">손님 화면에서 이 날 보기</button><button class="btn line" id="sDel">${b.src === 'block' ? '막기 풀기' : b.src === 'ppaxse' ? '매장 사정으로 취소 (손님에게 알림)' : '기록 지우기'}</button>`}`, (el, close) => {
     const ok = el.querySelector('#sOk'), no = el.querySelector('#sNo'), del = el.querySelector('#sDel');
     if (ok) ok.onclick = () => { close(); accept(id); };
     if (no) no.onclick = () => { close(); reject(id); };
+    const ex = el.querySelector('#sExt');
+    if (ex) ex.onclick = () => { close(); addSheet(b.day, b.h); };
+    const vw = el.querySelector('#sView');
+    if (vw) vw.onclick = () => { S.sel.day = b.day; S.sel.h = null; if (b.c) S.sel.c = b.c; S.view = 'customer'; close(); render(); const t = document.querySelector('.slots'); t && t.scrollIntoView({ block: 'center' }); toast(`${md(b.day)} ${hh(b.h)}~${hh(b.h + b.len)}은 고를 수 없게 줄이 그어져 있어요`); };
     if (del) del.onclick = () => { b.st = 'canceled'; b.doneAt = now(); if (b.src === 'ppaxse') b.reason = '매장 사정으로 취소'; close(); toast(b.src === 'block' ? '막은 시간을 풀었어요' : '취소했어요'); render(); };
   });
 }
