@@ -255,6 +255,7 @@ header.bar .me .ic{width:24px;height:24px}
   #home>.card{grid-column:2;grid-row:1/span 3;margin-top:14px}
   #home>.links,#home>details.links,#home>.foot{grid-column:1/-1}
   #home>section.links{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+  #home>section.links a+a{border-top:0}   /* PC 두 칸 나란히: 오른쪽 칸 위에만 생기던 줄 없앰 (2026-12-11) */
   .tile{min-height:112px;font-size:14px;gap:10px}
   .tile i{transform:scale(1.15)}
   .banner{padding:22px 24px}
