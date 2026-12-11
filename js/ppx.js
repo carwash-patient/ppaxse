@@ -279,7 +279,7 @@
       if (profileCache && profileCache.id === session.user.id) return profileCache;
       await finishClaim();
       const { data, error } = await db.from('profiles')
-        .select('id,nickname,skill,cars,role,home,avatar_car,avatar_color,car_model,marketing_email_at,marketing_email_off_at').eq('id', session.user.id).maybeSingle();
+        .select('id,nickname,skill,cars,role,home,avatar_car,avatar_color,car_model,car_models,marketing_email_at,marketing_email_off_at').eq('id', session.user.id).maybeSingle();
       if (error) throw error;
       profileCache = data ? { ...data, email: session.user.email } : null;
       syncLocalUser(profileCache, session.user.email);
@@ -351,12 +351,16 @@
     carAvatar,
     myRef,
     // 내 차 아이콘·모델 바꾸기
-    async updateAvatar({ avatar_car, avatar_color, car_model }) {
+    // garage: [{ t: 차종, m: 모델명 }] — 내 차 목록 (2026-12-11, 바꿀 때마다 쌓이던 것 대신 직접 편집)
+    async updateAvatar({ avatar_car, avatar_color, car_model, garage }) {
       const me = await PPX.me();
       if (!me) throw new Error('로그인이 필요해요');
       const row = { avatar_car: avatar_car || null, avatar_color: avatar_color || null, car_model: (car_model || '').trim().slice(0, 40) || null };
-      // 고른 차종을 프로필 '차종'에도 반영 (맨 앞에 두고, '기타'·중복은 뺌)
-      if (avatar_car) row.cars = [avatar_car, ...(me.cars || []).filter(c => c !== avatar_car && c !== 'other')];
+      if (Array.isArray(garage)) {
+        const g = garage.filter(x => x && x.t).slice(0, 8);
+        row.cars = g.map(x => x.t);
+        row.car_models = g.map(x => (x.m || '').trim().slice(0, 40));
+      }
       const { error } = await db.from('profiles')
         .update(row)
         .eq('id', me.id);
