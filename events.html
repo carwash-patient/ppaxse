@@ -73,7 +73,7 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .prize .pz-pts li{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:rgba(38,43,51,.035);font-size:13px;line-height:1.55;color:var(--foam)}
 .prize .pz-pts b{font-size:14px;color:#262B33}
 .prize .pz-care{margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--muted)}
-.prize .pz-lk{display:inline-flex;align-items:center;min-height:40px;margin-top:12px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:#262B33;text-decoration:none}
+.prize .pz-lk{display:inline-flex;margin-right:6px;align-items:center;min-height:40px;margin-top:12px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:#262B33;text-decoration:none}
 .prize .pz-dis{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;line-height:1.6;color:var(--muted)}
 .ev .pz{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--aqua)}
 .body{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
@@ -193,7 +193,7 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 <script src="js/ppx.js?v=20261211a"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/ev.js?v=20261126a"></script>
-<script src="js/wx.js?v=20261208a"></script>
+<script src="js/wx.js?v=20261211a"></script>
 <script>
 const E = window.PPXEV || {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -322,7 +322,7 @@ function prizeBox() {
       ${z.intro ? `<p class="pz-intro">${esc(z.intro)}</p>` : ''}
       ${(z.points || []).length ? `<ul class="pz-pts">${z.points.map(p => `<li><b>${esc(p[0])}</b>${esc(p[1] || '')}</li>`).join('')}</ul>` : ''}
       ${z.care ? `<div class="pz-care">🧺 ${esc(z.care)}</div>` : ''}
-      ${https(z.url) ? `<a class="pz-lk" data-wx-go data-wx-place="events-prize" data-wx-product="${wxId(z.url)}" href="${esc(https(z.url))}" target="_blank" rel="noopener sponsored" aria-label="${esc(z.brand)}에서 ${esc(z.item)} 자세히 보기 (새 창, 외부 링크)">${esc(z.brand)}에서 자세히 보기 ↗</a>` : ''}
+      ${(Array.isArray(z.links) && z.links.length ? z.links : [[z.item, z.url]]).filter(l => https(l[1])).map(l => `<a class="pz-lk" data-wx-go data-wx-place="events-prize" data-wx-product="${wxId(l[1])}" href="${esc(https(l[1]))}" target="_blank" rel="noopener sponsored" aria-label="${esc(z.brand)}에서 ${esc(l[0])} 자세히 보기 (새 창, 외부 링크)">${z.links && z.links.length > 1 ? esc(l[0]) + ' 자세히 보기' : esc(z.brand) + '에서 자세히 보기'} ↗</a>`).join(' ')}
       <div class="pz-dis"><b>제품 협찬 ${esc(z.brandEn || z.brand)}</b> · 이벤트 운영과 추첨은 빡세가 해요.<br>제품 설명은 ${esc(z.brand)} 상세페이지를 참고해 빡세가 정리했어요. 협찬은 당첨 확률과 관계없어요.</div>
     </div></div>`;
 }

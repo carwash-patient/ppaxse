@@ -98,7 +98,7 @@
   async function fill(pagePrefix) {
     const [d, pz] = await Promise.all([data(), prize()]);
     if (!d || !d.products || !d.slots) return;
-    const prizeIdx = pz && pz.pool === 'member' ? idx(pz.url) : null;
+    const prizeIdx = pz && pz.pool === 'member' ? [pz.url].concat((pz.links || []).map(l => l[1])).map(idx).filter(Boolean) : null;   // 경품이 여럿이면 links (2026-12-11)
     document.querySelectorAll('[data-sp]').forEach(slot => {
       const ids = d.slots[slot.dataset.sp] || [];
       if (!ids.length || slot.dataset.spDone) return;
@@ -106,7 +106,7 @@
       ids.forEach(id => {
         const p = d.products[id];
         if (!p) return;
-        const c = card(id, p, pagePrefix + '-' + slot.dataset.sp, !!prizeIdx && idx(p.link) === prizeIdx, d.brand || '위더스');
+        const c = card(id, p, pagePrefix + '-' + slot.dataset.sp, !!prizeIdx && prizeIdx.includes(idx(p.link)), d.brand || '위더스');
         slot.append(c);
         watch(c);
       });

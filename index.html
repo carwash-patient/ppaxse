@@ -303,7 +303,7 @@ header.bar .me .ic{width:24px;height:24px}
     </nav>
 
     <!-- 4. 고정 배너 한 장 -->
-    <a class="banner" href="events.html"><span><small>빡세 이벤트</small><b>한마디 남기고 세차용품 받기</b></span><img src="img/prizes/anytowel-24pack.jpg" alt="" onerror="this.remove()"></a>
+    <a class="banner" href="events.html"><span><small>빡세 이벤트</small><b>한마디 남기고 세차용품 받기</b></span><img id="evBanImg" src="img/prizes/anytowel-24pack.jpg" alt="" onerror="this.remove()"></a>
 
     <!-- 5. 세차 날씨 -->
     <section class="card" aria-label="세차 날씨">
@@ -347,7 +347,7 @@ header.bar .me .ic{width:24px;height:24px}
     <p class="l1">세차하기 전,</p>
     <p class="l2"><span class="b">빡</span><span class="s">세</span><em class="gl" aria-hidden="true"></em></p>
   </div>
-  <a class="sp-ad" id="spAd" href="events.html" onclick="event.stopPropagation()"><span><small>이번 주 빡세 경품</small><b>위더스 애니타월<br>매주 기프티콘 추첨</b></span><img src="img/prizes/anytowel-24pack.jpg" alt=""></a>
+  <a class="sp-ad" id="spAd" href="events.html" onclick="event.stopPropagation()"><span><small>이번 주 빡세 경품</small><b><span id="spAdName">위더스 애니타월</span><br>매주 기프티콘 추첨</b></span><img id="spAdImg" src="img/prizes/anytowel-24pack.jpg" alt=""></a>
   <div class="tap">화면을 누르면 바로 시작해요</div>
 </button>
 </main>
@@ -624,6 +624,16 @@ const POPS = [
   {tag: '세차장 지도', title: '폼건·온수 되는지<br>가기 전에 확인', img: 'img/goods/use-prewash.jpg', cta: '내 주변 세차장 찾기 ›', href: 'map.html', bg: '#173633'},
 ].slice(0, 4);
 let pi = 0, pT = null;
+// 이번 주 경품 사진·이름: data/weekly_prize.json에서 토요일 0시 기준으로 골라 바꿈 (2026-12-11, 매주 손으로 안 고쳐도 됨)
+fetch('data/weekly_prize.json?v=' + new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(new Date())).then(r => r.ok ? r.json() : null).then(j => {
+  const W = (j && j.weeks) || {}, t = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(new Date());
+  const k = Object.keys(W).filter(w => w <= t && Date.parse(t) - Date.parse(w) < 7 * 864e5).sort().pop(), z = k && W[k];
+  if (!z || !/^img\/[\w\-\/]+\.(jpg|png|webp)$/.test(z.image || '')) return;
+  ['evBanImg', 'spAdImg'].forEach(id => { const e = document.getElementById(id); if (e) e.src = z.image; });
+  const n = document.getElementById('spAdName'); if (n) n.textContent = (z.brand || '') + ' ' + (z.short || z.item || '');
+  POPS[0].img = z.image;
+  const s0 = document.querySelector('#popTrack .pop-s .im'); if (s0) s0.style.backgroundImage = `url('${z.image}')`;
+}).catch(() => {});
 function popGo(i) { pi = (i + POPS.length) % POPS.length; $('popTrack').style.transform = `translateX(-${pi * 100}%)`; $('popN').textContent = (pi + 1) + ' / ' + POPS.length; }
 function popOpen() {
   $('popTrack').innerHTML = POPS.map(p => `<a class="pop-s" href="${p.href}"><div class="im" style="background-image:url('${p.img}')"><div class="tx"><small>${p.ad ? 'AD · ' : ''}${p.tag}</small><b>${p.title}</b></div></div><span class="cta" style="background:${p.bg}">${p.cta}</span></a>`).join('');
