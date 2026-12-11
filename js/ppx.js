@@ -352,10 +352,17 @@
     myRef,
     // 내 차 아이콘·모델 바꾸기
     // garage: [{ t: 차종, m: 모델명 }] — 내 차 목록 (2026-12-11, 바꿀 때마다 쌓이던 것 대신 직접 편집)
-    async updateAvatar({ avatar_car, avatar_color, car_model, garage }) {
+    // nickname·skill (2026-12-11 이용자 의견): 내 정보에서 닉네임·세차 실력도 바꿈. 안 넘기면 그대로
+    async updateAvatar({ avatar_car, avatar_color, car_model, garage, nickname, skill }) {
       const me = await PPX.me();
       if (!me) throw new Error('로그인이 필요해요');
       const row = { avatar_car: avatar_car || null, avatar_color: avatar_color || null, car_model: (car_model || '').trim().slice(0, 40) || null };
+      if (typeof nickname === 'string') {
+        const n = nickname.trim().replace(/\s+/g, ' ').slice(0, 20);
+        if (!n) throw new Error('닉네임을 입력해 주세요');
+        row.nickname = n;
+      }
+      if (['beginner', 'mid', 'pro', 'maniac'].includes(skill)) row.skill = skill;
       if (Array.isArray(garage)) {
         const g = garage.filter(x => x && x.t).slice(0, 8);
         row.cars = g.map(x => x.t);
