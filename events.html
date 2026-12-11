@@ -96,6 +96,15 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .tr .th{width:58px;height:58px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(181,201,95,.195)}
 .tr .th img{width:100%;height:100%;object-fit:cover;border-radius:14px}
 .thead{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.thead>div:not(.credit){flex:1;min-width:0}
+.mapbtn{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:inherit;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer;vertical-align:1px}
+.mpop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.mpop .mp{width:100%;max-width:560px;background:var(--card);color:inherit;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.mpop{align-items:center}.mpop .mp{border-radius:18px}}
+.mpop .mh{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}.mpop .mh b{flex:1;font-size:15px;line-height:1.4}.mpop .mh small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.mpop .mx{border:0;background:none;color:inherit;font-size:22px;line-height:1;padding:2px 6px;cursor:pointer}
+.mpop .mbox{height:min(52vh,380px);border-radius:12px;overflow:hidden;background:rgba(127,127,127,.12);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--muted);padding:0}
+.mpop .mbox>div{width:100%;height:100%}
+.mpop .mlink{display:block;text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:inherit}
 .credit{flex-basis:100%;font-size:11.5px;color:var(--muted);line-height:1.55;border-top:1px solid var(--line);padding-top:8px}.credit a{color:inherit}
 .tpic{width:92px;height:92px;flex:none;border-radius:14px;object-fit:cover;border:1px solid var(--line);cursor:zoom-in;transition:all .2s}
 .thead.big{flex-direction:column;align-items:stretch}.thead.big .tpic{width:100%;height:auto;cursor:zoom-out}
@@ -587,6 +596,50 @@ function dBadge(x) {
 }
 const dPeriod = x => `${md(x.startsOn)}(${wk(x.startsOn)}) ~ ${x.ongoing ? '상시' : md(x.endsOn) + '(' + wk(x.endsOn) + ')'}`;
 const dWhere = x => `<span class="rt">${x.mobile ? '출장' : '매장'}</span>${esc((x.regions || []).join(', '))}`;
+// 매장 위치 지도 팝업 (2026-12-11 대표 요청): 지도 페이지로 이동하지 않고 그 자리에서 네이버 지도를 띄움. 매장 주소(addr)가 있는 매장 행사만
+const dAddr = x => !x.mobile && typeof x.addr === 'string' && x.addr.length > 4 && x.addr.length <= 120 ? x.addr : '';
+let nmapP = null;
+function loadNmap() {
+  if(window.naver && naver.maps && naver.maps.Service) return Promise.resolve();
+  if(nmapP) return nmapP;
+  nmapP = new Promise((ok, no) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=ts4h2dbzz2&submodules=geocoder';
+    sc.onload = () => { let n = 0; const t = setInterval(() => { if(window.naver && naver.maps && naver.maps.Service) { clearInterval(t); ok(); } else if(++n > 40) { clearInterval(t); no(); } }, 100); };
+    sc.onerror = no;
+    document.head.appendChild(sc);
+  });
+  nmapP.catch(() => { nmapP = null; });
+  return nmapP;
+}
+function mapPop(x) {
+  const addr = dAddr(x); if(!addr) return;
+  const nlink = 'https://map.naver.com/p/search/' + encodeURIComponent(addr);
+  const w = document.createElement('div');
+  w.className = 'mpop';
+  w.innerHTML = `<div class="mp" role="dialog" aria-label="매장 위치"><div class="mh"><b>${esc(x.merchant)}<small>${esc(addr)}</small></b><button class="mx" aria-label="닫기">×</button></div>
+    <div class="mbox"><span>지도를 불러오는 중…</span></div>
+    <a class="mlink" href="${nlink}" target="_blank" rel="noopener noreferrer">네이버지도에서 크게 보기·길찾기 ↗</a></div>`;
+  const close = () => { w.remove(); document.removeEventListener('keydown', esc1); };
+  const esc1 = e => { if(e.key === 'Escape') close(); };
+  w.addEventListener('click', e => { if(e.target === w || e.target.closest('.mx')) close(); });
+  document.addEventListener('keydown', esc1);
+  document.body.appendChild(w);
+  const box = w.querySelector('.mbox');
+  const fail = () => { if(box.isConnected) box.innerHTML = '<span>지도를 불러오지 못했어요<br>아래 네이버지도 링크로 확인해 주세요</span>'; };
+  loadNmap().then(() => {
+    naver.maps.Service.geocode({ query: addr }, (st, res) => {
+      const a = st === naver.maps.Service.Status.OK && res && res.v2 && res.v2.addresses && res.v2.addresses[0];
+      if(!a || !box.isConnected) return fail();
+      const pos = new naver.maps.LatLng(+a.y, +a.x);
+      box.innerHTML = '<div></div>';
+      const m = new naver.maps.Map(box.firstChild, { center: pos, zoom: 16, zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT } });
+      new naver.maps.Marker({ position: pos, map: m });
+      // 상세 주소(층·호수)가 붙은 주소는 네이버지도 검색에서 안 잡힐 수 있어 찾은 도로명 주소로 링크를 바꿈
+      const ln = w.querySelector('.mlink'); if(ln && a.roadAddress) ln.href = 'https://map.naver.com/p/search/' + encodeURIComponent(a.roadAddress);
+    });
+  }, fail);
+}
 // 할인 사진 (2026-12-09 대표 요청): 행사 원문(업체 인스타 게시물)의 사진을 data/trials-img/deal-<행사ID>(-s).jpg 로 받아 둠. 없으면 사진 칸을 지움
 const dimg = x => /^[a-z0-9]+$/.test(x.id || '') ? 'data/trials-img/deal-' + x.id : '';
 const noImg = "this.closest('.th').remove()";
@@ -665,21 +718,26 @@ function renderDeal(id) {
     <div class="box thead">${im ? `<img class="tpic dimgx" src="${im}.jpg" alt="${esc(x.title)}" title="눌러서 크게 보기" onerror="${noBig}">` : ''}<div><div class="dim">${esc(x.merchant)} · ${esc(x.category)}</div>
       <div style="font-size:18px;font-weight:900;line-height:1.4;margin-top:4px">${esc(x.title)}</div>
       <div class="bn" style="font-size:14px;font-weight:700;color:#A85A16;margin-top:6px">${esc(x.benefit)}</div>${im ? `<div class="dim dimgx" style="font-size:11px;margin-top:4px">사진 눌러서 크게 보기</div>` : ''}</div>
-      ${im ? `<div class="credit dimgx">📷 사진 출처: <b>${esc(x.merchant)}</b> 공식 인스타그램 게시물${src ? ` · <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">원래 게시물</a>` : ''}<br>업체 동의를 받아 소개해요</div>` : ''}</div>
-    ${book ? `<a class="btn" href="${esc(book)}" target="_blank" rel="noopener noreferrer">예약·문의하기 ↗</a>` : tel ? `<a class="btn" href="${esc(tel)}">📞 전화로 예약·문의 ${telText(tel)}</a>` : ''}
+      ${im ? `<div class="credit dimgx">📷 사진 출처: <b>${esc(x.merchant)}</b> ${src ? `공식 게시물 · <a href="${esc(src)}" target="_blank" rel="noopener noreferrer" data-c="post">원래 게시물</a>` : '· 업체 제공 홍보 사진'}<br>업체 동의를 받아 소개해요</div>` : ''}</div>
+    ${book ? `<a class="btn" href="${esc(book)}" target="_blank" rel="noopener noreferrer" data-c="apply">예약·문의하기 ↗</a>` : tel ? `<a class="btn" href="${esc(tel)}" data-c="apply">📞 전화로 예약·문의 ${telText(tel)}</a>` : ''}
     <div class="info" style="margin-top:12px">
       ${row('기간', dPeriod(x) + ' ' + dBadge(x))}
-      ${row('지역', dWhere(x))}
+      ${row('지역', dWhere(x) + (dAddr(x) ? '<button class="mapbtn" type="button">🗺️ 지도</button>' : ''))}
       ${crs ? row('코스·가격', crs) : ''}
       ${row('이용 조건', esc(x.conditions))}
     </div>
     <div class="host">ℹ️ 이 혜택은 <b>${esc(x.merchant)}</b>에서 제공해요. 빡세는 업체가 알려 준 내용을 소개만 하고, <b>최종 가격과 예약은 업체에 확인</b>해 주세요.${(x.courses || []).some(c => !c.confirmedRegular) ? '<br>정상가는 빡세가 확인한 코스에만 표시해요.' : ''}</div>
-    ${src ? `<a class="btn2" href="${esc(src)}" target="_blank" rel="noopener noreferrer">업체 행사 원문 보기 ↗</a>` : ''}
+    ${src ? `<a class="btn2" href="${esc(src)}" target="_blank" rel="noopener noreferrer" data-c="post">업체 행사 원문 보기 ↗</a>` : ''}
     <a class="btn2" href="#deals">할인·혜택 목록으로</a>
     ${DLAW}
     ${delBtn('deal', [x.id], x.title, { title: x.title, merchant: x.merchant, endsOn: x.endsOn, item: x }, '할인·혜택', 'deals')}`;
   const tp = document.querySelector('.tpic');
   if(tp) tp.onclick = () => tp.closest('.thead').classList.toggle('big');
+  // 할인 상세 보기·예약(전화) 버튼·원문 누른 수 세기 (2026-12-11 대표 요청). 체험단과 같은 기록 함수, 이름 앞에 deal-
+  document.querySelectorAll('#content [data-c]').forEach(a => a.addEventListener('click', () => tclick('deal-' + x.id, a.dataset.c)));
+  tclick('deal-' + x.id, 'view');
+  const mb = document.querySelector('#content .mapbtn');
+  if(mb) mb.onclick = () => mapPop(x);
 }
 
 // ===== 운영자 지우기 (2026-12-10) — 운영자 계정에만 버튼이 보임. 지운 것은 운영자 화면 '🗑️ 휴지통'에 7일 보관 후 완전 삭제 =====

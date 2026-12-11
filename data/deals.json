@@ -215,5 +215,41 @@
     "mobile": true,
     "publishedOn": "2026-12-10",
     "status": "published"
+  },
+  {
+    "id": "de29080d1c5",
+    "merchant": "프라자스팀세차장",
+    "title": "크리스마스·새해 프리미엄 세차 특별 할인",
+    "benefit": "프리미엄세차 + 유막제거·발수코팅 + 고급 물왁스 세트 전 차종 130,000원 (특대형·카니발 2만 원 추가)",
+    "conditions": "2027년 1월 31일까지",
+    "category": "손세차",
+    "endsOn": "2027-01-31",
+    "addr": "서울 송파구 충민로 66 테크노관 지하3층 S21",
+    "contactUrl": "tel:07075855335",
+    "courses": [
+      {
+        "name": "크리스마스·신년 프리미엄 세트 (전 차종)",
+        "sale": 130000,
+        "description": "프리미엄세차 + 유막제거·발수코팅 + 고급 물왁스 · 업체 안내 평소 가격 17만~22만 원"
+      },
+      {
+        "name": "크리스마스·신년 프리미엄 세트 (특대형·카니발)",
+        "sale": 150000,
+        "description": "전 차종 가격에 2만 원 추가"
+      }
+    ],
+    "startsOn": "2026-12-12",
+    "ongoing": false,
+    "regionType": "매장",
+    "regions": [
+      "서울 송파구 문정동"
+    ],
+    "regionGroups": [
+      "서울"
+    ],
+    "mobile": false,
+    "publishedOn": "2026-12-11",
+    "updatedOn": "2026-12-11",
+    "status": "published"
   }
 ]
