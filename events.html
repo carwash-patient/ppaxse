@@ -569,19 +569,22 @@ const dealUrl = u => /^https?:\/\/[^\s"'<>\\]+$/.test(u || '') ? u : '';
 const dealTel = u => /^tel:0\d{8,10}$/.test(u || '') ? u : '';   // 전화 예약만 받는 업체 (2026-12-04)
 const telText = u => { const d = u.slice(4); return d.length === 11 ? d.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : d.startsWith('02') ? d.replace(/(02)(\d{3,4})(\d{4})/, '$1-$2-$3') : d.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3'); };
 const DEAL_MAIL = 'ppaxse@gmail.com', DEAL_SUBJECT = '[빡세 할인혜택 신청] ';
-const DEAL_FORM = `업체명:
-업종: (셀프세차/손세차/노터치/자동세차/디테일링샵/정비·기타)
-행사명:
-지역구분: 매장 / 출장
-지역: 예) 인천 서구, 경기 부천시
-시작일: YYYY-MM-DD
-종료일: YYYY-MM-DD 또는 상시
-혜택:
-코스: 이름 | 정상가 | 행사가 | 구성
-이용 조건: 예약 여부, 차종별 추가금 등
-공식 예약·문의 링크:
-행사 원문 링크: (선택)
-홈페이지 게시 동의: 예 / 아니오`;
+const DEAL_FORM = `*업체명 :
+*업종 : (셀프세차 / 손세차 / 노터치 / 디테일링샵 / 자동세차 등)
+*행사명 :
+*지역구분 : 매장 / 출장
+*지역 : 예)인천 서구, 경기 부천시
+*상세주소 :
+*시작일 : YYYY-MM-DD
+*종료일 : YYYY-MM-DD 또는 상시
+※상시는 등록일로부터 1개월 단위로 연장됩니다.(이벤트가 종료되면 꼭 말씀해주세요.)
+※행사 관련 이미지도 메일과 함께 보내주시면 같이 등록해드립니다.
+혜택 :
+코스 : 코스이름ㅣ정상가ㅣ행사가ㅣ구성
+*예약 방법 : 예)전화번호, 예약링크 등
+홈페이지 게시 동의 : 예
+
+'*'는 필수`;
 function dealLive(x) {
   const t = today();
   if(!x || !x.id || !x.title || !x.merchant || x.status !== 'published' || !x.startsOn || x.startsOn > t) return false;
