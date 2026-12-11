@@ -321,6 +321,8 @@ TAIL = f"""
 {P} .bm,{P} .logo-icon{{background:#14302C;color:#6FDCCD}}
 {P} .logo-text,{P} .top .brand,{P} header.bar .brand{{color:#E6EFEC}}
 {P} .logo-text em,{P} .brand em{{color:#E8935A}}
+/* 캡슐 줄 끝 » 표시: 밝은 띠 대신 어두운 띠 + 밝은 화살표 (12/12 대표) */
+{P} .chips.more::after,{P} .tabs.more::after{{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%237FDCCF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(15,23,22,0),#0F1716 45%)!important}}
 /* 아래 메뉴 */
 {P} .bottom-nav,{P} .bnav{{background:#121B19;border-top:1px solid #26332F}}
 {P} .nav-item,{P} nav.bnav a{{color:rgba(214,228,224,.55)}}
@@ -335,6 +337,16 @@ FIX = {
 {P} .wx-cal .d.skip{{background:#3A2A20}}
 {P} .wx-cal .h.su,{P} .wx-cal .su b{{color:#FF8F87}}
 {P} .wx-cal .h.sa,{P} .wx-cal .sa b{{color:#86B6FF}}
+""",
+    'goods': f"""
+/* 협찬 브랜드 공식 로고(검은 글씨)가 어두운 바탕에 묻히지 않게 흰 바탕 유지 (12/12 대표) */
+{P} .brand-mark.ci{{background:#FFFFFF;border:1px solid rgba(255,255,255,.2)}}
+{P} .brand-mark.ci img{{filter:none}}
+{P} .tabs.more::after{{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%237FDCCF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(15,23,22,0),#1D2825 45%)!important}}
+""",
+    'events': f"""
+/* 이번 주 경품 카드의 브랜드 로고: 어두운 화면에서 흰 바탕 띠 위에 (12/12 대표) */
+{P} .prize .pz-ci{{background:#FFFFFF;border-radius:8px;padding:4px 8px;height:34px;box-sizing:border-box;filter:none}}
 """,
     'map': f"""
 /* 네이버 지도 그림을 어둡게 (12/10 대표). 네이버 공식 어두운 지도는 지금 열쇠로 '서비스 오류'라, 지도 그림 조각에만 색 뒤집기.

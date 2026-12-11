@@ -61,6 +61,13 @@ html[data-theme=dark] .bigtabs a.on{background:#1D2825;color:#D9DCE3;box-shadow:
 html[data-theme=dark] .bigtabs .cnt{color:#DCA574}
 html[data-theme=dark] .tr{background:var(--card);border:1px solid var(--line);color:inherit}
 html[data-theme=dark] .tr .th{background:rgba(68,77,33,0.195)}
+html[data-theme=dark] .mapbtn{border:1px solid var(--line);background:var(--card);color:inherit}
+html[data-theme=dark] .mpop{background:rgba(48,48,48,0.55)}
+html[data-theme=dark] .mpop .mp{background:var(--card);color:inherit}
+html[data-theme=dark] .mpop .mh small{color:var(--muted)}
+html[data-theme=dark] .mpop .mx{background:none;color:inherit}
+html[data-theme=dark] .mpop .mbox{background:rgba(127,127,127,0.12);color:var(--muted)}
+html[data-theme=dark] .mpop .mlink{color:inherit}
 html[data-theme=dark] .credit{color:var(--muted);border-top:1px solid var(--line)}
 html[data-theme=dark] .credit a{color:inherit}
 html[data-theme=dark] .tpic{border:1px solid var(--line)}
@@ -78,6 +85,7 @@ html[data-theme=dark] .info{background:var(--card);border:1px solid var(--line)}
 html[data-theme=dark] .info .rw{border-bottom:1px solid var(--line)}
 html[data-theme=dark] .info .rw:last-child{border-bottom:none}
 html[data-theme=dark] .info .k{color:var(--muted)}
+html[data-theme=dark] .adel{color:#DC7C74;background:transparent;border:1px dashed rgba(180,35,24,0.45)}
 html[data-theme=dark] .btn2{color:#D9DCE3;border:1px solid var(--line)}
 html[data-theme=dark] .host{background:rgba(89,64,38,0.12);border:1px solid rgba(98,82,65,0.45)}
 html[data-theme=dark] .dsel select{color:#D9DCE3;background:var(--card);border:1px solid var(--line)}
@@ -159,10 +167,15 @@ html[data-theme=dark] header.bar,html[data-theme=dark] .topbar,html[data-theme=d
 html[data-theme=dark] .bm,html[data-theme=dark] .logo-icon{background:#14302C;color:#6FDCCD}
 html[data-theme=dark] .logo-text,html[data-theme=dark] .top .brand,html[data-theme=dark] header.bar .brand{color:#E6EFEC}
 html[data-theme=dark] .logo-text em,html[data-theme=dark] .brand em{color:#E8935A}
+/* 캡슐 줄 끝 » 표시: 밝은 띠 대신 어두운 띠 + 밝은 화살표 (12/12 대표) */
+html[data-theme=dark] .chips.more::after,html[data-theme=dark] .tabs.more::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%237FDCCF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(15,23,22,0),#0F1716 45%)!important}
 /* 아래 메뉴 */
 html[data-theme=dark] .bottom-nav,html[data-theme=dark] .bnav{background:#121B19;border-top:1px solid #26332F}
 html[data-theme=dark] .nav-item,html[data-theme=dark] nav.bnav a{color:rgba(214,228,224,.55)}
 html[data-theme=dark] .nav-item.active,html[data-theme=dark] nav.bnav a.on,html[data-theme=dark] .nav-item.nav-home,html[data-theme=dark] nav.bnav a.home{color:#7FDCCF}
 html[data-theme=dark] .nav-item.active .nav-item-icon,html[data-theme=dark] nav.bnav a.on i{background:#1E3B36}
 
+
+/* 이번 주 경품 카드의 브랜드 로고: 어두운 화면에서 흰 바탕 띠 위에 (12/12 대표) */
+html[data-theme=dark] .prize .pz-ci{background:#FFFFFF;border-radius:8px;padding:4px 8px;height:34px;box-sizing:border-box;filter:none}
 
