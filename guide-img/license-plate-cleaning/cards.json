@@ -1,0 +1,62 @@
+{
+ "slug": "license-plate-cleaning",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "license-plate-cleaning-01.jpg",
+   "kind": "cover",
+   "head": "번호판 닦는 법 — 필름 번호판 상하지 않게, 둘레까지 깔끔하게"
+  },
+  {
+   "file": "license-plate-cleaning-02.jpg",
+   "kind": "section",
+   "head": "번호판 청소 전에 우리 차 번호판부터 보기"
+  },
+  {
+   "file": "license-plate-cleaning-03.jpg",
+   "kind": "section",
+   "head": "번호판 세차 기본 순서 — 셀프세차장에서"
+  },
+  {
+   "file": "license-plate-cleaning-04.jpg",
+   "kind": "section",
+   "head": "고압수는 얼마나 떨어져서 쏴야 할까요"
+  },
+  {
+   "file": "license-plate-cleaning-05.jpg",
+   "kind": "section",
+   "head": "번호판 둘레·볼트·번호판등 닦기"
+  },
+  {
+   "file": "license-plate-cleaning-06.jpg",
+   "kind": "section",
+   "head": "겨울 번호판 — 진흙·눈·염분 자국"
+  },
+  {
+   "file": "license-plate-cleaning-07.jpg",
+   "kind": "section",
+   "head": "번호판, 솔로 문질러도 될까요? — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "license-plate-cleaning-08.jpg",
+   "kind": "section",
+   "head": "번호판에 하지 않는 게 좋은 것"
+  },
+  {
+   "file": "license-plate-cleaning-09.jpg",
+   "kind": "section",
+   "head": "번호판 필름이 들뜨거나 색이 바랬다면"
+  },
+  {
+   "file": "license-plate-cleaning-10.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "license-plate-cleaning-11.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
