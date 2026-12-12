@@ -1178,22 +1178,22 @@ async function loadComments(id) {
     if(activeId !== id) return;
     const allShown = list.length < 20;   // 다 불러왔으면 맨 마지막이 이 세차장의 첫 한마디
     box.innerHTML = (list.length ? list.map((c, i) => `
-      <div class="review-item" data-cid="${c.id}" ${i >= 3 ? 'data-more hidden' : ''}><div class="ri-text" style="color:#262B33">${allShown && i === list.length - 1 ? '<span style="display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:rgba(52,211,153,.16);color:#2E7D4F;font-size:11px;font-weight:900">🏁 첫 한마디</span>' : ''}${esc(c.body)}</div>
-      <div class="ri-date" style="margin:4px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${esc(c.nickname || '익명 세차러')} · ${daysAgo(c.created_at)}</span><button class="cm-flag" type="button" style="background:none;border:0;color:#8a8f98;font-size:12px;padding:6px 2px;cursor:pointer">🚩 신고</button></div>
+      <div class="review-item" data-cid="${c.id}" ${i >= 3 ? 'data-more hidden' : ''}><div class="ri-text" style="color:var(--ocean)">${allShown && i === list.length - 1 ? '<span style="display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:rgba(52,211,153,.16);color:var(--aqua);font-size:11px;font-weight:900">🏁 첫 한마디</span>' : ''}${esc(c.body)}</div>
+      <div class="ri-date" style="margin:4px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${esc(c.nickname || '익명 세차러')} · ${daysAgo(c.created_at)}</span><button class="cm-flag" type="button" style="background:none;border:0;color:var(--muted);font-size:12px;padding:6px 2px;cursor:pointer">🚩 신고</button></div>
       <div class="cm-rep" hidden style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-        <select aria-label="신고 사유" style="flex:1;min-width:0;height:36px;border-radius:8px;border:1px solid #444;background:#1c1f24;color:#262B33;font-size:13px;padding:0 8px">
+        <select aria-label="신고 사유" style="flex:1;min-width:0;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--deep2);color:var(--ocean);font-size:13px;padding:0 8px">
           <option value="">신고 사유를 골라 주세요</option><option value="abuse">욕설·비방</option><option value="spam">광고·도배</option><option value="privacy">개인정보 노출</option><option value="author">이 작성자 신고 (반복·악성)</option><option value="other">기타</option>
         </select>
-        <button class="cm-send" type="button" style="height:36px;padding:0 12px;border-radius:8px;border:0;background:#ff5a36;color:#262B33;font-size:13px;font-weight:700">보내기</button>
+        <button class="cm-send" type="button" style="height:36px;padding:0 12px;border-radius:8px;border:0;background:#ff5a36;color:#fff;font-size:13px;font-weight:700">보내기</button>
         <div style="flex-basis:100%;display:flex;gap:6px">
-          <button class="cm-hide" type="button" style="flex:1;min-height:36px;border-radius:8px;border:1px solid #444;background:none;color:#3D434C;font-size:12px">🙈 이 사람 글 숨기기</button>
-          <button class="cm-hides" type="button" style="min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #444;background:none;color:#8a8f98;font-size:12px">숨긴 작성자</button>
+          <button class="cm-hide" type="button" style="flex:1;min-height:36px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--foam);font-size:12px">🙈 이 사람 글 숨기기</button>
+          <button class="cm-hides" type="button" style="min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted);font-size:12px">숨긴 작성자</button>
         </div>
       </div></div>`).join('')
       : '')
-      + (PPX.hasHides() ? '<button class="cm-hides-all" type="button" style="background:none;border:0;color:#8a8f98;font-size:12px;padding:6px 0;cursor:pointer;text-decoration:underline">🙈 숨긴 작성자 보기</button>' : '')
-      + '<div class="cm-hidebox" style="color:#3D434C"></div>'
-      + (list.length > 3 ? `<button class="cm-more" type="button" style="width:100%;min-height:44px;margin:4px 0 8px;border-radius:10px;border:1px solid rgba(38,43,51,.096);background:rgba(38,43,51,.028);color:#3D434C;font-size:13px">한마디 ${list.length - 3}개 더 보기${allShown ? '' : '+'}</button>` : '')
+      + (PPX.hasHides() ? '<button class="cm-hides-all" type="button" style="background:none;border:0;color:var(--muted);font-size:12px;padding:6px 0;cursor:pointer;text-decoration:underline">🙈 숨긴 작성자 보기</button>' : '')
+      + '<div class="cm-hidebox" style="color:var(--foam)"></div>'
+      + (list.length > 3 ? `<button class="cm-more" type="button" style="width:100%;min-height:44px;margin:4px 0 8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--foam);font-size:13px">한마디 ${list.length - 3}개 더 보기${allShown ? '' : '+'}</button>` : '')
       + talkCta(id, list.length > 0);
     const more = box.querySelector('.cm-more');
     if(more) more.onclick = () => { box.querySelectorAll('[data-more]').forEach(el => el.hidden = false); more.remove(); };
