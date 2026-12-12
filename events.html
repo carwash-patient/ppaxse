@@ -323,11 +323,12 @@ function prizeBox() {
   const https = u => /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : '';
   const img = u => /^img\/[\w\-\/]+\.(jpg|png|webp)$/.test(u || '') ? u : '';
   const who = z.pool === 'member' ? '회원 추첨' : '누구나 추첨';
+  // 회원 경품 회차엔 비회원 기프티콘 추첨도 같이 있다는 걸 괄호로 알림 (대표 2026-12-12, 2명만 뽑는 걸로 오해 방지)
   return `<div class="box prize">
     <div class="pz-hd"><span class="pz-lb">이번 주 경품</span>${img(z.logo) ? `<img class="pz-ci" src="${img(z.logo)}" alt="${esc(z.brandEn || z.brand)} 로고" width="126" height="26">` : ''}</div>
     ${img(z.image) ? `<img class="pz-img" src="${img(z.image)}" alt="${esc(z.imageAlt || z.item)}" width="720" height="795" loading="lazy">` : ''}
     <div class="pz-bd">
-      <div class="pz-name">${esc(z.item)}<small>${who} ${z.count || ''}명 · ${esc(z.unit || '')}</small></div>
+      <div class="pz-name">${esc(z.item)}<small>${who} ${z.count || ''}명 · ${esc(z.unit || '')}${z.pool === 'member' ? ` (비회원 ${(st && st.winners_all) || 2}명 기프티콘)` : ''}</small></div>
       ${z.intro ? `<p class="pz-intro">${esc(z.intro)}</p>` : ''}
       ${(z.points || []).length ? `<ul class="pz-pts">${z.points.map(p => `<li><b>${esc(p[0])}</b>${esc(p[1] || '')}</li>`).join('')}</ul>` : ''}
       ${z.care ? `<div class="pz-care">🧺 ${esc(z.care)}</div>` : ''}
