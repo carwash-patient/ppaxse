@@ -1,0 +1,57 @@
+{
+ "slug": "headliner-cleaning",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "headliner-cleaning-01.jpg",
+   "kind": "cover",
+   "head": "차 천장(헤드라이너) 얼룩 닦는 법 — 천장이 처지지 않게"
+  },
+  {
+   "file": "headliner-cleaning-02.jpg",
+   "kind": "section",
+   "head": "차 천장이 처지는 이유부터 알아 두기"
+  },
+  {
+   "file": "headliner-cleaning-03.jpg",
+   "kind": "section",
+   "head": "차량 천장 청소 전에 확인할 것"
+  },
+  {
+   "file": "headliner-cleaning-04.jpg",
+   "kind": "section",
+   "head": "헤드라이너 청소 기본 순서"
+  },
+  {
+   "file": "headliner-cleaning-05.jpg",
+   "kind": "section",
+   "head": "차 천장 얼룩별 요령 — 손때·음료·담배 얼룩"
+  },
+  {
+   "file": "headliner-cleaning-06.jpg",
+   "kind": "section",
+   "head": "스팀·청소기, 천장에 써도 될까요? — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "headliner-cleaning-07.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "headliner-cleaning-08.jpg",
+   "kind": "section",
+   "head": "맡기는 게 나은 경우"
+  },
+  {
+   "file": "headliner-cleaning-09.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "headliner-cleaning-10.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
