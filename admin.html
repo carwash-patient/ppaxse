@@ -217,10 +217,13 @@ function infoText(k, v) {
   if(k === 'svc') return (v || []).map(x => SVC[x] || x).join(' · ') || '없음';
   if(k === 'bays') return v + '칸';
   if(k === 'pw') return Number(v).toLocaleString() + '원';
-  if(k === 'pm') return v + '분';
+  if(k === 'pm') return pmText(v);
   if(typeof v === 'boolean') return facText(v);
   return String(v);
 }
+// 기본 시간: 숫자만 쓰면 분(숫자로 저장), '3분 9초'처럼 쓰면 글 그대로 (대표 2026-12-12)
+const pmVal = v => { const t = String(v ?? '').trim().slice(0, 20); return !t ? null : /^\d+$/.test(t) ? (+t > 0 ? +t : null) : t; };
+const pmText = v => /^\d+$/.test(String(v)) ? v + '분' : String(v);
 const INFO_LABEL = { pay:'결제', svc:'서비스', bays:'세차 칸', pw:'기본 요금', pm:'기본 시간', height:'높이 제한' };
 FIELDS.forEach(f => { INFO_LABEL[f.k] = f.l; });
 // 제보한 사람: 닉네임, 없으면 가입 안 한 기기 번호 앞자리
@@ -645,7 +648,7 @@ function infoEd(k, v) {
     return `<div class="tchips">${Object.entries(opts).map(([x, l]) => `<label><input type="checkbox" data-iv-multi value="${esc(x)}" ${on.includes(x) ? 'checked' : ''}>${esc(l)}</label>`).join('')}</div>`;
   }
   if(isInfoBool(k) || typeof v === 'boolean') return facEd('data-iv', v ?? null);
-  const num = ['bays', 'pw', 'pm'].includes(k);
+  const num = ['bays', 'pw'].includes(k);
   return `<input class="ded" data-iv value="${esc(v ?? '')}" ${num ? 'inputmode="numeric" maxlength="6"' : 'maxlength="30"'}>`;
 }
 // 고친 칸 값 읽기 (null = 비움/모름)
@@ -657,7 +660,8 @@ function readInfoEd(row, k) {
   if(el.tagName === 'SELECT') return el.value === 'null' ? null : el.value === 'true';
   const raw = el.value.trim();
   if(!raw) return null;
-  if(['bays', 'pw', 'pm'].includes(k)) { const n = parseInt(raw.replace(/[^0-9]/g, ''), 10); return n > 0 ? n : null; }
+  if(k === 'pm') return pmVal(raw);
+  if(['bays', 'pw'].includes(k)) { const n = parseInt(raw.replace(/[^0-9]/g, ''), 10); return n > 0 ? n : null; }
   return raw.slice(0, 30);
 }
 // '다른 칸도 고치기': 이용자가 건드리지 않은 칸 (지금 값이 들어 있음, 바꾼 칸만 저장)
@@ -1363,7 +1367,7 @@ function cardEdit(it) {
       <div class="f-row">
         <div class="f" data-grp="self"><label>세차 칸 수</label><input data-info-in="bays" value="${esc((it.info||{}).bays ?? '')}" inputmode="numeric" maxlength="2"></div>
         <div class="f" data-grp="self"><label>기본 요금(원)</label><input data-info-in="pw" value="${esc((it.info||{}).pw ?? '')}" inputmode="numeric" maxlength="6"></div>
-        <div class="f" data-grp="self"><label>기본 시간(분)</label><input data-info-in="pm" value="${esc((it.info||{}).pm ?? '')}" inputmode="numeric" maxlength="3"></div>
+        <div class="f" data-grp="self"><label>기본 시간</label><input data-info-in="pm" value="${esc((it.info||{}).pm ?? '')}" maxlength="20" placeholder="예: 5 또는 3분 9초"></div>
         <div class="f" data-grp="auto"><label>높이 제한</label><input data-info-in="height" value="${esc((it.info||{}).height ?? '')}" maxlength="10"></div>
       </div>
       <div class="f"><label>요금 (짧게 · 지도에 한 줄로 보임)</label><input data-k="price" value="${esc(it.price||'')}" maxlength="200"></div>
@@ -1687,6 +1691,7 @@ function readFields(card) {
       const k = el.dataset.infoIn, raw = el.value.trim();
       if(!raw) { delete info[k]; return; }
       if(k === 'height') info[k] = raw.slice(0, 10);
+      else if(k === 'pm') { const v = pmVal(raw); if(v === null) delete info[k]; else info[k] = v; }
       else { const n = parseInt(raw.replace(/[^0-9]/g, ''), 10); if(n > 0) info[k] = n; else delete info[k]; }
     });
     ['pay','svc'].forEach(k => {

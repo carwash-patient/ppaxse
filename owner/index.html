@@ -160,7 +160,7 @@ textarea:focus,.in:focus{border-color:var(--gold)}
       <div class="lbl">세차 칸 수</div>
       <div class="nums"><input class="in" id="bays" inputmode="numeric" maxlength="2" placeholder="6">칸</div>
       <div class="lbl">기본 요금</div>
-      <div class="nums"><input class="in" id="pw" inputmode="numeric" maxlength="6" placeholder="3000">원 /<input class="in" id="pm" inputmode="numeric" maxlength="3" placeholder="5" style="width:72px">분</div>
+      <div class="nums"><input class="in" id="pw" inputmode="numeric" maxlength="6" placeholder="3000">원 /<input class="in" id="pm" maxlength="20" placeholder="5분" style="width:104px"></div>
     </div>
     <div class="q" id="gAuto">
       <h2>자동·노터치 <small>(아는 것만)</small></h2>
@@ -235,6 +235,9 @@ document.querySelectorAll('[data-go="home"]').forEach(b => b.onclick = () => { s
 const typesOf = p => (p.types && p.types.length) ? p.types : [p.type];
 const facVal = (p, f) => f.col ? (p[f.k] ?? null) : ((p.info || {})[f.k] ?? null);
 const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+// 기본 시간: 숫자만 쓰면 분(숫자로 저장), '3분 9초'처럼 쓰면 글 그대로 (대표 2026-12-12)
+const pmVal = v => { const t = String(v ?? '').trim().slice(0, 20); return !t ? null : /^\d+$/.test(t) ? (+t > 0 ? +t : null) : t; };
+const pmText = v => /^\d+$/.test(String(v)) ? v + '분' : String(v);
 const numOrNull = v => { const n = parseInt(String(v).replace(/[^0-9]/g, ''), 10); return Number.isFinite(n) && n > 0 ? n : null; };
 const ORDER = Object.keys(TYPE);
 
@@ -350,7 +353,7 @@ function buildSuggest(p) {
   if(!sameSet(form.pay, curInfo.pay || [])) info.pay = [...form.pay];
   if(g.has('hand') && !sameSet(form.svc, curInfo.svc || [])) info.svc = [...form.svc];
   if(g.has('self')) ['bays','pw','pm'].forEach(k => {
-    const n = numOrNull($(k).value);
+    const n = k === 'pm' ? pmVal($(k).value) : numOrNull($(k).value);
     if(n !== null && n !== (curInfo[k] ?? null)) info[k] = n;
   });
   const h = $('height').value.trim();

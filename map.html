@@ -968,10 +968,13 @@ function daysAgo(iso) {
   return d <= 0 ? '오늘' : d === 1 ? '어제' : d < 30 ? `${d}일 전` : d < 365 ? `${Math.floor(d/30)}달 전` : `${Math.floor(d/365)}년 전`;
 }
 
+// 기본 시간: 숫자만 쓰면 분(숫자로 저장), '3분 9초'처럼 쓰면 글 그대로 (대표 2026-12-12)
+const pmVal = v => { const t = String(v ?? '').trim().slice(0, 20); return !t ? null : /^\d+$/.test(t) ? (+t > 0 ? +t : null) : t; };
+const pmText = v => /^\d+$/.test(String(v)) ? v + '분' : String(v);
 // 요금 글: 셀프는 '기본 3,000원 · 5분', 아니면 적힌 글 그대로
 function priceText(p) {
   const i = p.info || {};
-  if(i.pw) return `기본 ${Number(i.pw).toLocaleString()}원${i.pm ? ' · ' + i.pm + '분' : ''}`;
+  if(i.pw) return `기본 ${Number(i.pw).toLocaleString()}원${i.pm ? ' · ' + pmText(i.pm) : ''}`;
   return p.price || '';
 }
 
@@ -1703,7 +1706,7 @@ function renderReportForm() {
     ${g.has('self') ? `
     <div class="af-group">🚿 셀프세차</div>
     <div class="rf-row"><div class="rf-name">세차 칸 수</div><div class="rf-num">${input('bays','예: 6','inputmode="numeric" maxlength="2"')}칸</div></div>
-    <div class="rf-row"><div class="rf-name">기본 요금</div><div class="rf-num">${input('pw','3000','inputmode="numeric" maxlength="6"')}원 / ${input('pm','5','inputmode="numeric" maxlength="3" style="width:64px"')}분</div></div>` : ''}
+    <div class="rf-row"><div class="rf-name">기본 요금</div><div class="rf-num">${input('pw','3000','inputmode="numeric" maxlength="6"')}원 / ${input('pm','5분','maxlength="20" style="width:96px"')}</div></div>` : ''}
 
     ${g.has('auto') ? `
     <div class="af-group">💦 노터치 · 자동세차</div>
@@ -1814,7 +1817,7 @@ async function submitReport() {
   if(!sameSet(reportForm.pay, cur.pay || [])) info.pay = [...reportForm.pay];
   if(g.has('hand') && !sameSet(reportForm.svc, cur.svc || [])) info.svc = [...reportForm.svc];
   [['bays', g.has('self')], ['pw', g.has('self')], ['pm', g.has('self')]].forEach(([k, on]) => {
-    const n = numOrNull(reportForm[k]);
+    const n = k === 'pm' ? pmVal(reportForm[k]) : numOrNull(reportForm[k]);
     if(on && n !== null && n !== (cur[k] ?? null)) info[k] = n;
   });
   if(g.has('auto') && reportForm.height && reportForm.height !== (cur.height || '')) info.height = reportForm.height.slice(0, 10);
