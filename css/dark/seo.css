@@ -168,6 +168,7 @@ html[data-theme=dark] .ww-day.skip .ww-ic,html[data-theme=dark] .ww-legend .wl.s
 html[data-theme=dark] .ww-day.rain .ww-ic,html[data-theme=dark] .ww-legend .wl.rain{color:#9BA6BB}
 html[data-theme=dark] .ww-day.cold .ww-ic,html[data-theme=dark] .ww-legend .wl.cold{color:#749CDC}
 html[data-theme=dark] .ww-title .wt-ic{color:#DCB974}
+html[data-theme=dark] .ww-dh .wd-ic{color:#9BA6BB}
 html[data-theme=dark] .ww-day.good .ww-t{color:#C8DC74}
 html[data-theme=dark] .ww-p{color:var(--ww-muted)}
 html[data-theme=dark] .ww-msg{color:var(--ww-muted)}

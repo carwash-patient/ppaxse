@@ -31,6 +31,9 @@
     눈: sv('<path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>'),
     얼음: sv('<path d="M2 12h10M9 4v16M3 9l3 3-3 3M12 6 9 9 6 6M6 18l3-3 1.5 1.5"/><path d="M20 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>')
   };
+  // 강수확률 앞 작은 우산, 미세먼지 제목 바람 (2026-12-13 대표: 남은 이모지도 선 아이콘으로)
+  const UM = ICO.비.replace('class="wi"', 'class="wi wp"');
+  ICO.먼지 = sv('<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>');
   // 범례 한 줄 (홈·지역 페이지 공통)
   const legend = () => [['추천', '추천: 4일 안에 비 없음', 'good'], ['보통', '보통: 4일 뒤 비', 'soso'], ['비추', '비추: 1~3일 뒤 비', 'skip'], ['비', '비·눈', 'rain'], ['얼음', '영하 5도 이하', 'cold']]
     .map(([k, l, c]) => '<span class="wl ' + c + '">' + ICO[k] + ' ' + l + '</span>').join('');
@@ -39,15 +42,15 @@
     const P = d.precipitation_probability_max, M = d.precipitation_sum;
     const p = P[i] ?? 0, n = d.time.length;
     if (isRain(p, M[i] ?? 0)) return snowCode(d.weather_code[i])
-      ? { k: 'rain', icon: '❄️', t: '눈', s: '☂ ' + p + '%' }
-      : { k: 'rain', icon: '☔', t: '비', s: '☂ ' + p + '%' };
-    if (d.temperature_2m_min[i] <= -5) return { k: 'cold', icon: '🥶', t: '얼음', s: '☂ ' + p + '%' };
+      ? { k: 'rain', icon: '❄️', t: '눈', s: UM + p + '%' }
+      : { k: 'rain', icon: '☔', t: '비', s: UM + p + '%' };
+    if (d.temperature_2m_min[i] <= -5) return { k: 'cold', icon: '🥶', t: '얼음', s: UM + p + '%' };
     let gap = 0;
     for (let k = i + 1; k <= Math.min(i + WIN, n - 1); k++) if (isRain(P[k] ?? 0, M[k] ?? 0)) { gap = k - i; break; }
     if (gap && gap <= 3) return { k: 'skip', icon: '🙅', t: '비추', s: '비 ' + gap + '일 뒤', gap };
     if (gap) return { k: 'soso', icon: '⛅', t: '보통', s: '비 ' + gap + '일 뒤', gap };
-    if (i + WIN > n - 1) return { k: 'clear', icon: '☀️', t: '맑음', s: '☂ ' + p + '%' };
-    return { k: 'good', icon: '✨', t: '추천', s: '☂ ' + p + '%' };
+    if (i + WIN > n - 1) return { k: 'clear', icon: '☀️', t: '맑음', s: UM + p + '%' };
+    return { k: 'good', icon: '✨', t: '추천', s: UM + p + '%' };
   }
 
   function judge(d, i) { const j = judge0(d, i); j.svg = ICO[j.t] || ''; return j; }

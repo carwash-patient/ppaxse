@@ -88,7 +88,7 @@
         + (x.pm10 ? `<small>미세</small> <b class="${gc(x.pm10)}">${esc(x.pm10)}</b> ` : '')
         + (x.pm25 ? `<small>초미세</small> <b class="${gc(x.pm25)}">${esc(x.pm25)}</b>` : '') + '</div>');
     });
-    dust.innerHTML = out.length ? '<div class="ww-dh">😷 미세먼지 예보 <small>(' + esc(a.region) + ' · 에어코리아)</small></div>' + out.join('') : '';
+    dust.innerHTML = out.length ? '<div class="ww-dh">' + (WW.ICO ? '<span class="wd-ic">' + WW.ICO.먼지 + '</span>' : '😷') + ' 미세먼지 예보 <small>(' + esc(a.region) + ' · 에어코리아)</small></div>' + out.join('') : '';
   }
 
   async function show(r) {

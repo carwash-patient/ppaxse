@@ -40,7 +40,7 @@
 /* 날씨 선 아이콘 (2026-12-13) */
 .ww-ic .wi{width:22px;height:22px;vertical-align:middle}
 .ww-day.good .ww-ic,.ww-legend .wl.good{color:#4F5E12}.ww-day.clear .ww-ic{color:#B07A10}.ww-day.soso .ww-ic,.ww-legend .wl.soso{color:#7A7466}.ww-day.skip .ww-ic,.ww-legend .wl.skip{color:#9A4F12}.ww-day.rain .ww-ic,.ww-legend .wl.rain{color:#5B6B86}.ww-day.cold .ww-ic,.ww-legend .wl.cold{color:#2F6FD6}
-.ww-legend .wl{display:inline-flex;align-items:center;gap:4px}.ww-title .wt-ic{color:#B07A10}.ww-title .wi{vertical-align:-.12em}.ww-legend .wi{width:14px;height:14px}
+.ww-legend .wl{display:inline-flex;align-items:center;gap:4px}.ww-title .wt-ic{color:#B07A10}.ww-p .wp{width:11px;height:11px;vertical-align:-1px;margin-right:1px}.ww-dh .wd-ic{color:#5B6B86}.ww-dh .wi{vertical-align:-.15em}.ww-title .wi{vertical-align:-.12em}.ww-legend .wi{width:14px;height:14px}
 .ww-t{font-size:10px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden}
 .ww-day.good .ww-t{color:#4F5E12}
 .ww-p{font-size:9.5px;color:var(--ww-muted);margin-top:1px;white-space:nowrap;letter-spacing:-.7px}
