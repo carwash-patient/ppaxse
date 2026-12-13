@@ -19,7 +19,23 @@
   const isRain = (p, mm) => p >= 50 || (mm >= 3 && p >= 30);
   const snowCode = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
 
-  function judge(d, i) {
+
+  // 날씨 선 아이콘 (2026-12-13 대표: 이모지 → 한 가지 모양의 선 아이콘, lucide 모양). 색은 칸 상태(.good 등)에서 currentColor로
+  const sv = d => '<svg class="wi" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ICO = {
+    추천: sv('<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'),
+    맑음: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
+    보통: sv('<path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.95 12.65a4 4 0 0 0-5.93-4.13"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>'),
+    비추: sv('<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M8 19v1M8 14v1M16 19v1M16 14v1M12 21v1M12 16v1"/>'),
+    비: sv('<path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>'),
+    눈: sv('<path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>'),
+    얼음: sv('<path d="M2 12h10M9 4v16M3 9l3 3-3 3M12 6 9 9 6 6M6 18l3-3 1.5 1.5"/><path d="M20 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>')
+  };
+  // 범례 한 줄 (홈·지역 페이지 공통)
+  const legend = () => [['추천', '추천: 4일 안에 비 없음', 'good'], ['보통', '보통: 4일 뒤 비', 'soso'], ['비추', '비추: 1~3일 뒤 비', 'skip'], ['비', '비·눈', 'rain'], ['얼음', '영하 5도 이하', 'cold']]
+    .map(([k, l, c]) => '<span class="wl ' + c + '">' + ICO[k] + ' ' + l + '</span>').join('');
+
+  function judge0(d, i) {
     const P = d.precipitation_probability_max, M = d.precipitation_sum;
     const p = P[i] ?? 0, n = d.time.length;
     if (isRain(p, M[i] ?? 0)) return snowCode(d.weather_code[i])
@@ -33,6 +49,8 @@
     if (i + WIN > n - 1) return { k: 'clear', icon: '☀️', t: '맑음', s: '☂ ' + p + '%' };
     return { k: 'good', icon: '✨', t: '추천', s: '☂ ' + p + '%' };
   }
+
+  function judge(d, i) { const j = judge0(d, i); j.svg = ICO[j.t] || ''; return j; }
 
   // 오늘 한 줄 요약 (지도·가이드에서 씀)
   function todayLine(d) {
@@ -90,7 +108,7 @@
   }
 
   window.WW = {
-    regions: R, judge, todayLine, shortLine, dustDay, md, nearest, find, load, WD,
+    regions: R, judge, ICO, legend, todayLine, shortLine, dustDay, md, nearest, find, load, WD,
     savedRegion: () => find(get('ppx_ww_region') || '') ,
     saveRegion: (name, viaGps) => { put('ppx_ww_region', name); put('ppx_ww_gps', viaGps ? '1' : ''); },
     viaGps: () => get('ppx_ww_gps') === '1'

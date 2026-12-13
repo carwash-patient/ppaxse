@@ -45,6 +45,13 @@ html[data-theme=dark] .wx-cal .d.rain{background:#151D1B}
 html[data-theme=dark] .wx-cal .d.skip{background:#151D1B}
 html[data-theme=dark] .wx-cal .d.today{border-color:var(--teal)}
 html[data-theme=dark] .wx-leg{color:var(--sub)}
+html[data-theme=dark] .d.good i,html[data-theme=dark] .wl.good,html[data-theme=dark] .em.good{color:#74DCD0}
+html[data-theme=dark] .d.clear i,html[data-theme=dark] .em.clear{color:#C98A12}
+html[data-theme=dark] .d.soso i,html[data-theme=dark] .wl.soso,html[data-theme=dark] .em.soso{color:#9AA4A0}
+html[data-theme=dark] .d.skip i,html[data-theme=dark] .wl.skip,html[data-theme=dark] .em.skip{color:#DC9E74}
+html[data-theme=dark] .d.rain i,html[data-theme=dark] .wl.rain,html[data-theme=dark] .em.rain{color:#9BA6BB}
+html[data-theme=dark] .d.cold i,html[data-theme=dark] .wl.cold,html[data-theme=dark] .em.cold{color:#749CDC}
+html[data-theme=dark] .card h2 .wi{color:#C98A12}
 html[data-theme=dark] .wx-days div{background:#192320;color:var(--sub)}
 html[data-theme=dark] .wx-days div b{color:var(--ink)}
 html[data-theme=dark] .wx-days .good,html[data-theme=dark] .wx-days .clear{background:#161E1C}

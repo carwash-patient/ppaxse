@@ -9,6 +9,9 @@
   if (!window.WW || !WW.regions.length || (box.dataset.region && !WW.find(box.dataset.region))) { if (box.dataset.region) box.hidden = true; return; }
 
   const R = WW.regions, WD = WW.WD;
+  // 범례도 선 아이콘으로 (지역 페이지에 이모지로 적혀 있어도 여기서 바꿈, 2026-12-13)
+  if (WW.ICO) box.querySelectorAll('.ww-title').forEach(e => { if (/^☀/.test(e.textContent)) e.innerHTML = '<span class="wt-ic">' + WW.ICO['맑음'] + '</span> ' + e.innerHTML.replace(/^☀️?\s*/, ''); });
+  if (WW.legend) box.querySelectorAll('.ww-legend').forEach(e => { const t = e.querySelector('.ww-lo') ? e.lastElementChild.outerHTML : ''; e.innerHTML = WW.legend() + t; });
   const $ = id => box.querySelector('#' + id);
   const sido = $('wwSido'), sgg = $('wwSgg'), gps = $('wwGps'), grid = $('wwGrid'), sum = $('wwSum'), dust = $('wwDust'), where = $('wwWhere');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -61,7 +64,7 @@
       if (j.k === 'good' && firstGood < 0) firstGood = i;
       const label = i === 0 ? '오늘' : dt.getDate() === 1 ? (dt.getMonth() + 1) + '/1' : dt.getDate();
       h += `<div class="ww-day ${j.k}${i === 0 ? ' today' : ''}">
-        <div class="ww-date">${label}</div><div class="ww-ic">${j.icon}</div>
+        <div class="ww-date">${label}</div><div class="ww-ic">${j.svg || j.icon}</div>
         <div class="ww-t">${j.t}</div><div class="ww-p">${j.s}</div>
         <div class="ww-tp"><i class="ww-lo">${Math.round(d.temperature_2m_min[i])}</i><span class="sl">/</span><i class="ww-hi">${Math.round(d.temperature_2m_max[i])}</i></div></div>`;
     });
