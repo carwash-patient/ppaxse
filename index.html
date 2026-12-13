@@ -45,6 +45,7 @@ button,input,select{font:inherit;cursor:pointer}
 .brand em{font-style:normal;color:var(--pt)}
 .replay{background:#fff;border:1px solid #A4B7B0;border-radius:999px;padding:5px 10px;color:#36554E;font-size:12px}
 
+body{word-break:keep-all;overflow-wrap:anywhere}   /* 12/13: 한국어 단어가 줄 끝에서 중간에 끊기지 않게 */
 .content{padding:4px 16px 0}
 /* 1. 통합검색창 */
 .search{display:flex;gap:8px}
@@ -71,8 +72,9 @@ button,input,select{font:inherit;cursor:pointer}
 .tile i svg{width:21px;height:21px}
 .tile.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
 .tile.primary i{background:#DFF3ED;color:var(--teal-d)}
-.tile .hot{position:absolute;top:4px;right:4px;background:#F07A2B;color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px}
-.hot.dot{top:8px;right:8px;width:10px;height:10px;padding:0}   /* 이벤트 칸: 숫자 없이 동그라미만 (12/10 대표) */
+.tile .hot{position:absolute;top:4px;right:4px;background:var(--teal-l);color:#0F4A44;font-size:10px;font-weight:700;padding:1px 5px;border-radius:999px}   /* 12/13 대표: 숫자 배지는 조용하게, 주황은 새 소식 점만 */
+.hot.dot{top:8px;right:8px;width:10px;height:10px;padding:0;background:#F07A2B}
+.tile .hot.new{background:#F07A2B;color:#fff}   /* 새로 생긴 공고가 있을 때만 */   /* 이벤트 칸: 숫자 없이 동그라미만 (12/10 대표) */
 
 /* 4. 고정 배너 한 장 */
 .banner{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ban);color:#fff;border-radius:16px;padding:14px 16px;overflow:hidden;position:relative}
@@ -471,7 +473,7 @@ if (/[?&](q|nointro)=/.test(location.search) || (spSeen && !/[?&]intro/.test(loc
 
 // 체험단 모집 수 (실제 데이터)
 // 이벤트 화면 '체험단소식' 숫자와 같은 기준 (2026-12-10 대표): 모집 중인 공고만, 같은 업체·기간·사이트에서 SNS별로 나눈 공고는 1건
-function trialOpenCount(j) {
+function trialOpenKeys(j) {
   const n = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '), d = n.slice(0, 10);
   const ok = u => /^https:\/\/[^\s"'<>]+$/.test(u || '');
   const on = x => { if(x.start && n < (x.start.length > 10 ? x.start : x.start + ' 00:00')) return false;
@@ -479,17 +481,20 @@ function trialOpenCount(j) {
     if(!x.checked) return false; const c = new Date(x.checked.slice(0, 10) + 'T00:00:00Z'); c.setUTCDate(c.getUTCDate() + 3); return c.toISOString().slice(0, 10) >= d; };
   const keys = (j.items || []).filter(x => x && x.id && x.title && x.brand && ok(x.apply) && !x.test && !x.hidden && on(x))
     .map(x => [x.brand, x.start || '', x.end || '', (x.apply.match(/^https:\/\/([^/]+)/) || [])[1] || ''].join('|'));
-  return new Set(keys).size;
+  return [...new Set(keys)];
 }
+const trialOpenCount = j => trialOpenKeys(j).length;
+// 12/13 대표: 마지막으로 본 뒤 새 공고가 생기면 숫자 배지를 주황(새 소식)으로. 본 목록은 이벤트 화면이 이 기기에 적어 둠
+const seenNew = (k, keys) => { let s = null; try { s = JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) {} return !Array.isArray(s) || keys.some(x => !s.includes(x)); };
 fetch('data/trials.json', {cache: 'no-cache'}).then(r => r.json()).then(j => {
-  const n = trialOpenCount(j);
-  if (n) { const b = document.getElementById('trialN'); b.textContent = n + '건'; b.hidden = false; }
+  const ks = trialOpenKeys(j), n = ks.length;
+  if (n) { const b = document.getElementById('trialN'); b.textContent = n + '건'; b.hidden = false; b.classList.toggle('new', seenNew('ppxSeenTr', ks)); }
 }).catch(() => {});
 // 할인·혜택 칸도 지금 볼 수 있는 건수 (이벤트 화면과 같은 기준)
 fetch('data/deals.json', {cache: 'no-cache'}).then(r => r.json()).then(j => {
   const live = x => x && x.id && x.title && x.merchant && x.status === 'published' && x.startsOn && x.startsOn <= today && (x.ongoing ? !!x.reviewThrough && today <= x.reviewThrough : !!x.endsOn && today <= x.endsOn);
-  const n = (Array.isArray(j) ? j : j.items || []).filter(live).length;
-  if (n) { const b = document.getElementById('dealN'); b.textContent = n + '건'; b.hidden = false; }
+  const ks = (Array.isArray(j) ? j : j.items || []).filter(live).map(x => x.id), n = ks.length;
+  if (n) { const b = document.getElementById('dealN'); b.textContent = n + '건'; b.hidden = false; b.classList.toggle('new', seenNew('ppxSeenDl', ks)); }
 }).catch(() => {});
 // 이벤트 칸: 진행 중인 이벤트가 있으면 동그라미만 (매주 응모 이벤트가 열려 있으면 켜짐)
 (async () => { try { const st = window.PPX && PPX.eventStatus && await PPX.eventStatus(); if (st && st.week && st.week_end && st.week_end >= today) document.getElementById('evDot').hidden = false; } catch (_) {} })();
@@ -590,7 +595,7 @@ const PH = [
   {b: '가이드', t: '겨울 세차, 언 차 안전하게 닦는 법', q: '겨울 세차'},
 ];
 let phI = 0, phT;
-const phHTML = x => `<b class="${x.ev ? 'ev' : ''}">${x.b}</b><em>${x.t}</em>`;
+const phHTML = x => (x.b === '검색' ? '' : `<b class="${x.ev ? 'ev' : ''}">${x.b}</b>`) + `<em>${x.t}</em>`;   // 12/13: '검색' 표는 옆 검색 버튼과 겹쳐서 뺌
 function phShow(i, first) {
   const box = $('ph'), old = box.querySelector('span:not(.up)');
   const n = document.createElement('span'); n.innerHTML = phHTML(PH[i]); if (!first) n.className = 'dn';

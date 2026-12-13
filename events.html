@@ -493,8 +493,11 @@ function tclick(id, k) {
     if(P && P.db && v && location.hostname === 'ppaxse.com' && !navigator.webdriver) P.db.rpc('ppx_trial_click', { v, t: id, k }).then(() => {}, () => {});
   } catch(_) {}
 }
+// 12/13 대표: 본 목록을 이 기기에 적어 둠 → 홈 숫자 배지가 새 공고 있을 때만 주황
+const markSeen = (k, keys) => { if(!keys.length) return; try { localStorage.setItem(k, JSON.stringify(keys.slice(0, 300))); } catch(_) {} };
 function renderTrials() {
   document.getElementById('back').hidden = true;
+  markSeen('ppxSeenTr', [...new Set(tlist().filter(x => x.st === 'on').map(gkey))]);
   document.getElementById('ttl').innerHTML = '🎁 <em>이벤트</em>·체험단';
   const all = tlist();
   const regs = [...new Set(all.filter(x => x.type === '방문형').map(tsido).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
@@ -678,6 +681,7 @@ function bindAsk() {
 const DLAW = '<p class="law">혜택 내용은 각 업체가 알려 준 정보예요. <b>최종 가격·예약 가능 여부는 업체에 꼭 확인</b>해 주세요. 차종·오염도에 따라 추가금이 있을 수 있어요.<br>할인·혜택 등록은 무료이고, 지도·검색 순위나 세차장 정보와는 관계없어요. 정보가 다르면 \'의견 보내기\'로 알려 주세요.</p>';
 function renderDeals() {
   document.getElementById('back').hidden = true;
+  markSeen('ppxSeenDl', dlist().map(x => x.id));
   document.getElementById('ttl').innerHTML = '🎁 <em>이벤트</em>·체험단';
   const all = dlist();
   const regions = [...new Set(all.flatMap(x => x.regionGroups || []))].filter(r => r !== '전국').sort((a, b) => a.localeCompare(b, 'ko'));
