@@ -1,0 +1,52 @@
+{
+ "slug": "after-rain-wash",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "after-rain-wash-01.jpg",
+   "kind": "cover",
+   "head": "비 온 다음 날 세차, 해야 할까요? — 빗물 자국과 흙탕물, 언제·어디부터"
+  },
+  {
+   "file": "after-rain-wash-02.jpg",
+   "kind": "section",
+   "head": "비 맞은 차에 빗물 자국이 남는 이유"
+  },
+  {
+   "file": "after-rain-wash-03.jpg",
+   "kind": "section",
+   "head": "비 온 다음 날 세차, 바로 할까요 미룰까요"
+  },
+  {
+   "file": "after-rain-wash-04.jpg",
+   "kind": "section",
+   "head": "비 온 뒤 세차, 어디부터 볼까요"
+  },
+  {
+   "file": "after-rain-wash-05.jpg",
+   "kind": "section",
+   "head": "비 오는 날 세차, 의미 없을까요? — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "after-rain-wash-06.jpg",
+   "kind": "section",
+   "head": "다시 비 소식이 있을 때 할 수 있는 것"
+  },
+  {
+   "file": "after-rain-wash-07.jpg",
+   "kind": "section",
+   "head": "비 온 뒤 하지 않는 게 좋은 것"
+  },
+  {
+   "file": "after-rain-wash-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "after-rain-wash-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
