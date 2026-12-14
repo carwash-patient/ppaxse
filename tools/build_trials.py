@@ -22,7 +22,8 @@ DOMAINS = ('instagram.com', 'getcha.kr', 'naver.com', 'naver.me', 'forms.gle', '
            'xn--o39a04kpnjo4k9hgflp.com', # 가보자체험단
            'ddok.it', 'mrblog.net', 'seoulouba.co.kr', '4blog.net', 'reviewplace.co.kr', 'ringble.co.kr', 'chvu.co.kr',
            'tble.kr', 'cometoplay.kr', 'modublog.co.kr', 'popomon.com', 'storyn.kr', 'dailyview.kr', 'real-review.kr',
-           'noww.kr')                     # 나우체험단 (2026-12-10 대표 허용, 덱스워시 운양점 공고)
+           'noww.kr',                     # 나우체험단 (2026-12-10 대표 허용, 덱스워시 운양점 공고)
+           'modan.kr')                    # 모두의체험단 (2026-12-14 대표 허용, 홍세차장 동작구 공고)
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$')
 ID = re.compile(r'^[a-z0-9][a-z0-9-]{2,60}$')
 
