@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-14",
- "built": "2026-12-14 11:23",
+ "built": "2026-12-14 11:40",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -1112,7 +1112,8 @@
    "apply": "https://modan.kr/campaigns/3422",
    "post": "https://modan.kr/campaigns/3422",
    "source": "모두의체험단 캠페인 페이지",
-   "checked": "2026-12-14"
+   "checked": "2026-12-14",
+   "img": "data/trials-img/hongsecha-dongjak-20261213-blog"
   }
  ]
 }
