@@ -56,6 +56,17 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 
 /* 포인트 교환소 */
 .reward-section{margin-bottom:16px}
+.pl-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 6px 12px}
+.pl-h{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 4px;font-size:12px;font-weight:800;color:var(--muted)}
+.pl-h button{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;text-decoration:underline;padding:6px 0;cursor:pointer}
+.pl-row{display:flex;align-items:center;gap:4px}
+.pl-open{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;padding:6px 10px;color:var(--ocean);text-decoration:none;font-weight:800;font-size:14px;border-radius:10px}
+.pl-open small{font-size:11.5px;font-weight:400;color:var(--muted)}
+.pl-x{flex:none;min-width:56px;min-height:44px;background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.pl-x.on{color:#C2410C}
+.pl-opt{display:flex;gap:8px;align-items:center;padding:12px 10px 0;font-size:13px}
+.pl-opt input{width:18px;height:18px}
+.pl-note{padding:8px 10px 0;font-size:11.5px;color:var(--muted);line-height:1.5}
 .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .section-title{font-family:'Black Han Sans',sans-serif;font-size:17px}
 .section-title em{color:var(--aqua);font-style:normal}
@@ -137,7 +148,7 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .nav-item-label{white-space:nowrap}
 .nav-item.nav-home{color:#0F4A44}.nav-item.nav-home .nav-item-label{font-weight:800}   /* 홈 칸은 늘 진한 채운 집 (12/10 대표) */
 </style><link rel="stylesheet" href="css/teal-light.css?v=s3">
-<script src="js/theme.js?v=20261210e"></script><link rel="stylesheet" href="css/dark/mypage.css?v=20261212a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c">
+<script src="js/theme.js?v=20261210e"></script><link rel="stylesheet" href="css/dark/mypage.css?v=20261214r"><link rel="stylesheet" href="css/dark/common.css?v=20261210c">
 </head>
 <body>
 <div class="bg"></div>
@@ -162,10 +173,11 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261211b"></script>
+<script src="js/ppx.js?v=20261214s"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script>setTimeout(() => { if(window.PPX && PPX.thanks) PPX.thanks(); }, 1500);</script>
 <script src="js/ev.js?v=20261126a"></script>
+<script src="js/ret.js?v=20261215c"></script>
 <script>
 const escHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const skillLabel={beginner:'🌱 세린이',mid:'💨 폼건은 기본이죠',pro:'✨ 디테일링 직접 함',maniac:'🫧 3시간은 기본 아닌가?'};
@@ -210,6 +222,7 @@ async function render() {
       </div>
       ${anon ? evSec + lists : ''}`;
     if(anon) { loadLists(); loadMyEvents(false); }
+    renderPlaces(content.querySelector('.guest-box'));
     return;
   }
 
@@ -257,6 +270,62 @@ async function render() {
   if(wb) wb.onclick = doWithdraw;
   loadLists();
   loadMyEvents(true);
+  renderPlaces(content.querySelector('.profile-card'));
+}
+
+// 저장한 곳 · 최근 본 곳 (2026-12-14 재방문 시험): 로그인 없이도 보임. 이 브라우저에만 저장된 목록
+let plShownLogged = false, plSeq = 0, plOnChange = false, plStopSeen = null;
+async function renderPlaces(after) {
+  if(!window.PPXRet || !after) return;
+  const seq = ++plSeq;   // 늦게 도착한 이전 조회 결과가 새 화면을 덮지 않게
+  if(!plOnChange) { plOnChange = true; PPXRet.onChange(() => renderPlaces(after)); }   // 다른 탭·뒤로가기로 돌아옴
+  let sec = document.getElementById('places');
+  if(!sec) { sec = document.createElement('div'); sec.className = 'req-section'; sec.id = 'places'; after.after(sec); }
+  const v = PPXRet.read();
+  const ids = [...new Set([...v.saved, ...v.recent])];
+  let by = {};
+  if(ids.length && PPX.ready && PPX.placesByIds) { try { (await PPX.placesByIds(ids)).forEach(r => by[r.id] = r); } catch(e) { by = null; } }
+  if(seq !== plSeq) return;
+  const row = (id, kind) => {
+    const p = by && by[id]; if(!p) return '';
+    return `<div class="pl-row"><a class="pl-open" href="map.html?p=${id}" data-ret="${id}" data-kind="${kind}">${escHTML(p.name)}<small>${escHTML(PPXRet.sgg(p.region))}${p.addr ? ' · ' + escHTML(p.addr.split(' ').slice(2, 4).join(' ')) : ''}</small></a>`
+      + (kind === 'saved' ? `<button type="button" class="pl-x on" data-unsave="${id}" aria-label="${escHTML(p.name)} 저장 해제">♥ 해제</button>` : `<button type="button" class="pl-x" data-del="${id}" aria-label="${escHTML(p.name)} 최근 기록에서 삭제">삭제</button>`) + `</div>`;
+  };
+  const sv = v.saved.map(id => row(id, 'saved')).join(''), rc = v.recent.map(id => row(id, 'recent')).join('');
+  const off = PPXRet.homeOff();
+  sec.innerHTML = `<div class="section-header"><div class="section-title">♡ 저장한 곳 · <em>최근 본 곳</em></div></div>
+    <div class="pl-box">
+      <div class="pl-h">저장한 곳</div>
+      ${sv || `<div class="req-empty">${by === null ? '세차장 이름을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.' : '지도에서 세차장을 눌러 이름 옆 ♡ 저장을 누르면 여기에 모여요.'}</div>`}
+      ${rc ? `<div class="pl-h">최근 본 곳 <button type="button" id="plClear">최근 기록 전체 삭제</button></div>${rc}` : ''}
+      <label class="pl-opt"><input type="checkbox" id="plHome" ${off ? '' : 'checked'}> 홈 화면에 '다시 찾는 세차장' 보이기</label>
+      <div class="pl-note">${escHTML(PPXRet.note())} 다른 기기·다른 브라우저·앱에서는 따로예요. 최근 본 곳은 10곳, 30일까지 보여요.</div>
+    </div>`;
+  const act = (ev, t) => { try { if(window.PPXAct) PPXAct.log(ev, t); } catch(e) {} };
+  // 노출 기록: 유효한 곳(.pl-row)이 실제로 화면에 들어오고 이 탭이 앞에 보일 때만, 화면당 1번
+  // 다시 그릴 때마다 지켜보기를 새로 걸지만 한 번 남기면 끝 (지우기·다시 그리기·조회 실패는 안 셈)
+  if(plStopSeen) plStopSeen();
+  if(!plShownLogged) plStopSeen = PPXRet.whenSeen(sec.querySelectorAll('.pl-row'), () => { if(!plShownLogged) { plShownLogged = true; act('view', 'ret:shown mypage'); } });
+  sec.querySelectorAll('[data-ret]').forEach(a => a.addEventListener('click', () => {
+    act('click', 'ret:open ' + a.dataset.kind + ' mypage');
+    try { sessionStorage.setItem('ppxRetGo', JSON.stringify({ id: +a.dataset.ret, how: 'mypage-' + a.dataset.kind, at: Date.now() })); } catch(e) {}
+  }));
+  sec.querySelectorAll('[data-unsave]').forEach(b => b.onclick = () => {
+    const r = PPXRet.remove(+b.dataset.unsave);   // 해제 전용: 두 번 눌려도 다시 저장되지 않음
+    if(r.changed && r.ok) act('click', 'ret:unsave mypage');
+    if(r.reason === 'storage') alert('해제하지 못했어요. 이 브라우저는 저장이 막혀 있어요.');
+    renderPlaces(after);
+  });
+  const fail = () => alert('바꾸지 못했어요. 이 브라우저는 저장이 막혀 있어요.');
+  sec.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if(PPXRet.removeRecent(+b.dataset.del).reason === 'storage') fail(); renderPlaces(after); });
+  const c = document.getElementById('plClear');
+  if(c) c.onclick = () => { if(confirm('최근 본 곳만 지울까요? 저장한 곳은 그대로 남아요.')) { if(PPXRet.clearRecent().reason === 'storage') fail(); renderPlaces(after); } };
+  document.getElementById('plHome').onchange = e => {
+    const on = e.target.checked;
+    if(!PPXRet.setHomeOff(!on)) { e.target.checked = !PPXRet.homeOff(); fail(); return; }   // 실패: 체크 원래대로, 기록 없음
+    act('click', 'ret:home-' + (on ? 'show' : 'hide'));
+  };
+  if(location.hash === '#places' && !sec.dataset.scrolled) { sec.dataset.scrolled = 1; sec.scrollIntoView({ block: 'start' }); }
 }
 
 // 혜택·이벤트 소식 이메일 수신 동의 (선택)

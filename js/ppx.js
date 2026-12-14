@@ -568,6 +568,17 @@
         comment_count: r[9] || 0, check_count: r[10] || 0, checked_at: r[11] || null, _lite: true };
     },
 
+    // 다시 찾는 세차장(js/ret.js) 이름·지역 표시용: 승인된 곳만, 없어진 번호는 빠진 채로 돌아옴 (2026-12-14)
+    async placesByIds(ids) {
+      ids = [...new Set((ids || []).filter(n => Number.isInteger(n) && n > 0))].slice(0, 250);
+      const out = [];
+      for (let i = 0; i < ids.length; i += 100) {   // 주소 길이 때문에 100개씩
+        const { data, error } = await db.from('places').select('id,name,region,addr').in('id', ids.slice(i, i + 100)).eq('status', 'approved');
+        if (error) throw error;
+        out.push(...(data || []));
+      }
+      return out;
+    },
     async placeById(id) {
       const { data, error } = await db.from('places').select(PLACE_COLS).eq('id', id).eq('status', 'approved').maybeSingle();
       if (error) throw error;

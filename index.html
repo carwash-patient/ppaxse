@@ -77,6 +77,20 @@ body{word-break:keep-all;overflow-wrap:anywhere}   /* 12/13: 한국어 단어가
 .tile .hot.new{background:#F07A2B;color:#fff}   /* 새로 생긴 공고가 있을 때만 */   /* 이벤트 칸: 숫자 없이 동그라미만 (12/10 대표) */
 
 /* 4. 고정 배너 한 장 */
+.rf{margin-top:6px}
+/* 12/15 빡시 2차: 한 줄이 보일 때만 아래 배너 위 간격·위아래 안쪽 여백을 줄여, 360×640에서도 배너가 하단 메뉴 위에 다 보이게 (기존 메뉴·배너 누르는 넓이는 그대로) */
+.rf:not([hidden])+.banner{margin-top:8px;padding-top:11px;padding-bottom:11px}
+.rf-row{display:flex;gap:6px;align-items:stretch}
+.rf-sc{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.rf-sc::-webkit-scrollbar{display:none}
+.rf-lb{flex:none;display:flex;align-items:center;font-size:11px;font-weight:800;line-height:1.25;color:var(--sub);padding-right:2px}
+.rf-it{flex:0 0 auto;max-width:156px;min-height:44px;display:flex;flex-direction:column;justify-content:center;padding:4px 10px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:12.5px;line-height:1.25}
+.rf-it b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.rf-it small{font-size:10.5px;font-weight:500;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-it i{font-style:normal;color:var(--pt);margin-right:2px}
+.rf-all{flex:none;display:flex;align-items:center;font-size:11px;font-weight:800;line-height:1.25;color:var(--teal);text-decoration:none;padding:0 2px}
+.rf-x{flex:none;min-width:32px;background:none;border:0;color:var(--sub);font-size:13px;cursor:pointer;padding:0}
+.rf-msg{font-size:12px;color:var(--sub);padding:4px 0}
 .banner{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ban);color:#fff;border-radius:16px;padding:14px 16px;overflow:hidden;position:relative}
 .banner small{display:block;color:#A8EDE2;font-size:12px;font-weight:700}
 .banner b{font-size:16px;letter-spacing:-.3px}
@@ -272,7 +286,7 @@ header.bar .me .ic{width:24px;height:24px}
 }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "빡세", "alternateName": ["Ppaxse", "세차장지도 빡세"], "url": "https://ppaxse.com/"}</script>
-<script src="js/theme.js?v=20261210e"></script><link rel="stylesheet" href="css/dark/index.css?v=20261212a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c">
+<script src="js/theme.js?v=20261210e"></script><link rel="stylesheet" href="css/dark/index.css?v=20261214r"><link rel="stylesheet" href="css/dark/common.css?v=20261210c">
 </head>
 <body>
 <main class="app">
@@ -309,6 +323,11 @@ header.bar .me .ic{width:24px;height:24px}
       <a class="tile" href="goods.html#thanks"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></i>도움주는 업체</a>
       <a class="tile" href="map.html?add=1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 6.5v6M9 9.5h6"/></svg></i>세차장 제보</a>
     </nav>
+
+    <!-- 3-1. 다시 찾는 세차장 (2026-12-14 재방문 시험): 이 브라우저에 저장·최근 본 곳이 있을 때만 한 줄 -->
+    <section class="rf" id="retHome" hidden aria-label="다시 찾는 세차장">
+      <div class="rf-row"><span class="rf-lb">다시<br>찾는 곳</span><span class="rf-sc" id="retRow"></span><a class="rf-all" href="mypage.html#places" data-track="home-ret-all">전체<br>보기</a><button type="button" class="rf-x" id="retHide" aria-label="홈에서 다시 찾는 세차장 숨기기">✕</button></div>
+    </section>
 
     <!-- 4. 고정 배너 한 장 -->
     <a class="banner" href="events.html#weekly" data-track="home-prize-banner"><span><small>빡세 이벤트</small><b>한마디 남기고 경품 추첨 참여하기</b></span><img id="evBanImg" src="img/prizes/anytowel-24pack.jpg" alt="" onerror="this.remove()"></a>
@@ -361,8 +380,9 @@ header.bar .me .ic{width:24px;height:24px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261211a"></script>
+<script src="js/ppx.js?v=20261214s"></script>
 <script src="js/ev.js?v=20261126a"></script>
+<script src="js/ret.js?v=20261215c"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/install.js?v=20261208a" defer></script>
 <script src="js/ww-regions.js?v=20261120a"></script>
@@ -675,5 +695,60 @@ if (splash.hidden && /[?&]pop=1/.test(location.search)) { window._popShown = tru
 { const pop = document.getElementById('pop'); const sync = () => document.documentElement.classList.toggle('lock', !splash.hidden || !pop.hidden);
   const mo = new MutationObserver(sync); mo.observe(splash, {attributes: true, attributeFilter: ['hidden']}); mo.observe(pop, {attributes: true, attributeFilter: ['hidden']}); sync(); }
 { const m = location.search.match(/[?&]q=([^&]+)/); if (m) doSearch(decodeURIComponent(m[1])); }
+</script>
+<script>
+// 다시 찾는 세차장 (2026-12-14 재방문 시험): 저장한 곳 먼저, 그다음 최근 본 곳, 겹치지 않게 최대 3곳.
+// 목록이 없거나 숨기기를 눌렀으면 아무것도 안 보임(첫 이용자 화면 그대로). 이름·지역은 최신 세차장 자료에서 받음
+(() => {
+  const sec = document.getElementById('retHome');
+  if(!sec || !window.PPXRet || !window.PPX || !PPX.ready || !PPX.placesByIds) return;
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // 기록 도구(act.js)가 늦게 뜨면 최대 10초 기다렸다가 남김
+  const log = (ev, t, n = 0) => { try { if(window.PPXAct) PPXAct.log(ev, t); else if(n < 20) setTimeout(() => log(ev, t, n + 1), 500); } catch(e) {} };
+  const names = {};   // 한 번 받은 이름은 다시 안 받음
+  let shownLogged = false, io = null, seq = 0, hiding = false;
+  async function draw() {
+    if(hiding) return;
+    const my = ++seq;
+    const all = PPXRet.homeOff() ? [] : PPXRet.merged();
+    // 필요한 곳만 먼저: 앞에서부터 4곳 → 유효한 곳이 3곳이 안 되면 다음 묶음(최대 50곳씩)
+    const items = [];
+    for(let i = 0, step = 4; i < all.length && items.length < 3; i += step, step = 50) {
+      const part = all.slice(i, i + step), need = part.map(x => x.id).filter(id => !(id in names));
+      if(need.length) {
+        try { (await PPX.placesByIds(need)).forEach(r => names[r.id] = r); need.forEach(id => { if(!(id in names)) names[id] = null; }); }
+        catch(e) { if(my === seq && !items.length) sec.hidden = true; return; }   // 못 받으면 홈은 그대로(노출 기록 없음)
+      }
+      if(my !== seq) return;
+      part.forEach(x => { if(names[x.id] && items.length < 3) items.push(x); });   // 없어진 곳은 건너뜀
+    }
+    if(my !== seq) return;
+    if(!items.length) { sec.hidden = true; return; }
+    document.getElementById('retRow').innerHTML = items.map(x => `<a class="rf-it" href="map.html?p=${x.id}" data-ret="${x.id}" data-kind="${x.kind}"><b>${x.kind === 'saved' ? '<i aria-label="저장한 곳">♥</i>' : ''}${esc(names[x.id].name)}</b><small>${esc(PPXRet.sgg(names[x.id].region))}${x.kind === 'recent' ? ' · 최근' : ''}</small></a>`).join('');
+    sec.hidden = false;
+    sec.querySelectorAll('[data-ret]').forEach(a => a.addEventListener('click', () => {
+      log('click', 'ret:open ' + a.dataset.kind + ' home');
+      // 지도가 '홈 목록에서 직접 고른 상세'로 알아보게 한 번만 쓰는 표시 (새로고침하면 일반 링크로 봄)
+      try { sessionStorage.setItem('ppxRetGo', JSON.stringify({ id: +a.dataset.ret, how: 'home-' + a.dataset.kind, at: Date.now() })); } catch(e) {}
+    }));
+    // 노출 기록: 유효한 칸이 실제로 화면에 들어오고 이 탭이 앞에 보일 때, 이 화면에서 1번만 (다시 그려도 안 셈)
+    if(io) io();
+    if(!shownLogged) io = PPXRet.whenSeen(sec.querySelectorAll('.rf-it'), () => { if(!shownLogged && !sec.hidden) { shownLogged = true; log('view', 'ret:shown home'); } });
+  }
+  document.getElementById('retHide').onclick = () => {
+    if(hiding) return;
+    const ok = PPXRet.setHomeOff(true);
+    if(ok) log('click', 'ret:home-hide');   // 실패하면 기록 남기지 않음
+    hiding = true;
+    const row = sec.querySelector('.rf-row'); if(ok) row.hidden = true;
+    const m = document.createElement('div'); m.className = 'rf-msg';
+    m.textContent = ok ? '홈에서 숨겼어요. 내 정보 → 저장한 곳에서 다시 켤 수 있어요.' : '숨기지 못했어요. 이 브라우저는 저장이 막혀 있어요.';
+    sec.appendChild(m);
+    setTimeout(() => { m.remove(); if(ok) { sec.hidden = true; row.hidden = false; } hiding = false; }, ok ? 4000 : 3000);
+  };
+  // 다른 탭에서 바꿈·뒤로가기로 돌아옴 → 다시 그림 (노출 기록은 다시 안 남김)
+  PPXRet.onChange(draw);
+  draw();
+})();
 </script>
 </body></html>
