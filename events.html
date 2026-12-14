@@ -58,6 +58,8 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .claim{border-color:rgba(229,154,79,.6)}.claim h3{color:#A85A16}
 .myinfo{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(181,201,95,.13);font-size:13px}
 .mine{background:rgba(181,201,95,.13);border:1px solid rgba(150,170,60,.4);border-radius:14px;padding:12px;font-size:13px;margin-bottom:12px;line-height:1.7}
+.btn.off{opacity:.38;pointer-events:none}
+.consent{background:#F7F5EE;border:1px solid rgba(38,43,51,.12);border-radius:12px;padding:12px;margin-top:10px;font-size:12.5px;line-height:1.7}.consent ul{margin:6px 0 8px;padding-left:18px}.consent label{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:13px;margin-top:6px;cursor:pointer}.consent input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#56661A}
 .btn{display:block;text-align:center;padding:15px;border-radius:14px;font-weight:900;font-size:15px;color:#F2F1EC;background:#262B33;text-decoration:none;margin-top:4px}
 /* 이번 주 경품 (2026-12-06) */
 .prize{padding:0;overflow:hidden}
@@ -248,7 +250,7 @@ function items() {
   //  - 지난주 응모가 끝났는데 아직 추첨 전이면 그 회차가 '응모 마감 · 발표 예정'으로 마감 자리에 들어감
   const ends = [];
   rounds.forEach(r => {
-    if(t <= r.claim_until) out.push({ type: 'round', r, status: 'win', sortDate: r.draw_date });
+    if(claimOpen(r)) out.push({ type: 'round', r, status: 'win', sortDate: r.draw_date });
     else ends.push({ type: 'round', r, status: 'end', sortDate: r.draw_date, week: r.week });
   });
   const prev = st && st.start ? addDays(st.week, -7) : null;
@@ -355,7 +357,7 @@ function renderWeekly() {
       ① 다녀온 세차장 찾기 ② 다녀온 시기나 정보를 하나 이상 고르기 ③ 한마디 10자 이상<br>
       <span class="dim">하루 1번 · 한 주 최대 ${mx}장 · 같은 세차장은 한 주 1번 · 응모권이 많을수록 당첨 확률이 올라가요 · 가입하면 회원 추첨까지 기회 2번</span></div>
     ${last ? `<a class="box" href="#round=${last.week}" style="display:block;text-decoration:none;color:inherit"><h3>지난 회차 →</h3>${md(last.draw_date)} 발표 · ${(last.winners || []).map(w => esc(w.code)).join(', ') || '당첨자 없음'}</a>` : ''}
-    <div class="box dim" style="font-size:12px">당첨되면 응모한 기기로 빡세에 들어왔을 때 알려드려요. [내 정보]에서도 확인할 수 있어요.<br>연락처는 받지 않아요. 당첨자가 직접 메일로 연락해 주셔야 경품을 드려요.</div>
+    <div class="box dim" style="font-size:12px">당첨되면 응모한 기기로 빡세에 들어왔을 때 알려드려요. [내 정보]에서도 확인할 수 있어요.<br>응모할 때는 연락처를 받지 않아요. 당첨자가 직접 메일로 연락해 주셔야 경품을 드려요.${prizeOf() ? '<br>세차용품(회원 추첨) 당첨자만 동의를 받은 뒤 택배 배송용 이름·주소·휴대폰 번호를 받고, 배송이 끝나면 지워요.' : ''}</div>
     <a class="btn" href="map.html">💬 한마디 남기러 가기</a>`;
   // 경품 링크가 화면에 보였는지도 셈 (2026-12-08, 클릭률 분모)
   if(window.ppxWx && ppxWx.watch) document.querySelectorAll('#content .pz-lk[data-wx-place]').forEach(a => ppxWx.watch(a));
@@ -376,30 +378,68 @@ function renderClosed(w) {
     <a class="btn" href="r/">💬 한마디 남기고 ${roundNo(st.week)}회차 응모하기</a>`;
 }
 
+// 당첨 접수 안내: 기프티콘(메일 주소만) / 실물 경품(동의 후 배송정보) — 실제 당첨 기록으로 나눔 (2026-12-06)
+// 연락 마감: 12/12 발표 회차(12/5 응모 시작)부터 발표 7일째 17시(한국), 그 전 회차는 그날 끝까지 (대표 결정 2026-12-06)
+const CLAIM_17_FROM = '2026-12-05';
+function claimOpen(r) { return r.week >= CLAIM_17_FROM ? Date.now() < Date.parse(r.claim_until + 'T08:00:00Z') : today() <= r.claim_until; }
+function untilTxt(r) { return `${md(r.claim_until)}(${wk(r.claim_until)})${r.week >= CLAIM_17_FROM ? ' 17시' : ''}`; }
+function giftClaim(r, mine, pz, open) {
+  const mail = mine ? `mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 응모번호 ' + mine.code)}&body=${encodeURIComponent('응모번호: ' + mine.code + '\n한마디를 남긴 세차장 이름: \n')}` : '';
+  return `<div class="box claim"><h3>📮 ${mine ? '기프티콘 받는 방법' : '당첨자 행동요령'}</h3>
+      <ol class="steps">
+        ${mine ? '' : `<li><b>[내 정보]에서 당첨 여부와 전체 응모번호 확인</b><br><span class="dim">응모한 휴대폰·브라우저(또는 가입한 계정)로 들어가야 보여요</span></li>`}
+        <li><b>ppaxse@gmail.com으로 메일 보내기</b><br><span class="dim">제목: [빡세 당첨] 응모번호 · 내용: 전체 응모번호 + 한마디를 남긴 세차장 이름</span></li>
+        <li><b>${untilTxt(r)}까지</b> 보내 주세요 <span class="dim">(발표 후 7일)</span></li>
+        ${pz && !mine
+          ? `<li>확인되면 보내드려요<br><span class="dim">기프티콘 당첨: <b>카카오톡 선물코드</b>를 그 메일로<br>세차용품 당첨: 응모한 기기(또는 계정)로 이 화면에 들어오면 <b>배송정보 보내는 방법</b>이 따로 보여요</span></li>`
+          : `<li>확인되면 <b>카카오톡 기프티콘 선물코드</b>를 그 메일로 보내드려요</li>`}
+      </ol>
+      ${mine && open ? `<a class="btn" style="margin:10px 0 0" href="${mail}">✉️ 번호가 적힌 메일 쓰기</a>` : ''}
+      <div class="myinfo">👤 <b>당첨 여부와 내 전체 번호는 [내 정보]에서 확인할 수 있어요.</b></div>
+      <div class="dim" style="margin-top:6px">${mine ? '이름·주소·휴대폰 번호는 받지 않아요' : '기프티콘은 휴대폰 번호를 받지 않아요'} · 기한이 지나면 지급되지 않아요 · 번호 뒤 세 자리는 당첨자만 알아요${open ? '' : ' · 이 회차는 연락 기한이 지났어요'}</div></div>`;
+}
+function goodsClaim(r, mine, pz, open) {
+  const courier = pz.courier ? esc(pz.courier) : 'GS25 편의점택배(GS리테일 접수·CJ대한통운 배송)';   // 대표 결정 2026-12-14
+  const mail = `mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 배송정보 ' + mine.code)}&body=${encodeURIComponent('응모번호: ' + mine.code + '\n한마디를 남긴 세차장 이름: \n\n받는 분 이름: \n주소(우편번호 포함): \n휴대폰 번호: \n\n배송정보 수집·이용 안내를 읽고 동의합니다. (빡세 화면에서 동의 체크함)\n')}`;
+  return `<div class="box claim"><h3>📦 ${esc(pz.item)} 받는 방법</h3>
+      <ol class="steps">
+        <li><b>아래 배송정보 안내를 읽고 동의 체크</b></li>
+        <li><b>메일 쓰기를 눌러 배송정보 적어 보내기</b><br><span class="dim">받는 분 이름 · 주소(우편번호 포함) · 휴대폰 번호 — 가능하면 당첨자 본인 정보로 적어 주세요</span></li>
+        <li><b>${untilTxt(r)}까지</b> 보내 주세요 <span class="dim">(발표 후 7일)</span></li>
+        <li>확인되면 <b>택배로 보내드려요</b> <span class="dim">(택배비는 빡세가 내요)</span></li>
+      </ol>
+      ${open ? `<div class="consent"><b>배송정보 수집·이용 안내</b>
+        <ul>
+          <li><b>목적</b>: 당첨 확인, 경품 택배 배송, 분실·반송 처리</li>
+          <li><b>받는 정보</b>: 전체 응모번호, 답장받을 이메일, 받는 분 이름·주소·휴대폰 번호</li>
+          <li><b>보관 기간</b>: 배송 완료를 확인하면 바로 지워요. 분실·반송이 있으면 그 처리가 끝날 때까지만 보관해요</li>
+          <li><b>동의하지 않을 수 있어요</b>. 다만 동의하지 않으면 경품을 택배로 보내 드릴 수 없어요</li>
+          <li>택배 접수 때 ${courier}에 이름·주소·휴대폰 번호만 전달해요. 협찬사(${esc(pz.brand)})에는 전달하지 않아요</li>
+        </ul>
+        <label><input type="checkbox" onchange="document.getElementById('shipMail').classList.toggle('off', !this.checked)"> 위 내용을 읽었고, 배송정보 수집·이용에 동의해요</label>
+        <a href="privacy.html#privacy" style="color:#56661A;font-size:12px">개인정보처리방침 전체 보기 →</a></div>
+      <a class="btn off" id="shipMail" style="margin:10px 0 0" href="${mail}">✉️ 배송정보 메일 쓰기</a>` : ''}
+      <div class="dim" style="margin-top:6px">기한이 지나면 지급되지 않아요 · 번호 뒤 세 자리는 당첨자만 알아요${open ? '' : ' · 이 회차는 연락 기한이 지났어요'}</div></div>`;
+}
+
 function renderRound(w) {
   const r = rounds.find(x => x.week === w);
   if(!r) return renderList();
   detailHead();
   const wn = r.winners || [], mem = wn.filter(x => x.pool === 'member'), all = wn.filter(x => x.pool === 'all');
-  const t = today(), open = t <= r.claim_until;
+  const open = claimOpen(r);
   const mine = (st && st.mine || []).find(m => m.week === w && m.won);
+  // 실물 경품 주간이고, 내 실제 당첨 기록이 '회원 추첨'일 때만 배송정보 접수 (2026-12-06)
+  const pz = prizes[w] && prizes[w].pool === 'member' ? prizes[w] : null;
+  const goods = !!(mine && pz && mine.won === 'member');
   document.getElementById('content').innerHTML = `
     <div class="hero win"><span class="st ${open ? 'win' : 'end'}">${open ? '당첨자 발표' : '마감'}</span>
-      <h1>${roundNo(w)}회차 기프티콘 당첨번호 🏆</h1>
+      <h1>${roundNo(w)}회차 ${pz ? '' : '기프티콘 '}당첨번호 🏆</h1>
       <p>응모 ${md(r.week)}~${md(r.week_end)} · ${md(r.draw_date)}(${wk(r.draw_date)}) 17시 발표</p></div>
     <div class="box"><h3>회원 추첨 (${mem.length}명)</h3><div class="codes">${mem.map(x => esc(x.code)).join(' · ') || '-'}</div><div class="dim">${r.member_count}명 중 ${mem.length}명</div></div>
     <div class="box"><h3>누구나 추첨 (${all.length}명)</h3><div class="codes">${all.map(x => esc(x.code)).join(' · ') || '-'}</div><div class="dim">${r.all_count}명 중 ${all.length}명</div></div>
-    ${mine ? `<div class="mine">🎉 <b>당첨됐어요!</b> 내 전체 번호 <b style="font-size:16px;letter-spacing:1px">${esc(mine.code)}</b></div>` : ''}
-    <div class="box claim"><h3>📮 당첨자 행동요령</h3>
-      <ol class="steps">
-        <li><b>[내 정보]에서 내 전체 응모번호 확인</b><br><span class="dim">응모한 휴대폰·브라우저(또는 가입한 계정)로 들어가야 보여요</span></li>
-        <li><b>ppaxse@gmail.com으로 메일 보내기</b><br><span class="dim">제목: [빡세 당첨] 응모번호 · 내용: 전체 응모번호 + 한마디를 남긴 세차장 이름</span></li>
-        <li><b>${md(r.claim_until)}(${wk(r.claim_until)})까지</b> 보내 주세요 <span class="dim">(발표 후 7일)</span></li>
-        <li>확인되면 <b>카카오톡 기프티콘 선물코드</b>를 그 메일로 보내드려요</li>
-      </ol>
-      ${mine && open ? `<a class="btn" style="margin:10px 0 0" href="mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 응모번호 ' + mine.code)}&body=${encodeURIComponent('응모번호: ' + mine.code + '\n한마디를 남긴 세차장 이름: \n')}">✉️ 번호가 적힌 메일 쓰기</a>` : ''}
-      <div class="myinfo">👤 <b>당첨 여부와 내 전체 번호는 [내 정보]에서 확인할 수 있어요.</b></div>
-      <div class="dim" style="margin-top:6px">휴대폰 번호는 받지 않아요 · 기한이 지나면 지급되지 않아요 · 번호 뒤 세 자리는 당첨자만 알아요${open ? '' : ' · 이 회차는 연락 기한이 지났어요'}</div></div>
+    ${mine ? `<div class="mine">🎉 <b>당첨됐어요!</b> 내 전체 번호 <b style="font-size:16px;letter-spacing:1px">${esc(mine.code)}</b><br>당첨 경품: <b>${goods ? esc(pz.brand + ' ' + pz.item) : '카카오톡 기프티콘'}</b></div>` : ''}
+    ${goods ? goodsClaim(r, mine, pz, open) : giftClaim(r, mine, pz, open)}
     <a class="btn" href="mypage.html">👤 내 정보에서 확인하기</a>`;
 }
 

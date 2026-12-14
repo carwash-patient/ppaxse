@@ -362,6 +362,7 @@ async function loadMyEvents(isMember) {
   if(!sec || !box) return;
   let st; try { st = await PPX.eventStatus(); } catch(e) { return; }
   const mine = (st && st.mine) || [];
+  let pr = {}; try { pr = (await (await fetch('data/weekly_prize.json?v=' + Date.now())).json()).weeks || {}; } catch(e) {}   // 주간 실물 경품 (2026-12-06)
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   const add = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
   const md = d => { const [, m, dd] = d.split('-'); return `${+m}/${+dd}`; };
@@ -377,15 +378,19 @@ async function loadMyEvents(isMember) {
     const draw = m.draw_date || add(m.week, 9), until = m.claim_until || add(m.week, 16);
     const published = Date.now() >= Date.parse(draw + 'T08:00:00Z');   // 발표일 17시(한국)
     let state;
-    if(m.won) state = today <= until
-      ? `<a class="req-state approved" style="text-decoration:none;background:rgba(229,154,79,.18);color:#A85A16" href="mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 응모번호 ' + m.code)}&body=${encodeURIComponent('응모번호: ' + m.code + '\n한마디를 남긴 세차장 이름: \n')}">🎉 당첨 · ${md(until)}까지 메일</a>`
+    const goods = m.won === 'member' && pr[m.week] && pr[m.week].pool === 'member';   // 실제 당첨 기록으로 경품 구분
+    const c17 = m.week >= '2026-12-05';   // 12/12 발표 회차부터 마감 17시 (2026-12-06)
+    if(m.won) state = (c17 ? Date.now() < Date.parse(until + 'T08:00:00Z') : today <= until)
+      ? (goods
+        ? `<a class="req-state approved" style="text-decoration:none;background:rgba(229,154,79,.18);color:#A85A16" href="events.html#round=${m.week}">📦 세차용품 당첨 · 배송정보 보내기</a>`
+        : `<a class="req-state approved" style="text-decoration:none;background:rgba(229,154,79,.18);color:#A85A16" href="mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 응모번호 ' + m.code)}&body=${encodeURIComponent('응모번호: ' + m.code + '\n한마디를 남긴 세차장 이름: \n')}">🎁 기프티콘 당첨 · ${md(until)}${c17 ? ' 17시' : ''}까지 메일</a>`)
       : '<span class="req-state rejected">🎉 당첨 · 연락 기한 지남</span>';
     else if(!published) state = `<span class="req-state pending">응모 중 · ${md(draw)} 17시 발표</span>`;
     else state = '<span class="req-state" style="background:rgba(38,43,51,.056);color:rgba(38,43,51,.6)">당첨 안 됨</span>';
     return `<div class="req-item"><div><div class="req-name" style="letter-spacing:1px">${escHTML(m.code)}</div>
       <div class="req-sub">${md(m.week)}~${md(add(m.week, 6))} 회차 · 응모권 ${m.tickets || 0}/${mx}장${m.valid === false ? ' · 추첨 제외' : ''}</div></div>${state}</div>`;
   }).join('') + (isMember ? '' : '<div class="req-sub" style="padding:4px 4px 0;line-height:1.7">가입 없이 응모한 기록은 응모한 이 휴대폰·브라우저에서만 보여요. 가입하면 다른 기기에서도 볼 수 있어요.</div>')
-    + '<div class="req-sub" style="padding:4px 4px 0">당첨 번호를 누르면 번호가 적힌 메일 쓰기 화면이 열려요</div>';
+    + '<div class="req-sub" style="padding:4px 4px 0">당첨 표시를 누르면 받는 방법이 열려요 · 기프티콘은 메일 쓰기, 세차용품은 배송정보 안내</div>';
 }
 
 async function loadLists() {
