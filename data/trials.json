@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-14",
- "built": "2026-12-14 11:40",
+ "updated": "2026-12-14 21:40",
+ "built": "2026-12-14 21:39",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -1114,6 +1114,29 @@
    "source": "모두의체험단 캠페인 페이지",
    "checked": "2026-12-14",
    "img": "data/trials-img/hongsecha-dongjak-20261213-blog"
+  },
+  {
+   "id": "n09-valfine-glass-20261214",
+   "brand": "벨파인 (엔공구 N09)",
+   "account": "n09_korea",
+   "title": "벨파인 유리 3종 체험단 (유막제거제·발수코팅제)",
+   "category": "세차용품",
+   "type": "배송형",
+   "item": "택 1 — 벨파인 하이브리드 유막제거제 100ml / 울트라 발수코팅제 100ml / 하이브리드 발수코팅제 100ml",
+   "start": "2026-12-14",
+   "end": "2026-12-20",
+   "announce": "2026-12-21",
+   "announce_how": "개별 DM",
+   "people": 15,
+   "channel": "인스타",
+   "mission": "인스타 피드 또는 릴스 1개 · 필수 해시태그 5개 이상 · 사용 전·후 비교 사진 또는 영상 1개 이상",
+   "how": "@n09_korea 팔로우 → 공고 게시물 좋아요 → 댓글로 참여 신청 + 희망 상품 적기",
+   "condition": "상품별 5명씩 총 15명. 공개 계정으로 인스타에 후기 올릴 수 있는 분. 작성한 콘텐츠는 업체 홍보 자료로 쓰일 수 있음",
+   "apply": "https://www.instagram.com/p/Dg6zR2VBUxV/",
+   "post": "https://www.instagram.com/p/Dg6zR2VBUxV/",
+   "source": "인스타그램 @n09_korea",
+   "checked": "2026-12-14 21:40",
+   "img": "data/trials-img/n09-valfine-glass-20261214"
   }
  ]
 }
