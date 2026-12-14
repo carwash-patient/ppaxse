@@ -88,3 +88,20 @@
   }
   window.PPXTheme = { set: function (v) { try { v ? localStorage.setItem('ppxTheme', v) : localStorage.removeItem('ppxTheme'); } catch (e) {} pick(); var b = document.getElementById('ppxThemeBtn'); if (b) paint(b); } };
 })();
+
+/* 화면 개선용 히트맵 (2026-12-14): ppaxse.com 의 홈·지도·이벤트·가이드 글에서만 js/heat.js 를 불러옴. 로봇·자동 프로그램은 제외
+   미리보기에서 시험할 때: 주소 끝에 ?heat=test (기록은 보내지만 시험 표시로 남음) */
+(function () {
+  try {
+    var test = /[?&]heat=test/.test(location.search);
+    if ((location.hostname !== 'ppaxse.com' && !test) || navigator.webdriver
+        || /bot|crawl|spider|slurp|yeti|daumoa|bingpreview|headless|lighthouse/i.test(navigator.userAgent || '')) return;
+    if (!/^\/(index\.html|map(\.html)?|events(\.html)?|guide\/[^/]+\/)?$/.test(location.pathname)) return;
+    window.addEventListener('load', function () {
+      var s = document.createElement('script'); s.async = true;
+      var me = document.querySelector('script[src*="js/theme.js"]');
+      s.src = (me ? me.src.replace(/js\/theme\.js.*$/, '') : '/') + 'js/heat.js?v=20261214a';
+      document.head.appendChild(s);
+    });
+  } catch (e) {}
+})();
