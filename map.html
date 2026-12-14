@@ -736,7 +736,7 @@ function renderNaverMarkers() {
     let list = inView;
     if(list.length > MAX_MARKERS) list = [...list].sort((a,b)=>distKm(center,a)-distKm(center,b)).slice(0, MAX_MARKERS);
     if(sel && !list.includes(sel)) list.push(sel);
-    list.forEach(p => addMarker(p.lat, p.lng, dropMarkerHTML(p, p.id===activeId), p.id===activeId?1000:1, () => openDetail(p.id)));
+    list.forEach(p => addMarker(p.lat, p.lng, dropMarkerHTML(p, p.id===activeId), p.id===activeId?1000:1, () => { actPin(); openDetail(p.id); }));
     return;
   }
 
@@ -756,13 +756,13 @@ function renderNaverMarkers() {
   Object.values(cells).forEach(g => {
     if(g.n === 1) {
       const p = g.one;
-      addMarker(p.lat, p.lng, dropMarkerHTML(p, false), 1, () => openDetail(p.id));
+      addMarker(p.lat, p.lng, dropMarkerHTML(p, false), 1, () => { actPin(); openDetail(p.id); });
     } else {
       const lat = g.lat/g.n, lng = g.lng/g.n;
       addMarker(lat, lng, clusterHTML(g.n, g.self), 2, () => zoomInto(lat, lng));
     }
   });
-  if(sel) addMarker(sel.lat, sel.lng, dropMarkerHTML(sel, true), 1000, () => openDetail(sel.id));
+  if(sel) addMarker(sel.lat, sel.lng, dropMarkerHTML(sel, true), 1000, () => { actPin(); openDetail(sel.id); });
 }
 
 function updateMarkerSelected(id) { renderNaverMarkers(); }
@@ -1038,6 +1038,8 @@ async function loadFuel(p) {
   } catch(e) { /* 기름값이 없어도 상세창은 그대로 */ }
 }
 
+// 핀을 직접 눌러 연 상세 기록 (목록 카드는 이용 행동 기록이 이미 셈). 링크로 자동으로 연 상세는 'map:detail-link' (2026-12-14)
+function actPin() { try { if(window.PPXAct) PPXAct.log('click', 'map:pin'); } catch(e) {} }
 function openDetail(id) {
   activeId = id;
   const p = places.find(x => x.id===id);
@@ -1965,6 +1967,7 @@ function startFromLink() {
   if(p) {
     if(naverMap) { naverMap.setCenter(new naver.maps.LatLng(p.lat, p.lng)); naverMap.setZoom(16); }
     openDetail(p.id);
+    if(window.PPXAct) PPXAct.log('view', 'map:detail-link');
     return 'link';
   }
   const r = (q.get('r') || '').trim();

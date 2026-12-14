@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#F2F1EC">
 <meta name="apple-mobile-web-app-title" content="빡세">
 <title>이벤트·체험단 · 빡세</title>
-<meta name="description" content="빡세 이벤트·체험단 — 한마디 남기고 세차용품 받기, 세차용품 체험단·무료 증정 이벤트 모아 보기, 당첨자 발표">
+<meta name="description" content="빡세 이벤트·체험단 — 한마디 남기고 경품 추첨 참여하기, 세차용품 체험단·무료 증정 이벤트 모아 보기, 당첨자 발표">
 <link rel="canonical" href="https://ppaxse.com/events.html">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -130,6 +130,15 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .info .k{width:76px;flex:none;color:var(--muted);font-weight:700}
 .info .v{flex:1;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 .adel{display:block;width:100%;margin-top:22px;padding:12px;border-radius:14px;font:inherit;font-weight:700;font-size:13px;color:#B42318;background:transparent;border:1px dashed rgba(180,35,24,.45);cursor:pointer}
+/* 주간 응모 참여 순서 (2026-12-14): 위에서 바로 순서와 버튼이 보이게 */
+.wk-hero{padding-bottom:14px}.wk-hero h1{font-size:22px;margin:8px 0 6px}.wk-hero p{font-size:13px;line-height:1.55;margin:0}.wk-hero .wk-when{margin-top:4px;font-weight:800}
+.wk-sp{display:inline-block;font-size:11px;font-weight:800;padding:0 6px;border-radius:6px;border:1px solid currentColor;opacity:.8;margin-left:2px}
+.wk-how{padding:12px 14px}
+.wk-steps{list-style:none;counter-reset:wk;margin:2px 0 8px;padding:0;display:grid;gap:5px}
+.wk-steps li{counter-increment:wk;display:grid;grid-template-columns:22px 1fr;column-gap:8px;align-items:center;line-height:1.35}
+.wk-steps li::before{content:counter(wk);width:22px;height:22px;border-radius:50%;background:var(--aqua);color:var(--card);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.wk-steps b{font-size:14.5px}.wk-steps span{font-size:12.5px;color:var(--muted)}
+.wk-how .wk-go{margin:4px 0 8px}.wk-how .dim{display:block;font-size:12px;line-height:1.6}
 .btn2{display:block;text-align:center;padding:12px;border-radius:14px;font-weight:700;font-size:13.5px;color:#262B33;border:1px solid var(--line);margin-top:8px;text-decoration:none}
 .host{background:rgba(229,154,79,.12);border:1px solid rgba(229,154,79,.45);border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.6;margin-bottom:12px}
 /* 할인·혜택 (2026-12-04) — 1단계는 글 카드만 */
@@ -268,7 +277,7 @@ function card(it) {
     const n = st.all_count || 0;
     return `<a class="ev" href="#weekly"><div class="th" style="background:linear-gradient(135deg,#262B33,#7c3aed)">🎁</div><div>
       <span class="st on">진행 중</span><span class="pin">📌 매주</span>
-      <div class="tt">한마디 남기고 세차용품 받기</div>
+      <div class="tt">한마디 남기고 경품 추첨 참여하기</div>
       ${prizeOf() ? `<span class="pz">이번 주 회원 경품 · ${esc(prizeOf().item)}</span>` : ''}
       <div class="dl">기간 : ${md(st.week)} ~ ${md(st.week_end)}<br>추첨 일자, 당첨자 : ${md(st.draw_date)}, ${(st.winners_all || 2) + (st.winners_member || 2)}명<br>
       <span class="now">${n ? `지금 ${n}명 참여 중` : '아직 참여자가 없어요 · 첫 참여자가 되어 보세요'}</span></div></div></a>`;
@@ -343,22 +352,21 @@ function renderWeekly() {
   detailHead();
   const mine = (st.mine || []).find(m => m.week === st.week), mx = st.max_tickets || 3, last = rounds[0];
   document.getElementById('content').innerHTML = `
-    <div class="hero"><span class="st on">진행 중</span><span class="pin">📌 매주</span>
-      <h1>한마디 남기고<br>세차용품 받기 🎁</h1>
-      <p>${prizeOf() ? `회원 ${st.winners_member || 2}명 ${esc(prizeOf().item)} · 누구나 ${st.winners_all || 2}명 기프티콘` : `매주 ${(st.winners_all || 2) + (st.winners_member || 2)}명 · 누구나 ${st.winners_all || 2}명 + 회원 ${st.winners_member || 2}명`}</p></div>
-    <div class="box"><h3>이번 주</h3>
-      응모 ${md(st.week)}(${wk(st.week)}) ~ ${md(st.week_end)}(${wk(st.week_end)})<br>
-      발표 ${md(st.draw_date)}(${wk(st.draw_date)}) 17시<br>
-      누구나 추첨 <b>${st.all_count || 0}명</b> 참여 · 회원 추첨 <b>${st.member_count || 0}명</b> 참여</div>
+    <div class="hero wk-hero"><span class="st on">진행 중</span><span class="pin">📌 매주</span>
+      <h1>한마디 남기고<br>경품 추첨 참여하기 🎁</h1>
+      <p>${prizeOf() ? `회원 ${st.winners_member || 2}명 ${esc(prizeOf().item)} · 누구나 ${st.winners_all || 2}명 기프티콘` : `매주 ${(st.winners_all || 2) + (st.winners_member || 2)}명 · 누구나 ${st.winners_all || 2}명 + 회원 ${st.winners_member || 2}명`}${prizeOf() ? ` <span class="wk-sp">제품 협찬 ${esc(prizeOf().brandEn || prizeOf().brand || '')}</span>` : ''}</p>
+      <p class="wk-when">응모 ${md(st.week)}(${wk(st.week)})~${md(st.week_end)}(${wk(st.week_end)}) · 발표 ${md(st.draw_date)}(${wk(st.draw_date)}) 17시</p></div>
+    <div class="box wk-how"><h3>참여 방법</h3>
+      <ol class="wk-steps"><li><b>이용한 세차장 선택</b></li><li><b>다녀온 시기·정보 고르고 한마디 10자 이상</b></li><li><b>응모 완료 확인</b></li></ol>
+      <a class="btn wk-go" href="r/" data-track="weekly-go-review" onclick="try{sessionStorage.setItem('ppxFlow','weekly:'+Date.now())}catch(e){}">💬 한마디 남길 세차장 찾기</a>
+      <span class="dim">하루 1번 · 한 주 최대 ${mx}장 · 같은 세차장은 한 주 1번 · 응모권이 많을수록 당첨 확률이 올라가요 · 가입하면 회원 추첨까지 기회 2번</span></div>
+    <div class="box"><h3>이번 주 참여</h3>누구나 추첨 <b>${st.all_count || 0}명</b> 참여 · 회원 추첨 <b>${st.member_count || 0}명</b> 참여</div>
     ${prizeBox()}
     ${mine ? `<div class="mine">내 응모번호 <b>${esc(mine.code)}</b> · 응모권 <b>${mine.tickets}/${mx}장</b><br>
       <span style="color:var(--muted)">${mine.tickets >= mx ? '이번 주 응모권을 다 모았어요' : mine.today ? '오늘은 응모했어요. 내일 다른 세차장에 한마디를 남기면 1장 더!' : '오늘 다른 세차장에 한마디를 남기면 1장 더!'}</span></div>` : ''}
-    <div class="box"><h3>참여 방법</h3>
-      ① 다녀온 세차장 찾기 ② 다녀온 시기나 정보를 하나 이상 고르기 ③ 한마디 10자 이상<br>
-      <span class="dim">하루 1번 · 한 주 최대 ${mx}장 · 같은 세차장은 한 주 1번 · 응모권이 많을수록 당첨 확률이 올라가요 · 가입하면 회원 추첨까지 기회 2번</span></div>
     ${last ? `<a class="box" href="#round=${last.week}" style="display:block;text-decoration:none;color:inherit"><h3>지난 회차 →</h3>${md(last.draw_date)} 발표 · ${(last.winners || []).map(w => esc(w.code)).join(', ') || '당첨자 없음'}</a>` : ''}
     <div class="box dim" style="font-size:12px">당첨되면 응모한 기기로 빡세에 들어왔을 때 알려드려요. [내 정보]에서도 확인할 수 있어요.<br>응모할 때는 연락처를 받지 않아요. 당첨자가 직접 메일로 연락해 주셔야 경품을 드려요.${prizeOf() ? '<br>세차용품(회원 추첨) 당첨자만 동의를 받은 뒤 택배 배송용 이름·주소·휴대폰 번호를 받고, 배송이 끝나면 지워요.' : ''}</div>
-    <a class="btn" href="map.html">💬 한마디 남기러 가기</a>`;
+    <a class="btn" href="r/" data-track="weekly-go-review-bottom" onclick="try{sessionStorage.setItem('ppxFlow','weekly:'+Date.now())}catch(e){}">💬 한마디 남길 세차장 찾기</a>`;
   // 경품 링크가 화면에 보였는지도 셈 (2026-12-08, 클릭률 분모)
   if(window.ppxWx && ppxWx.watch) document.querySelectorAll('#content .pz-lk[data-wx-place]').forEach(a => ppxWx.watch(a));
 }

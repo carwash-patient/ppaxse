@@ -311,7 +311,7 @@ header.bar .me .ic{width:24px;height:24px}
     </nav>
 
     <!-- 4. 고정 배너 한 장 -->
-    <a class="banner" href="events.html"><span><small>빡세 이벤트</small><b>한마디 남기고 세차용품 받기</b></span><img id="evBanImg" src="img/prizes/anytowel-24pack.jpg" alt="" onerror="this.remove()"></a>
+    <a class="banner" href="events.html#weekly" data-track="home-prize-banner"><span><small>빡세 이벤트</small><b>한마디 남기고 경품 추첨 참여하기</b></span><img id="evBanImg" src="img/prizes/anytowel-24pack.jpg" alt="" onerror="this.remove()"></a>
 
     <!-- 5. 세차 날씨 -->
     <section class="card" aria-label="세차 날씨">
@@ -355,7 +355,7 @@ header.bar .me .ic{width:24px;height:24px}
     <p class="l1">세차하기 전,</p>
     <p class="l2"><span class="b">빡</span><span class="s">세</span><em class="gl" aria-hidden="true"></em></p>
   </div>
-  <a class="sp-ad" id="spAd" href="events.html" onclick="event.stopPropagation()"><span><small>이번 주 빡세 경품</small><b><span id="spAdName">위더스 애니타월</span><br>매주 기프티콘 추첨</b></span><img id="spAdImg" src="img/prizes/anytowel-24pack.jpg" alt=""></a>
+  <a class="sp-ad" id="spAd" href="events.html#weekly" onclick="event.stopPropagation()"><span><small>이번 주 빡세 경품</small><b><span id="spAdName">위더스 애니타월</span><br>매주 기프티콘 추첨</b></span><img id="spAdImg" src="img/prizes/anytowel-24pack.jpg" alt=""></a>
   <div class="tap">화면을 누르면 바로 시작해요</div>
 </button>
 </main>
@@ -597,7 +597,7 @@ async function doSearch(q) {
 const PH = [
   {b: '검색', t: '물때·물자국, 같은 말로 찾아요', q: '물때'},
   {b: '체험단', ev: 1, t: '세차장 체험단 모집 중', href: 'events.html#trials', id: 'phTrial'},
-  {b: '이벤트', ev: 1, t: '이번 주 기프티콘 응모하기', href: 'events.html'},
+  {b: '이벤트', ev: 1, t: '이번 주 기프티콘 응모하기', href: 'events.html#weekly'},
   {b: '검색', t: '내 주변 노터치 세차장', q: '노터치'},
   {b: '가이드', t: '겨울 세차, 언 차 안전하게 닦는 법', q: '겨울 세차'},
 ];
@@ -615,8 +615,13 @@ fetch('data/trials.json').then(r => r.json()).then(j => { const n = trialOpenCou
 $('search').addEventListener('submit', e => {
   e.preventDefault(); $('query').blur();
   if ($('query').value.trim()) return doSearch();
-  const x = PH[phI]; if (x.href) location.href = x.href; else doSearch(x.q);   // 비워 두고 누르면 보이던 문구로
+  const x = PH[phLock == null ? phI : phLock]; phLock = null; if (x.href) location.href = x.href; else doSearch(x.q);   // 비워 두고 누르면 보이던 문구로
 });
+// 누르기 시작한 순간 보이던 문구로 고정 (4.5초 교체와 겹쳐 다른 화면으로 가는 일 막기, 2026-12-14)
+let phLock = null;
+const phFreeze = () => { if (phLock == null) { phLock = phI; clearInterval(phT); setTimeout(() => { if (phLock != null && document.activeElement !== $('query') && !$('query').value.trim() && $('results').hidden) { phLock = null; phStart(); } }, 8000); } };   // 입력칸을 안 눌렀으면 8초 뒤 다시 바뀜
+$('search').addEventListener('pointerdown', phFreeze); $('query').addEventListener('focus', phFreeze);
+$('query').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('query') && !$('query').value.trim() && $('results').hidden) { phLock = null; phStart(); } }, 400));
 $('back').onclick = () => { $('results').hidden = true; $('home').hidden = false; $('query').value = ''; $('query').focus(); };
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; render(); scrollTo(0, 0); return; }
@@ -631,7 +636,7 @@ new MutationObserver(() => hideHomeExtras(!$('results').hidden)).observe($('resu
 // ── 홈 광고창: 아래에서 올라옴. 여러 장(최대 4) 넘김, 3.5초마다 자동. 지금은 빡세 자체 홍보 ──
 // 나중에 광고를 받으면 한 장을 {ad:true, ...}로 넣으면 됨. '오늘 그만 보기'는 이 기기에서 오늘만 숨김
 const POPS = [
-  {tag: '매주 추첨', title: '이번 주 경품,<br>응모하고 받아 가세요', img: 'img/prizes/anytowel-24pack.jpg', cta: '이번 주 응모하러 가기 ›', href: 'events.html', bg: '#18766B'},
+  {tag: '매주 추첨', title: '이번 주 경품 추첨에<br>참여하세요', img: 'img/prizes/anytowel-24pack.jpg', cta: '경품과 참여 방법 보기 ›', href: 'events.html#weekly', bg: '#18766B'},
   {tag: '체험단 소식', title: '세차장 체험단<br><span id="popTrial">모집 중</span>', img: 'data/trials-img/allthatwash-yongin-20261204-s.jpg', cta: '체험단 소식 보기 ›', href: 'events.html#trials', bg: '#AD551E'},
   {tag: '세차장 지도', title: '폼건·온수 되는지<br>가기 전에 확인', img: 'img/goods/use-prewash.jpg', cta: '내 주변 세차장 찾기 ›', href: 'map.html', bg: '#173633'},
 ].slice(0, 4);
