@@ -108,4 +108,4 @@
 
 /* 이용 행동 기록 (2026-12-14): js/act.js 를 한 번만 불러옴. theme.js·ppx.js·feedback.js 중 먼저 실행된 곳에서. 세는 조건은 act.js 안에 */
 (function () { try { if (window.__ppxActLoad || document.querySelector('script[src*="js/act.js"]')) return; window.__ppxActLoad = 1;
-  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261214a'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
+  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261214b'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();

@@ -55,7 +55,10 @@
   // ── 유입 경로 꼬리표 (?ref=cafe 등). 기기에 처음 들어온 경로만 기억 ──
   function myRef() {
     try {
-      const q = (new URLSearchParams(location.search).get('ref') || '').toLowerCase();
+      // ?ref= 가 먼저, 없으면 광고 링크의 utm_source 를 'u-이름'으로 (2026-12-14 시험). 기기에 처음 붙은 표시만 남음
+      const sp = new URLSearchParams(location.search);
+      const us = (sp.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 28);
+      const q = ((sp.get('ref') || '') || (us ? 'u-' + us : '')).toLowerCase();
       if (/^[a-z0-9_-]{1,30}$/.test(q) && !localStorage.getItem('ppxRef')) localStorage.setItem('ppxRef', q);
       return localStorage.getItem('ppxRef') || null;
     } catch (e) { return null; }
@@ -951,4 +954,4 @@
 
 /* 이용 행동 기록 (2026-12-14): js/act.js 를 한 번만 불러옴. theme.js·ppx.js·feedback.js 중 먼저 실행된 곳에서. 세는 조건은 act.js 안에 */
 (function () { try { if (window.__ppxActLoad || document.querySelector('script[src*="js/act.js"]')) return; window.__ppxActLoad = 1;
-  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261214a'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
+  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261214b'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();

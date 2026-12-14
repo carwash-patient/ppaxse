@@ -458,13 +458,24 @@ def build_guides():
               'datePublished': date, 'dateModified': meta.get('updated', date),
               'author': {'@type': 'Organization', 'name': '빡세'}, 'publisher': {'@type': 'Organization', 'name': '빡세'}}
         body, og = add_cards(slug, body)
+        # 본문 중간 지도 버튼 (2026-12-14 시험, 빡시 요청): <!-- mid_map: 문구|종류 --> 가 있으면 첫 소제목 묶음 끝(두 번째 h2 앞)에 넣음.
+        # 종류(self·hand·notouch·auto·detail)는 map.html?f= 로 지도 필터가 켜진 채 열림. 기록은 이용 행동 기록(data-track) — 글 끝 버튼(cta_map)과 따로 셈
+        mm = meta.get('mid_map', '')
+        if '|' in mm:
+            label, f = [x.strip() for x in mm.split('|', 1)]
+            if re.fullmatch(r'self|hand|notouch|auto|detail', f):
+                box = (f'<div class="cta cta-mid" style="margin:18px 0;padding:14px 16px"><a href="../../map.html?f={f}" data-track="guide-mid-map-{f}" '
+                       f'style="margin:0">🗺️ {esc(label)}</a></div>')
+                hs = [m.start() for m in re.finditer(r'<h2>', body)]
+                if len(hs) >= 2:
+                    body = body[:hs[1]] + box + '\n' + body[hs[1]:]
         if og:
             jl['image'] = og
         pin = meta.get('pin', '').strip()
         GUIDE_LASTMOD[path] = meta.get('updated', date)
         posts.append({'date': date, 'slug': slug, 'title': title, 'category': meta.get('category', '').strip(),
                       'pin': int(pin) if pin.isdigit() else None,
-                      'text': plain_text(body),
+                      'text': plain_text(re.sub(r'<div class="cta cta-mid".*?</div>', '', body, flags=re.S)),
                       '_w': (path, desc, body, jl, og)})
         urls.append(path)
     # 쓴 순서(날짜 → 파일 이름)대로 줄 세워 이전 글·다음 글을 정한 뒤 글 페이지를 씀

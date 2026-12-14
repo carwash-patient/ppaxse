@@ -463,14 +463,11 @@ textarea.af-input{height:74px;padding:11px 14px;resize:none;line-height:1.5}
   <div id="naverMap"></div>
   <div id="mapFallback">
     <div class="icon"><svg class="ic" aria-hidden="true" style="width:1em;height:1em;--car-body:#262B33;--car-win:#F2F1EC"><use href="icons/ui.svg#logo-car"/></svg></div>
-    <p>네이버 지도를 불러올 수 없습니다</p>
+    <p>지도를 불러오지 못했어요</p>
     <div class="api-note">
-      map.html 상단 &lt;script src&gt;의<br>
-      <b>YOUR_NAVER_MAPS_CLIENT_ID</b>를<br>
-      발급받은 Client ID로 교체 후<br>
-      콘솔에서 Web 서비스 URL을 등록하세요.<br><br>
-      📌 <b>console.ncloud.com</b><br>
-      Maps → Application → 인증 정보
+      인터넷이 잠시 끊겼거나, 광고 차단 기능이 지도를 막았을 수 있어요.<br>
+      <button type="button" data-track="map-fallback-retry" onclick="location.reload()" style="margin-top:10px;min-height:40px;padding:0 18px;border-radius:999px;border:0;background:#262B33;color:#F2F1EC;font:inherit;font-weight:800;cursor:pointer">다시 불러오기</button><br>
+      <span style="display:inline-block;margin-top:8px">아래 <b>목록</b>으로도 세차장을 찾을 수 있어요.</span>
     </div>
   </div>
   <div class="type-hint" id="typeHint" aria-hidden="true"><span class="th-soon">📝 정보 모으는 중</span><span class="th-list" id="typeHintList"></span></div>
@@ -635,6 +632,8 @@ function initNaverMap() {
 function showFallback() {
   document.getElementById('naverMap').style.display = 'none';
   document.getElementById('mapFallback').style.display = 'flex';
+  // 지도 로딩 실패를 이용 행동 기록에 남김 (오류와 결과 0건을 나눠 보려고, 2026-12-14 시험)
+  if(window.PPXAct) PPXAct.log('view', 'map:load-fail');
 }
 
 // 지도 영역 안의 세차장을 다시 계산
@@ -2013,7 +2012,19 @@ function restoreView() {
 let addLinkDone = false;
 function addFromLink() { if(addLinkDone) return; addLinkDone = true; if(/[?&]add=1/.test(location.search)) setTimeout(startAddPlace, 300); }
 async function decideStart() {
-  try { return await decideStart0(); } finally { viewReady = true; addFromLink(); }   // 이후 지도가 멈출 때마다(idle) 저장
+  try { return await decideStart0(); } finally { viewReady = true; addFromLink(); filterFromLink(); }   // 이후 지도가 멈출 때마다(idle) 저장
+}
+// 가이드 글의 '셀프세차장 지도에서 찾기' 같은 버튼으로 왔으면(map.html?f=self) 그 종류 필터를 켠 채로 시작, 한 번만 (2026-12-14 시험)
+// 버튼을 직접 누른 게 아니라 이용 행동 기록의 '필터'로는 세지 않고 view 'map:link-filter 종류'로 따로 셈
+let filterLinkDone = false;
+function filterFromLink() {
+  if(filterLinkDone) return; filterLinkDone = true;
+  let f = ''; try { f = new URLSearchParams(location.search).get('f') || ''; } catch(e) { return; }
+  if(!/^(self|hand|notouch|auto|detail)$/.test(f) || selTypes.has(f)) return;
+  const chip = document.querySelector('.chip[data-f="' + f + '"]');
+  if(!chip || !chip.onclick) return;
+  chip.onclick();
+  if(window.PPXAct) PPXAct.log('view', 'map:link-filter ' + f);
 }
 async function decideStart0() {
   // 0) 검색 페이지의 '지도에서 보기'로 왔으면 그 세차장·지역 먼저

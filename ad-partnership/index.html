@@ -431,6 +431,6 @@ screenGallery.addEventListener('scroll',updateGalleryNext,{passive:true});window
   function queueCollabUpdate(){if(collabFramePending)return;collabFramePending=true;requestAnimationFrame(()=>{updateCollabDeck();collabFramePending=false;});}
   window.addEventListener('scroll',queueCollabUpdate,{passive:true});window.addEventListener('resize',queueCollabUpdate);reduceMotion.addEventListener?.('change',queueCollabUpdate);updateCollabDeck();
 </script>
-<script src="/js/act.js?v=20261214a" async></script>
+<script src="/js/act.js?v=20261214b" async></script>
 </body>
 </html>

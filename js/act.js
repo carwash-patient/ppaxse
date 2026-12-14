@@ -57,6 +57,7 @@
     function log(ev, target) {
       var k = ev + '\u0001' + clean(target);
       buf[k] = (buf[k] || 0) + 1; n++;
+      try { localStorage.setItem('ppxActLast', String(Date.now())); } catch (e) {}
       if (n >= 40) flush();
     }
     function flush() {
@@ -75,10 +76,34 @@
     }
     window.PPXAct = { log: log, flush: flush };
 
+    var LAST0 = 0; try { LAST0 = +(localStorage.getItem('ppxActLast') || 0); } catch (e) {}   // 기록하기 전에 읽어 둠(방문 나누기용)
     // 기기 종류: 앱(Play) / 휴대폰 / PC — 화면을 열 때 1번
     var app = false;
     try { app = sessionStorage.getItem('ppxTwa') === '1' || sessionStorage.getItem('ppxApp') === '1' || /^android-app:\/\//.test(document.referrer || ''); } catch (e) {}
     log('env', app ? 'app' : (Math.min(screen.width || 9999, window.innerWidth || 9999) < 600 ? 'mobile' : 'pc'));
+
+    // 방문 나누기 + 매 방문 유입 (2026-12-14 시험): 30분 동안 아무 기록이 없다가 다시 열면 새 방문으로 보고, 그 방문이 어디서 왔는지 1번 남김
+    // 우선순위: utm_source(광고·캠페인 링크) > ?ref= (기존 꼬리표) > 앞 화면 사이트 > 바로 들어옴. 첫 유입(ppx_visitor_ref)은 따로 그대로 둠
+    try {
+      var nowT = Date.now(), lastT = LAST0;
+      if (nowT - lastT > 30 * 60 * 1000) {
+        var q = new URLSearchParams(location.search), us = q.get('utm_source'), rf = q.get('ref'), src;
+        if (us) src = 'utm=' + [us, q.get('utm_medium') || '-', q.get('utm_campaign') || '-', q.get('utm_content') || '-'].join('/');
+        else if (rf) src = 'ref=' + rf;
+        else if (/^android-app:\/\//.test(document.referrer || '')) src = 'app';
+        else {
+          var h = ''; try { h = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+          if (!h || h === location.hostname) src = 'direct';
+          else {
+            var M = [['instagram', 'instagram'], ['facebook', 'facebook'], ['fb.', 'facebook'], ['threads', 'threads'], ['google', 'google'], ['naver', 'naver'],
+                     ['daum', 'daum'], ['kakao', 'kakao'], ['youtube', 'youtube'], ['bing', 'bing'], ['t.co', 'x']];
+            src = 'host=' + h.replace(/^www\./, '').slice(0, 40);
+            for (var i = 0; i < M.length; i++) if (h.indexOf(M[i][0]) >= 0) { src = 'host=' + M[i][1]; break; }
+          }
+        }
+        log('env', 'visit:' + src);
+      }
+    } catch (e) {}
 
     // 누른 것의 이름 만들기 (글씨는 쓰지 않음)
     var DATA_KEYS = ['f', 'sido', 'region', 'empty', 'tab', 'k', 'c', 'id', 'pid', 'p', 'a', 'type', 'kind', 'go', 'v', 'cta', 'sp'];
