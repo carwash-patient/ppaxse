@@ -809,7 +809,7 @@ async function renderEvDone(ev) {
     const why = { today: '오늘은 이미 응모하셨어요. 내일 다른 세차장에 남기면 1장 더 받아요',
                   place: '이 세차장으로는 이번 주에 이미 응모하셨어요. 다른 세차장에 남기면 1장 더 받아요',
                   max: `이번 주 응모권 ${mx}장을 다 받으셨어요. 다음 주에 또 응모해 주세요` }[ev.reason] || '';
-    h = `<div class="code">🎟️ ${ev.already ? '한마디는 잘 올라갔어요' : n > 1 ? '응모권 1장 추가!' : '기프티콘 추첨 응모 완료!'}<div class="n">${esc(ev.code)}</div>${ev.already || !okN ? '' : `<div style="font-weight:800;margin:-2px 0 6px">이번 주 응모권 ${n}/${mx}장</div>`}
+    h = `<div class="code">🎟️ ${ev.already ? '한마디는 잘 올라갔어요' : n > 1 ? '응모권 1장 추가!' : '이번 주 경품 추첨 응모 완료!'}<div class="n">${esc(ev.code)}</div>${ev.already || !okN ? '' : `<div style="font-weight:800;margin:-2px 0 6px">이번 주 응모권 ${n}/${mx}장</div>`}
       <small>${ev.already ? why + (okN ? `<br>이번 주 응모권 ${n}/${mx}장 · 위 번호로 추첨해요` : '<br>위 번호로 추첨해요') : `이 응모번호를 꼭 캡처해 두세요. 당첨 확인할 때 필요해요<br>${!okN ? '하루 1번, 한 주 최대 3번까지 응모할 수 있어요' : n < mx ? `하루 1번씩, 다른 세차장이면 이번 주 ${mx - n}번 더 응모할 수 있어요` : '이번 주 응모권을 다 채웠어요'}`}<br>이 기기로 이 페이지에 오면 다시 볼 수 있어요</small></div>`;
   } else if(ev.err) {
     h = `<p class="evnote">🎁 이번 한마디는 추첨에 응모되지 않았어요.<br>${esc(ev.err)}</p>`;
