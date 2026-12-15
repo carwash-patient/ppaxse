@@ -2,14 +2,26 @@
 //  · 모든 화면의 버튼·링크·탭·필터 누름, 화면 안 목록 전환(#주소), 검색 결과 수(0건 포함), 전화, 바깥 사이트 이동을 셈
 //  · 남기는 것: 기기 임의 번호(ppxVisitor, 방문 세기와 같음) · 화면 이름 · 행동 · 대상 이름 · 횟수
 //    입력한 글자·검색어·버튼 글씨는 보내지 않음. 대상 이름은 data-track → id → data-값 → 링크 주소 → 모양 이름 순으로 만듦
-//  · ppaxse.com 에서만, 로봇·자동 프로그램 제외. 시험: 주소 끝 ?act=test (화면 이름 앞에 test_)
+//  · ppaxse.com 에서만, 로봇·자동 프로그램 제외. 시험: 주소 끝 ?act=test (화면 이름 앞에 test_, 2026-12-15부터 이 기기에서 6시간 유지 · ?act=off 로 끔)
 //  · 다른 코드에서 쓰기: PPXAct.log('search', 'map:0') 처럼
 (function () {
-  if (window.PPXAct) return;
+  if (window.PPXAct && !window.PPXAct.pending) return;   // pending: theme.js·ppx.js·feedback.js 가 먼저 만든 임시 줄(act.js 가 오기 전 기록)
+  var Q0 = window.__ppxActQ || []; window.__ppxActQ = null;
+  window.PPXTestOn = window.PPXTestOn || function () {   // 시험 표시 (2026-12-15): 주소의 act 값이 정확히 test → 이 기기에서 6시간 유지(화면을 넘어가도), off → 바로 끔
+    if (window.__ppxTest !== undefined) return window.__ppxTest;
+    var on = false, a = []; try { a = new URLSearchParams(location.search).getAll('act'); } catch (e) {}
+    try {
+      if (a.indexOf('off') >= 0) localStorage.removeItem('ppxActTest');
+      else if (a.indexOf('test') >= 0) localStorage.setItem('ppxActTest', String(Date.now()));
+      var t = +(localStorage.getItem('ppxActTest') || 0);
+      if (t && Date.now() - t < 216e5) on = true; else if (t) localStorage.removeItem('ppxActTest');
+    } catch (e) { on = a.indexOf('test') >= 0 && a.indexOf('off') < 0; }   // 저장소가 막힌 기기는 그 화면에서만
+    return (window.__ppxTest = on);
+  };
   var noop = { log: function () {} };
   window.PPXAct = noop;
   try {
-    var test = /[?&]act=test/.test(location.search);
+    var test = window.PPXTestOn();   // 2026-12-15: 주소 끝 ?act=test 를 한 번 열면 6시간 유지, ?act=off 로 끔
     var ua = navigator.userAgent || '';
     if ((location.hostname !== 'ppaxse.com' && !test) || navigator.webdriver
         || /bot|crawl|spider|slurp|yeti|daumoa|bingpreview|headless|lighthouse/i.test(ua)) return;
@@ -104,6 +116,9 @@
         log('env', 'visit:' + src);
       }
     } catch (e) {}
+
+    // act.js 가 오기 전에 화면이 부른 기록(임시 줄)을 이제 보냄 — 기기 종류·방문 유입 다음 (2026-12-15)
+    for (var qi = 0; qi < Q0.length; qi++) log(Q0[qi][0], Q0[qi][1]);
 
     // 누른 것의 이름 만들기 (글씨는 쓰지 않음)
     var DATA_KEYS = ['f', 'sido', 'region', 'empty', 'tab', 'k', 'c', 'id', 'pid', 'p', 'a', 'type', 'kind', 'go', 'v', 'cta', 'sp'];

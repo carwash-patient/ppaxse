@@ -14,7 +14,7 @@
   var page = /^\/(index\.html)?$/.test(path) ? 'home' : /^\/map(\.html)?$/.test(path) ? 'map'
     : /^\/events(\.html)?$/.test(path) ? 'events' : /^\/guide\/[^/]+\/$/.test(path) ? 'guide' : null;
   if (!page || !key) return;
-  if (location.hostname !== 'ppaxse.com') page = 'test_' + page;   // 미리보기 시험 기록은 따로 (보고서에서 뺌)
+  if (location.hostname !== 'ppaxse.com' || (window.PPXTestOn && window.PPXTestOn())) page = 'test_' + page;   // 2026-12-15: 시험 표시 기기도 test_   // 미리보기 시험 기록은 따로 (보고서에서 뺌)
   var dev = Math.min(window.innerWidth, screen.width || 9999) < 600 ? 'm' : 'p';
   var clicks = [], maxDepth = 0, sent = false;
 

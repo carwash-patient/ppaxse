@@ -151,6 +151,22 @@
   } catch (e) { /* 저장소를 못 쓰는 환경이면 버튼 없이 */ }
 })();
 
-/* 이용 행동 기록 (2026-12-14): js/act.js 를 한 번만 불러옴. theme.js·ppx.js·feedback.js 중 먼저 실행된 곳에서. 세는 조건은 act.js 안에 */
-(function () { try { if (window.__ppxActLoad || document.querySelector('script[src*="js/act.js"]')) return; window.__ppxActLoad = 1;
-  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261214b'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
+/* 이용 행동 기록 (2026-12-14): js/act.js 를 한 번만 불러옴. theme.js·ppx.js·feedback.js 중 먼저 실행된 곳에서. 세는 조건은 act.js 안에
+   2026-12-15 보완: ① 시험 표시를 기기에 유지(PPXTestOn, 방문·지도·첫 유입·체험단·협찬사·히트맵 기록도 이 값을 봄)
+   ② act.js 가 오기 전에 부른 PPXAct.log 는 줄에 모았다가 act.js 가 오면 보냄(화면을 열자마자 남기는 기록이 버려지던 문제, 예: 응모 1단계) */
+window.PPXTestOn = window.PPXTestOn || function () {   // 시험 표시 (2026-12-15): 주소의 act 값이 정확히 test → 이 기기에서 6시간 유지(화면을 넘어가도), off → 바로 끔
+  if (window.__ppxTest !== undefined) return window.__ppxTest;
+  var on = false, a = []; try { a = new URLSearchParams(location.search).getAll('act'); } catch (e) {}
+  try {
+    if (a.indexOf('off') >= 0) localStorage.removeItem('ppxActTest');
+    else if (a.indexOf('test') >= 0) localStorage.setItem('ppxActTest', String(Date.now()));
+    var t = +(localStorage.getItem('ppxActTest') || 0);
+    if (t && Date.now() - t < 216e5) on = true; else if (t) localStorage.removeItem('ppxActTest');
+  } catch (e) { on = a.indexOf('test') >= 0 && a.indexOf('off') < 0; }   // 저장소가 막힌 기기는 그 화면에서만
+  return (window.__ppxTest = on);
+};
+(function () { try {
+  // 예전 act.js(캐시)가 이미 불렸으면 임시 줄을 만들지 않음 — 예전 act.js 는 PPXAct 가 있으면 멈추므로 (캐시 섞임 대비, 2026-12-15)
+  if (!window.PPXAct && !document.querySelector('script[src*="js/act.js"]:not([src*="v=20261215t"])')) { window.__ppxActQ = []; window.PPXAct = { pending: 1, log: function (ev, t) { var q = window.__ppxActQ; if (q && q.length < 50) q.push([ev, t]); } }; }
+  if (window.__ppxActLoad || document.querySelector('script[src*="js/act.js"]')) return; window.__ppxActLoad = 1;
+  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261215t'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();

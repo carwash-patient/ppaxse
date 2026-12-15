@@ -914,7 +914,19 @@
   // 2026-12-08 대표 결정: 운영자 기기도 똑같이 셈(하루 1기기 1번이라 차이 없음) → 예전에 붙은 '세지 않음' 표시를 지움
   try { localStorage.removeItem('ppxNoTrack'); } catch (e) {}
   // 세지 않는 경우: 자동 프로그램·검색 로봇, ppaxse.com 이 아닌 곳(미리보기·시험 서버)
-  const trackOff = !ready || navigator.webdriver || location.hostname !== 'ppaxse.com'
+  // 2026-12-15: 시험 표시(PPXTestOn, 6시간)가 켜진 기기는 방문·첫 유입·지도 기록을 남기지 않음 → 시험이 이용자 숫자에 섞이지 않게
+  window.PPXTestOn = window.PPXTestOn || function () {   // 시험 표시 (2026-12-15): 주소의 act 값이 정확히 test → 이 기기에서 6시간 유지(화면을 넘어가도), off → 바로 끔
+    if (window.__ppxTest !== undefined) return window.__ppxTest;
+    var on = false, a = []; try { a = new URLSearchParams(location.search).getAll('act'); } catch (e) {}
+    try {
+      if (a.indexOf('off') >= 0) localStorage.removeItem('ppxActTest');
+      else if (a.indexOf('test') >= 0) localStorage.setItem('ppxActTest', String(Date.now()));
+      var t = +(localStorage.getItem('ppxActTest') || 0);
+      if (t && Date.now() - t < 216e5) on = true; else if (t) localStorage.removeItem('ppxActTest');
+    } catch (e) { on = a.indexOf('test') >= 0 && a.indexOf('off') < 0; }   // 저장소가 막힌 기기는 그 화면에서만
+    return (window.__ppxTest = on);
+  };
+  const trackOff = !ready || window.PPXTestOn() || navigator.webdriver || location.hostname !== 'ppaxse.com'
     || /bot|crawl|spider|slurp|yeti|daumoa|bingpreview|headless|lighthouse/i.test(navigator.userAgent || '');
   function visitorId() {
     try {
@@ -963,6 +975,22 @@
   } catch (e) { /* 저장소를 못 쓰는 환경이면 세지 않음 */ }
 })();
 
-/* 이용 행동 기록 (2026-12-14): js/act.js 를 한 번만 불러옴. theme.js·ppx.js·feedback.js 중 먼저 실행된 곳에서. 세는 조건은 act.js 안에 */
-(function () { try { if (window.__ppxActLoad || document.querySelector('script[src*="js/act.js"]')) return; window.__ppxActLoad = 1;
-  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261214b'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
+/* 이용 행동 기록 (2026-12-14): js/act.js 를 한 번만 불러옴. theme.js·ppx.js·feedback.js 중 먼저 실행된 곳에서. 세는 조건은 act.js 안에
+   2026-12-15 보완: ① 시험 표시를 기기에 유지(PPXTestOn, 방문·지도·첫 유입·체험단·협찬사·히트맵 기록도 이 값을 봄)
+   ② act.js 가 오기 전에 부른 PPXAct.log 는 줄에 모았다가 act.js 가 오면 보냄(화면을 열자마자 남기는 기록이 버려지던 문제, 예: 응모 1단계) */
+window.PPXTestOn = window.PPXTestOn || function () {   // 시험 표시 (2026-12-15): 주소의 act 값이 정확히 test → 이 기기에서 6시간 유지(화면을 넘어가도), off → 바로 끔
+  if (window.__ppxTest !== undefined) return window.__ppxTest;
+  var on = false, a = []; try { a = new URLSearchParams(location.search).getAll('act'); } catch (e) {}
+  try {
+    if (a.indexOf('off') >= 0) localStorage.removeItem('ppxActTest');
+    else if (a.indexOf('test') >= 0) localStorage.setItem('ppxActTest', String(Date.now()));
+    var t = +(localStorage.getItem('ppxActTest') || 0);
+    if (t && Date.now() - t < 216e5) on = true; else if (t) localStorage.removeItem('ppxActTest');
+  } catch (e) { on = a.indexOf('test') >= 0 && a.indexOf('off') < 0; }   // 저장소가 막힌 기기는 그 화면에서만
+  return (window.__ppxTest = on);
+};
+(function () { try {
+  // 예전 act.js(캐시)가 이미 불렸으면 임시 줄을 만들지 않음 — 예전 act.js 는 PPXAct 가 있으면 멈추므로 (캐시 섞임 대비, 2026-12-15)
+  if (!window.PPXAct && !document.querySelector('script[src*="js/act.js"]:not([src*="v=20261215t"])')) { window.__ppxActQ = []; window.PPXAct = { pending: 1, log: function (ev, t) { var q = window.__ppxActQ; if (q && q.length < 50) q.push([ev, t]); } }; }
+  if (window.__ppxActLoad || document.querySelector('script[src*="js/act.js"]')) return; window.__ppxActLoad = 1;
+  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261215t'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();

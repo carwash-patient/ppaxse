@@ -22,7 +22,7 @@
   }
   const sent = new Set();
   function send(place, product, kind) {
-    if (off) return;
+    if (off || (window.PPXTestOn && window.PPXTestOn())) return;   // 2026-12-15: 시험 표시 기기는 세지 않음
     const key = place + '|' + product + '|' + kind;
     if (kind === 'see' && sent.has(key)) return;   // 보였다는 화면을 열 때마다 1번만
     sent.add(key);
@@ -37,6 +37,7 @@
 
   // 세차용품 화면은 ppx.js 를 안 불러서 방문을 여기서 셈 (2026-12-08, 화면 이름 goods. 하루 1기기 1줄)
   if (!off && !window.PPX && /\/goods(\.html)?$/.test(location.pathname)) setTimeout(() => {
+    if (window.PPXTestOn && window.PPXTestOn()) return;   // 2026-12-15: 시험 표시 기기는 세지 않음
     const v = vid(); if (!v) return;
     const rpc = (p) => fetch(C.url + '/rest/v1/rpc/ppx_track', { method: 'POST', keepalive: true,
       headers: { 'Content-Type': 'application/json', apikey: C.key, Authorization: 'Bearer ' + C.key },

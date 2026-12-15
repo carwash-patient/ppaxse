@@ -538,7 +538,7 @@ function bigTabs(on) {
 function tclick(id, k) {
   try {
     const P = window.PPX, v = localStorage.getItem('ppxVisitor');
-    if(P && P.db && v && location.hostname === 'ppaxse.com' && !navigator.webdriver) P.db.rpc('ppx_trial_click', { v, t: id, k }).then(() => {}, () => {});
+    if(P && P.db && v && location.hostname === 'ppaxse.com' && !navigator.webdriver && !(window.PPXTestOn && PPXTestOn())) P.db.rpc('ppx_trial_click', { v, t: id, k }).then(() => {}, () => {});
   } catch(_) {}
 }
 // 12/13 대표: 본 목록을 이 기기에 적어 둠 → 홈 숫자 배지가 새 공고 있을 때만 주황
