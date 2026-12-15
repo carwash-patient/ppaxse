@@ -77,6 +77,11 @@ h1 span{background:linear-gradient(90deg,var(--sky),var(--aqua));-webkit-backgro
 .code .n{font-size:30px;font-weight:900;letter-spacing:3px;color:#262B33;margin:4px 0}
 .code small{display:block;color:#9A4F12;font-size:12px;line-height:1.6}
 .evnote{margin:12px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+.pzdone{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(38,43,51,.05);border:1px solid rgba(38,43,51,.1);font-size:13px;line-height:1.55;text-align:left}
+.pzd-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.pzd-row span{color:var(--muted)}.pzd-row b{text-align:right}
+.pzd-where{margin-top:6px;color:var(--muted);font-size:12.5px}.pzd-where a{color:inherit;font-weight:700}
+.pzd-cal{display:flex;gap:8px;margin-top:10px}.pzd-cal .btn{flex:1;min-height:44px;margin:0;font-size:13px;text-decoration:none;display:flex;align-items:center;justify-content:center}.pzd-cal .btn:last-child{flex:0 0 auto;padding:0 12px}
+.pzd-note{margin-top:6px;font-size:11.5px;color:var(--muted)}
 .first{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:rgba(52,211,153,.16);color:#2E7D4F;font-size:11px;font-weight:900}
 .gift .go a.l{background:transparent;color:#9A4F12;border:1px solid rgba(229,154,79,.5);min-height:32px;font-size:12px}
 .stat{font-size:13px;color:var(--foam);margin-bottom:18px;min-height:20px}
@@ -314,7 +319,9 @@ textarea:focus,.in:focus{border-color:var(--aqua)}
 <script src="../js/config.js?v=20261117"></script>
 <script src="../js/ppx.js?v=20261208b"></script>
 <script src="../js/feedback.js?v=20261126d" defer></script><script src="../js/backexit.js?v=20261208b" defer></script>
-<script src="../js/ev.js?v=20261126a"></script>
+<script src="../js/ev.js?v=20261215a"></script>
+<script src="../js/ret.js?v=20261215c"></script>
+<script src="../js/prize.js?v=20261215c"></script>
 <script src="../js/wx.js?v=20261211a"></script>
 <script src="../js/install.js?v=20261208a" defer></script>
 <script>
@@ -407,8 +414,9 @@ const RULES = `<details><summary>추첨 규칙 보기</summary><ul>
   <li>욕설·광고·성의 없는 글, 가 보지 않은 곳의 글은 운영자가 숨길 수 있고, <b>숨긴 한마디로 받은 응모권은 추첨에서 빠져요</b>. 빠지면 아래 내 응모번호 옆에 표시돼요</li>
   <li>응모할 때는 연락처를 받지 않아요</li>
 </ul></details>`;
-const tix = (m, st) => { const mx = st.max_tickets || 3, n = m.tickets || 1, v = m.valid_tickets == null ? n : m.valid_tickets;
-  return `<b>${n}/${mx}장</b>` + (v < n ? ` (숨긴 한마디 ${n - v}장은 추첨에서 빠져요)` : ''); };
+const tix = (m, st) => { const mx = st.max_tickets || 3, n = m.tickets, v = m.valid_tickets == null ? n : m.valid_tickets;
+  if(!(Number.isInteger(n) && n >= 1 && n <= mx)) return '<b>확인 중</b>';   // 비었거나 최대치 초과면 숫자 숨김 (2026-12-15)
+  return `<b>${n}/${mx}장</b>` + (Number.isInteger(v) && v >= 0 && v < n ? ` (숨긴 한마디 ${n - v}장은 추첨에서 빠져요)` : ''); };
 const countLine = (label, n, w) => `<div class="row"><span>${label}</span><span>${n ? `<b>${n}명</b> 참여 중` : '아직 참여자가 없어요'} · ${w}명 당첨</span></div>`;
 function renderEvent() {
   const st = evSt; if(!st) return;
@@ -699,6 +707,14 @@ $('send').onclick = async () => {
       }
       ev = await resolveEntry(ev);
       ACT('view', 'review:entry-final ' + entryKind(ev) + FT());   // 제출 1번에 최종 결과 1번
+      // 회차별 분석용 (2026-12-15 시험): 서버가 새 응모권을 줬을 때만. 지난 회차 결과를 이 기기에서 본 뒤의 응모면 따로 표시
+      if(entryKind(ev) === 'new' && ev.week && window.PPXPrize) {
+        ACT('view', 'prize:entry w=' + ev.week);
+        // 지난 회차 응모가 있었던 사람만 나눔: 그 결과를 이 응모 주체로 확인한 뒤 응모(entry-next) / 확인 없이 이어서 응모(entry-cont)
+        const pw = PPXPrize.addDays(ev.week, -7), hadPrev = !!(evSt && Array.isArray(evSt.mine) && evSt.mine.some(m => m.week === pw));
+        if(PPXPrize.seen(pw)) ACT('view', 'prize:entry-next w=' + ev.week);
+        else if(hadPrev) ACT('view', 'prize:entry-cont w=' + ev.week);
+      }
     }
     try { if(nick) localStorage.setItem('ppxNick', nick); } catch(e) {}
     done(comment && !reportSent ? '한마디가 바로 올라갔어요! 💬' : '덕분에 세차장 지도가 한 칸 더 채워졌어요. 운영자가 확인한 뒤 반영할게요.', ev || { none: true });
@@ -778,16 +794,17 @@ async function renderEvDone(ev) {
   if(ev.unsure) {
     const k = ev.held;
     $('evDone').innerHTML = `<p class="evnote">🎁 한마디는 등록됐어요. <b>이번 글의 응모권 발급 여부는 확인하지 못했어요.</b><br>같은 글을 다시 쓰지 않아도 돼요.</p>`
-      + (k ? `<div class="held">현재 보유 · 응모번호 <b>${esc(k.code)}</b> · 이번 주 응모권 ${k.tickets}/${k.max}장<br>(이번 글로 늘어난 것인지는 아직 몰라요. <a href="../events.html#weekly">이벤트 화면</a>에서 다시 확인할 수 있어요)</div>` : '');
+      + (k ? `<div class="held">현재 보유 · 응모번호 <b>${esc(k.code)}</b>${Number.isInteger(k.tickets) && k.tickets >= 1 && k.tickets <= k.max ? ` · 이번 주 응모권 ${k.tickets}/${k.max}장` : ''}<br>(이번 글로 늘어난 것인지는 아직 몰라요. <a href="../events.html#weekly">이벤트 화면</a>에서 다시 확인할 수 있어요)</div>` : '');
     return;
   }
   if(ev.code) {
     const mx = ev.max || 3, n = ev.tickets || 1;
+    const okN = Number.isInteger(ev.tickets) && Number.isInteger(ev.max) && ev.tickets >= 1 && ev.tickets <= ev.max;   // 서버가 응모권 수를 안 주면 숫자를 안 보임 (2026-12-15 2차)
     const why = { today: '오늘은 이미 응모하셨어요. 내일 다른 세차장에 남기면 1장 더 받아요',
                   place: '이 세차장으로는 이번 주에 이미 응모하셨어요. 다른 세차장에 남기면 1장 더 받아요',
                   max: `이번 주 응모권 ${mx}장을 다 받으셨어요. 다음 주에 또 응모해 주세요` }[ev.reason] || '';
-    h = `<div class="code">🎟️ ${ev.already ? '한마디는 잘 올라갔어요' : n > 1 ? '응모권 1장 추가!' : '기프티콘 추첨 응모 완료!'}<div class="n">${esc(ev.code)}</div>${ev.already ? '' : `<div style="font-weight:800;margin:-2px 0 6px">이번 주 응모권 ${n}/${mx}장</div>`}
-      <small>${ev.already ? why + `<br>이번 주 응모권 ${n}/${mx}장 · 위 번호로 추첨해요` : `이 응모번호를 꼭 캡처해 두세요. 당첨 확인할 때 필요해요<br>${n < mx ? `하루 1번씩, 다른 세차장이면 이번 주 ${mx - n}번 더 응모할 수 있어요` : '이번 주 응모권을 다 채웠어요'}`}<br>이 기기로 이 페이지에 오면 다시 볼 수 있어요</small></div>`;
+    h = `<div class="code">🎟️ ${ev.already ? '한마디는 잘 올라갔어요' : n > 1 ? '응모권 1장 추가!' : '기프티콘 추첨 응모 완료!'}<div class="n">${esc(ev.code)}</div>${ev.already || !okN ? '' : `<div style="font-weight:800;margin:-2px 0 6px">이번 주 응모권 ${n}/${mx}장</div>`}
+      <small>${ev.already ? why + (okN ? `<br>이번 주 응모권 ${n}/${mx}장 · 위 번호로 추첨해요` : '<br>위 번호로 추첨해요') : `이 응모번호를 꼭 캡처해 두세요. 당첨 확인할 때 필요해요<br>${!okN ? '하루 1번, 한 주 최대 3번까지 응모할 수 있어요' : n < mx ? `하루 1번씩, 다른 세차장이면 이번 주 ${mx - n}번 더 응모할 수 있어요` : '이번 주 응모권을 다 채웠어요'}`}<br>이 기기로 이 페이지에 오면 다시 볼 수 있어요</small></div>`;
   } else if(ev.err) {
     h = `<p class="evnote">🎁 이번 한마디는 추첨에 응모되지 않았어요.<br>${esc(ev.err)}</p>`;
   } else if(ev.none) {
@@ -797,10 +814,26 @@ async function renderEvDone(ev) {
   // 이번 주 회원 경품 소개 + 위더스 공식몰 (2026-12-07, 자리 이름 r-thanks로 셈)
   if(window.ppxWx) ppxWx.prizeLine('r-thanks').then(el => { if(el) $('evPrize').replaceChildren(el); }).catch(() => {});
   try { evSt = await PPX.eventStatus(); renderEvent(); } catch(e) {}
+  // 응모가 실제로 된 경우에만: 발표 일시·이번 주 내 응모권·결과 보는 곳·캘린더 (2026-12-15 시험)
+  // 발표일은 서버가 준 이번 회차 정보가 응모 회차와 같을 때만 씀. 응모권 수는 방금 서버 응답 값
+  if(ev.code && !ev.already && evSt && evSt.week === ev.week && evSt.draw_date && window.PPXPrize) {
+    // 응모권 수: 방금 서버 응답에 숫자가 있을 때만 보임 (빠지면 줄 자체를 숨김, 2026-12-15 2차)
+    const Z = PPXPrize, dd = evSt.draw_date, mx = Number.isFinite(ev.max) ? ev.max : evSt.max_tickets, n = ev.tickets;
+    const cnt = Number.isFinite(n) && Number.isFinite(mx) && n >= 1 && n <= mx;
+    const box = document.createElement('div'); box.className = 'pzdone';
+    box.innerHTML = `<div class="pzd-row"><span>당첨 발표</span><b>${esc(Z.when(dd))}</b></div>
+      ${cnt ? `<div class="pzd-row"><span>이번 주 내 응모</span><b>${n}회 / 최대 ${mx}회</b></div>` : ''}
+      <div class="pzd-where">결과는 발표 시각 이후 <b>빡세 홈 화면 경품 배너</b>, <a href="../events.html#prize=${esc(ev.week)}&src=done">이번 회차 발표 화면</a>, <a href="../mypage.html">내 정보</a>에서 확인할 수 있어요.<br>${me ? '가입한 계정으로 로그인하면 어느 기기에서나 보여요.' : '<b>비회원은 지금 이 휴대폰의 같은 브라우저에서만 결과가 보여요.</b> 캘린더에서 열었을 때 다른 브라우저로 열리면, 지금 쓰는 브라우저(카카오톡·인스타 안 화면, 크롬, 삼성 인터넷 등)에서 빡세 이벤트 화면을 열어 주세요.'}</div>
+      <div class="pzd-cal"><button type="button" class="btn g" data-track="prize-cal-ics w=${esc(ev.week)}">📅 캘린더에 발표일 추가</button><a class="btn g" href="${Z.googleUrl(ev.week, dd, !!me)}" target="_blank" rel="noopener" data-track="prize-cal-google w=${esc(ev.week)}">구글 캘린더</a></div>
+      <div class="pzd-note">일정은 자동으로 등록되지 않아요. 캘린더 화면에서 직접 저장해야 들어가요. 캘린더에는 이번 회차 발표 화면 주소만 들어가고, 이름·연락처·응모번호는 넣지 않아요.</div>`;
+    box.querySelector('button').onclick = () => { if(!Z.downloadIcs(ev.week, dd, !!me)) toast('이 브라우저에서는 캘린더 파일을 만들 수 없어요. 구글 캘린더 버튼을 이용해 주세요', true); };
+    $('evDone').appendChild(box);
+    if(window.PPXRet && PPXRet.whenSeen) PPXRet.whenSeen([box], () => ACT('view', 'prize:done-shown w=' + ev.week));
+  }
   if(!me && ev.code && evSt) {
-    $('evDone').innerHTML += `<div class="gift" style="margin-top:12px"><div class="ic">🎁</div>
+    $('evDone').insertAdjacentHTML('beforeend', `<div class="gift" style="margin-top:12px"><div class="ic">🎁</div>
       <div class="tx"><b>지금 가입하면 회원 추첨에도 들어가요</b><br>회원 추첨 ${evSt.member_count ? `현재 ${evSt.member_count}명 참여 중` : '아직 참여자가 없어요'} · ${evSt.winners_member}명 당첨<small>기회 2번! 방금 한 응모도 계정으로 옮겨져요</small></div>
-      <div class="go"><a href="../join.html?next=r/">가입하기</a><a class="l" href="../login.html?next=r/">로그인</a></div></div>`;
+      <div class="go"><a href="../join.html?next=r/">가입하기</a><a class="l" href="../login.html?next=r/">로그인</a></div></div>`);
   }
 }
 

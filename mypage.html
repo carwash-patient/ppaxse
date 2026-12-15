@@ -176,7 +176,7 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 <script src="js/ppx.js?v=20261214s"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script>setTimeout(() => { if(window.PPX && PPX.thanks) PPX.thanks(); }, 1500);</script>
-<script src="js/ev.js?v=20261126a"></script>
+<script src="js/ev.js?v=20261215a"></script>
 <script src="js/ret.js?v=20261215c"></script>
 <script>
 const escHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -457,7 +457,7 @@ async function loadMyEvents(isMember) {
     else if(!published) state = `<span class="req-state pending">응모 중 · ${md(draw)} 17시 발표</span>`;
     else state = '<span class="req-state" style="background:rgba(38,43,51,.056);color:rgba(38,43,51,.6)">당첨 안 됨</span>';
     return `<div class="req-item"><div><div class="req-name" style="letter-spacing:1px">${escHTML(m.code)}</div>
-      <div class="req-sub">${md(m.week)}~${md(add(m.week, 6))} 회차 · 응모권 ${m.tickets || 0}/${mx}장${m.valid === false ? ' · 추첨 제외' : ''}</div></div>${state}</div>`;
+      <div class="req-sub">${md(m.week)}~${md(add(m.week, 6))} 회차${Number.isInteger(m.tickets) && m.tickets >= 1 && m.tickets <= mx ? ` · 응모권 ${m.tickets}/${mx}장` : ''}${m.valid === false ? ' · 추첨 제외' : ''}</div></div>${state}</div>`;
   }).join('') + (isMember ? '' : '<div class="req-sub" style="padding:4px 4px 0;line-height:1.7">가입 없이 응모한 기록은 응모한 이 휴대폰·브라우저에서만 보여요. 가입하면 다른 기기에서도 볼 수 있어요.</div>')
     + '<div class="req-sub" style="padding:4px 4px 0">당첨 표시를 누르면 받는 방법이 열려요 · 기프티콘은 메일 쓰기, 세차용품은 배송정보 안내</div>';
 }

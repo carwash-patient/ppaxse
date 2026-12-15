@@ -381,8 +381,9 @@ header.bar .me .ic{width:24px;height:24px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
 <script src="js/ppx.js?v=20261214s"></script>
-<script src="js/ev.js?v=20261126a"></script>
+<script src="js/ev.js?v=20261215a"></script>
 <script src="js/ret.js?v=20261215c"></script>
+<script src="js/prize.js?v=20261215c"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/install.js?v=20261208a" defer></script>
 <script src="js/ww-regions.js?v=20261120a"></script>
@@ -523,7 +524,42 @@ fetch('data/deals.json', {cache: 'no-cache'}).then(r => r.json()).then(j => {
   if (n) { const b = document.getElementById('dealN'); b.textContent = n + '건'; b.hidden = false; b.classList.toggle('new', seenNew('ppxSeenDl', ks)); }
 }).catch(() => {});
 // 이벤트 칸: 진행 중인 이벤트가 있으면 동그라미만 (매주 응모 이벤트가 열려 있으면 켜짐)
-(async () => { try { const st = window.PPX && PPX.eventStatus && await PPX.eventStatus(); if (st && st.week && st.week_end && st.week_end >= today) document.getElementById('evDot').hidden = false; } catch (_) {} })();
+(async () => { try { const st = window.PPX && PPX.eventStatus && await PPX.eventStatus(); if (st && st.week && st.week_end && st.week_end >= today) document.getElementById('evDot').hidden = false; prizeBanner(st); } catch (_) {} })();
+// 응모한 사람에게만 경품 배너를 상태에 맞게 바꿈 (2026-12-15 시험). 응모 기록을 서버에서 못 받거나 응모 안 했으면 기존 배너 그대로
+// 발표 완료는 서버의 당첨자 기록으로만 판단 (17시가 지나도 기록이 없으면 '준비 중')
+function prizeBanner(st) {
+  const P = window.PPXPrize, ban = document.querySelector('a.banner[data-track="home-prize-banner"]');
+  if (!P || !ban || !st) return;
+  const s = P.state(st);
+  if (s.kind === 'none') return;
+  // 배너 사진도 문구가 가리키는 회차의 경품 사진으로 맞춤 (경품 자료에 그 회차 사진이 있을 때만, 3차)
+  const pic = new Promise(res => fetch('data/weekly_prize.json?v=' + new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(new Date()))
+    .then(r => r.ok ? r.json() : null).then(j => res(j && j.weeks || {})).catch(() => res({})));
+  pic.then(W => { const z = W[s.week], im = document.getElementById('evBanImg');
+    if (im && z && /^img\/[\w\-\/]+\.(jpg|png|webp)$/.test(z.image || '')) { im.dataset.pz = '1'; im.src = z.image; } });
+  const set = (small, big, href, track, view) => {
+    ban.querySelector('small').textContent = small;
+    ban.querySelector('b').textContent = big;
+    ban.href = href; ban.dataset.track = track + ' w=' + s.week;
+    ban.classList.add('pz-on', 'pz-' + s.kind);
+    // 실제로 화면에 보이고 탭이 앞에 있을 때 1번만 기록 (ret.js 노출 판정 재사용)
+    if (view && window.PPXRet && PPXRet.whenSeen) PPXRet.whenSeen([ban], () => P.log('view', view + ' w=' + s.week));
+  };
+  if (s.kind === 'pre') set('응모 완료 · 발표 ' + P.when(s.m.draw_date), `응모한 경품의 당첨 발표까지 D-${s.d}`, 'events.html#weekly', 'prize-banner-pre', 'prize:pre-shown d=' + s.d);
+  else if (s.kind === 'today') set('응모 완료 · 오늘 발표', '오늘 오후 5시 당첨 발표 예정', 'events.html#closed=' + s.week, 'prize-banner-today', 'prize:pre-shown d=0');
+  else if (s.kind === 'wait') set('응모 완료 · 발표 준비 중', '당첨 결과를 준비하고 있어요', 'events.html#closed=' + s.week, 'prize-banner-wait', 'prize:wait-shown');
+  else if (s.kind === 'result') set('응모한 경품 발표', '당첨 결과가 발표됐어요. 결과 확인하기', 'events.html#round=' + s.week, 'prize-banner-result', 'prize:result-ready-shown');
+  else if (s.kind === 'next') {
+    // 결과 확인 뒤 새 회차: 실제 이번 회차 경품 이름(짧은 이름)과 협찬 표기. 경품 정보가 없으면 기프티콘 추첨으로 (2026-12-15 2차)
+    const go = z => {
+      const nm = z && (z.short || z.item) ? String(z.short || z.item).slice(0, 18) : '';
+      const sp = z && (z.brandEn || z.brand) ? ' · 제품 협찬 ' + (z.brandEn || z.brand) : '';
+      if (!nm) { const im = document.getElementById('evBanImg'); if (im) { im.dataset.pz = '1'; im.hidden = true; } }   // 경품 이름이 없으면 다른 경품 사진이 남지 않게 숨김
+      set('이번 주 새로운 경품' + sp, (nm || '기프티콘 추첨') + ' 확인하고 참여하기', 'events.html#weekly', 'prize-banner-next', 'prize:next-shown');
+    };
+    pic.then(W => go(W[st.week]));
+  }
+}
 
 // ── 세차 날씨 (지금 홈과 같은 판정) ──
 (() => {
@@ -666,7 +702,7 @@ fetch('data/weekly_prize.json?v=' + new Intl.DateTimeFormat('sv-SE', {timeZone: 
   const W = (j && j.weeks) || {}, t = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(new Date());
   const k = Object.keys(W).filter(w => w <= t && Date.parse(t) - Date.parse(w) < 7 * 864e5).sort().pop(), z = k && W[k];
   if (!z || !/^img\/[\w\-\/]+\.(jpg|png|webp)$/.test(z.image || '')) return;
-  ['evBanImg', 'spAdImg'].forEach(id => { const e = document.getElementById(id); if (e) e.src = z.image; });
+  ['evBanImg', 'spAdImg'].forEach(id => { const e = document.getElementById(id); if (e && !e.dataset.pz) e.src = z.image; });   // 응모자 배너가 회차 경품 사진을 이미 정했으면 그대로
   const n = document.getElementById('spAdName'); if (n) n.textContent = (z.brand || '') + ' ' + (z.short || z.item || '');
   POPS[0].img = z.image;
   const s0 = document.querySelector('#popTrack .pop-s .im'); if (s0) s0.style.backgroundImage = `url('${z.image}')`;
