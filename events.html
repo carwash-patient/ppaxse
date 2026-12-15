@@ -215,8 +215,8 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/ev.js?v=20261215a"></script>
 <script src="js/ret.js?v=20261215c"></script>
-<script src="js/prize.js?v=20261215c"></script>
-<script src="js/wx.js?v=20261211a"></script>
+<script src="js/prize.js?v=20261215e"></script>
+<script src="js/wx.js?v=20261215w"></script>
 <script>
 const E = window.PPXEV || {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -377,7 +377,7 @@ function renderWeekly() {
 }
 
 // 다른 브라우저로 열렸을 때 확인 방법 (캘린더·홈·결과 화면 공통, 2026-12-15 2차)
-const PZ_BROWSER = '비회원은 <b>응모한 휴대폰의 같은 브라우저</b>(카카오톡·인스타 안 화면, 크롬, 삼성 인터넷 등)에서 열어야 보여요. 캘린더나 링크가 다른 브라우저로 열렸다면 응모했던 브라우저에서 ppaxse.com 이벤트 화면을 열어 주세요. 회원은 가입한 계정으로 로그인하면 보여요.';
+const PZ_BROWSER = '<b>비회원은 응모했던 브라우저에서 결과를 확인해 주세요.</b> 카톡이나 캘린더 링크가 다른 브라우저로 열렸다면, 응모했던 브라우저(카카오톡·인스타 안 화면, 크롬, 삼성 인터넷 등)에서 ppaxse.com 이벤트 화면을 열어 주세요. 회원은 가입한 계정으로 로그인하면 보여요.';
 function renderClosed(w, fromCal) {
   if(!st || !st.start || w < st.start || w > st.week) return renderList();
   if(rounds.some(r => r.week === w)) return renderRound(w);   // 그사이 추첨이 끝났으면 발표 화면으로
@@ -401,7 +401,7 @@ function renderClosed(w, fromCal) {
 // 다음 회차로 넘어가도 지난 회차 결과를 볼 수 있음. 주소에는 회차 날짜만 들어감 (응모번호·개인정보 없음)
 //  (4차) 주소 뒤 &src=ics|gcal|done 으로 연 곳만 구분. 그 밖의 값·없음은 'direct'. 캘린더 등록 성공으로 세지 않음
 function renderPrize(arg) {
-  const [w, q] = String(arg).split('&'), m = /^src=(ics|gcal|done)$/.exec(q || ''), src = m ? m[1] : 'direct';
+  const [w, q] = String(arg).split('&'), m = /^src=(ics|gcal|done|share)$/.exec(q || ''), src = m ? m[1] : 'direct';
   if(!/^\d{4}-\d{2}-\d{2}$/.test(w) || !st) return renderList();
   if(rounds.some(r => r.week === w)) renderRound(w); else renderClosed(w, true);
   const hero = document.querySelector('#content .hero');

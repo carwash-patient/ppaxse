@@ -147,7 +147,19 @@
 .wx-line{display:flex;align-items:center;gap:9px;margin-top:12px;padding:9px;border:1.5px solid #E59A4F55;border-radius:14px;background:#FFF8F1;text-align:left}
 .wx-line img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}.wx-line>div{flex:1;min-width:0}
 .wx-line-t{font-size:11px;font-weight:900;color:#A85A16}.wx-line-n{font-size:13.5px;font-weight:900;color:#262B33;line-height:1.35}
-.wx-line-go{flex:none;padding:8px 10px;border-radius:10px;background:#262B33;color:#fff !important;font-size:12.5px;font-weight:900;text-decoration:none}`;
+.wx-line-go{flex:none;padding:8px 10px;border-radius:10px;background:#262B33;color:#fff !important;font-size:12.5px;font-weight:900;text-decoration:none}
+html[data-theme=dark] .wx-card{background:#1E2724;border-color:#E59A4F66}
+html[data-theme=dark] .wx-img{background:#2A332F}
+html[data-theme=dark] .wx-sp,html[data-theme=dark] .wx-line-t{color:#F0B47A}
+html[data-theme=dark] .wx-name,html[data-theme=dark] .wx-line-n,html[data-theme=dark] .wx-care b{color:#F2F1EC}
+html[data-theme=dark] .wx-feat{color:rgba(242,241,236,.84)}
+html[data-theme=dark] .wx-spec{color:rgba(242,241,236,.66)}
+html[data-theme=dark] .wx-care{color:rgba(242,241,236,.8);background:rgba(242,241,236,.07)}
+html[data-theme=dark] .wx-disc{color:rgba(242,241,236,.6)}
+html[data-theme=dark] .wx-tag{color:#F0B47A;border-color:#F0B47A}
+html[data-theme=dark] .wx-tag.prize{color:#7FDCA4;border-color:#7FDCA4;background:rgba(16,185,129,.14)}
+html[data-theme=dark] .wx-go,html[data-theme=dark] .wx-line-go{background:#F2F1EC;color:#1A1F1D !important}
+html[data-theme=dark] .wx-line{background:#24201B;border-color:#E59A4F66}`;
   document.head.append(css);
 
   window.ppxWx = { fill, prizeLine, watch };   // watch: 다른 화면이 만든 링크(data-wx-place·data-wx-product)도 '보였다'를 셈

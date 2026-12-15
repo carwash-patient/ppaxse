@@ -111,6 +111,32 @@
       return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('빡세 경품 당첨 발표') +
         '&dates=' + d + 'T170000/' + d + 'T171500&ctz=Asia%2FSeoul&details=' + encodeURIComponent(api.calNote(week, member, 'gcal'));
     },
+    // (가안 2026-12-15) 카톡 등으로 나에게 보내기: 휴대폰 공유 창. 발표 일시와 회차 주소만, 응모번호·이름 없음
+    shareText: function (week, drawDate) {
+      var p = String(drawDate).split('-');
+      return '[빡세] 경품 당첨 발표\n' + (+p[1]) + '월 ' + (+p[2]) + '일(' + wd(drawDate) + ') 오후 5시\n결과 확인: ' + api.calUrl(week, 'share');
+    },
+    shareLink: function (week) { return api.calUrl(week, 'share'); },
+    // 결과 이름은 이 화면이 실제로 받은 응답만 (카톡 선택·나와의 채팅 저장·도착 여부는 알 수 없음, 빡시 가안 3 검토)
+    //  'sheet-done' 공유 기능 완료 응답 / 'sheet-closed' 공유 중단 응답(취소)
+    //  'share-copied'·'share-copy-fail' 공유 기능이 없거나 실패해 안내 세 줄을 대신 복사 (직접 복사와 구분)
+    share: function (week, drawDate) {
+      var text = api.shareText(week, drawDate);
+      function fb() { return api.copyText(text).then(function (ok) { return ok ? 'share-copied' : 'share-copy-fail'; }); }
+      if (!navigator.share) return fb();
+      return navigator.share({ title: '빡세 경품 당첨 발표', text: text })
+        .then(function () { return 'sheet-done'; }, function (e) { return e && e.name === 'AbortError' ? 'sheet-closed' : fb(); });
+    },
+    // '링크만 복사하기': 회차 주소 한 줄만 복사 → 'copied' / 'copy-fail'
+    copy: function (week) { return api.copyText(api.shareLink(week)).then(function (ok) { return ok ? 'copied' : 'copy-fail'; }); },
+    copyText: function (text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, legacy);
+      return Promise.resolve(legacy());
+      function legacy() {   // 오래된 브라우저·카톡 안 화면 대비
+        try { var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:-100px;opacity:0';
+          document.body.appendChild(t); t.select(); var ok = document.execCommand('copy'); t.remove(); return !!ok; } catch (e) { return false; }
+      }
+    },
     log: function (ev, t) { try { if (window.PPXAct) PPXAct.log(ev, t); } catch (e) {} }
   };
   window.PPXPrize = api;

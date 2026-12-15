@@ -82,6 +82,12 @@ h1 span{background:linear-gradient(90deg,var(--sky),var(--aqua));-webkit-backgro
 .pzd-where{margin-top:6px;color:var(--muted);font-size:12.5px}.pzd-where a{color:inherit;font-weight:700}
 .pzd-cal{display:flex;gap:8px;margin-top:10px}.pzd-cal .btn{flex:1;min-height:44px;margin:0;font-size:13px;text-decoration:none;display:flex;align-items:center;justify-content:center}.pzd-cal .btn:last-child{flex:0 0 auto;padding:0 12px}
 .pzd-note{margin-top:6px;font-size:11.5px;color:var(--muted)}
+.pzdone .pzd-share{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;margin-top:12px;font-size:15.5px;font-weight:800;background:#262B33;color:#F2F1EC;border:0;border-radius:14px}
+.pzdone .pzd-copy{display:block;margin:6px auto 0;min-height:40px;padding:6px 14px;border:1px solid rgba(38,43,51,.2);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+html[data-theme=dark] .pzdone .pzd-share{background:#F2F1EC;color:#1A1F1D}
+html[data-theme=dark] .pzdone .pzd-copy{border-color:rgba(242,241,236,.3)}
+.pzdone .pzd-url{display:block;width:100%;margin-top:8px;padding:9px 10px;border:1px solid rgba(38,43,51,.25);border-radius:10px;background:#fff;color:#262B33;font:inherit;font-size:13px}
+.pzd-alt{margin-top:8px;font-size:12.5px;color:var(--muted);text-align:center}.pzd-alt a,.pzd-alt button{color:inherit;font:inherit;font-weight:700;text-decoration:underline;background:none;border:0;padding:4px 2px;cursor:pointer}
 .first{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:rgba(52,211,153,.16);color:#2E7D4F;font-size:11px;font-weight:900}
 .gift .go a.l{background:transparent;color:#9A4F12;border:1px solid rgba(229,154,79,.5);min-height:32px;font-size:12px}
 .stat{font-size:13px;color:var(--foam);margin-bottom:18px;min-height:20px}
@@ -321,8 +327,8 @@ textarea:focus,.in:focus{border-color:var(--aqua)}
 <script src="../js/feedback.js?v=20261126d" defer></script><script src="../js/backexit.js?v=20261208b" defer></script>
 <script src="../js/ev.js?v=20261215a"></script>
 <script src="../js/ret.js?v=20261215c"></script>
-<script src="../js/prize.js?v=20261215c"></script>
-<script src="../js/wx.js?v=20261211a"></script>
+<script src="../js/prize.js?v=20261215e"></script>
+<script src="../js/wx.js?v=20261215w"></script>
 <script src="../js/install.js?v=20261208a" defer></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -823,10 +829,24 @@ async function renderEvDone(ev) {
     const box = document.createElement('div'); box.className = 'pzdone';
     box.innerHTML = `<div class="pzd-row"><span>당첨 발표</span><b>${esc(Z.when(dd))}</b></div>
       ${cnt ? `<div class="pzd-row"><span>이번 주 내 응모</span><b>${n}회 / 최대 ${mx}회</b></div>` : ''}
-      <div class="pzd-where">결과는 발표 시각 이후 <b>빡세 홈 화면 경품 배너</b>, <a href="../events.html#prize=${esc(ev.week)}&src=done">이번 회차 발표 화면</a>, <a href="../mypage.html">내 정보</a>에서 확인할 수 있어요.<br>${me ? '가입한 계정으로 로그인하면 어느 기기에서나 보여요.' : '<b>비회원은 지금 이 휴대폰의 같은 브라우저에서만 결과가 보여요.</b> 캘린더에서 열었을 때 다른 브라우저로 열리면, 지금 쓰는 브라우저(카카오톡·인스타 안 화면, 크롬, 삼성 인터넷 등)에서 빡세 이벤트 화면을 열어 주세요.'}</div>
-      <div class="pzd-cal"><button type="button" class="btn g" data-track="prize-cal-ics w=${esc(ev.week)}">📅 캘린더에 발표일 추가</button><a class="btn g" href="${Z.googleUrl(ev.week, dd, !!me)}" target="_blank" rel="noopener" data-track="prize-cal-google w=${esc(ev.week)}">구글 캘린더</a></div>
-      <div class="pzd-note">일정은 자동으로 등록되지 않아요. 캘린더 화면에서 직접 저장해야 들어가요. 캘린더에는 이번 회차 발표 화면 주소만 들어가고, 이름·연락처·응모번호는 넣지 않아요.</div>`;
-    box.querySelector('button').onclick = () => { if(!Z.downloadIcs(ev.week, dd, !!me)) toast('이 브라우저에서는 캘린더 파일을 만들 수 없어요. 구글 캘린더 버튼을 이용해 주세요', true); };
+      <div class="pzd-where">결과는 발표 시각 이후 <b>빡세 홈 화면 경품 배너</b>, <a href="../events.html#prize=${esc(ev.week)}&src=done">이번 회차 발표 화면</a>, <a href="../mypage.html">내 정보</a>에서 확인할 수 있어요.<br>${me ? '가입한 계정으로 로그인하면 어느 기기에서나 보여요.' : '<b>비회원은 응모했던 브라우저에서 결과를 확인해 주세요.</b> 지금 쓰는 브라우저(카카오톡·인스타 안 화면, 크롬, 삼성 인터넷 등)예요.'}</div>
+      <button type="button" class="btn pzd-share" data-track="prize-link-share w=${esc(ev.week)}">🔗 당첨 발표 링크 공유하기</button>
+      <div class="pzd-note" style="text-align:center"><b>카카오톡 → 나와의 채팅</b>에 보내두면<br>발표일에 다시 열 수 있어요</div>
+      <button type="button" class="pzd-copy" data-track="prize-link-copy w=${esc(ev.week)}">링크만 복사하기</button>
+      <input class="pzd-url" type="text" readonly hidden aria-label="당첨 발표 링크" value="${esc(Z.shareLink(ev.week))}">
+      <div class="pzd-alt">캘린더를 쓴다면 <a href="${Z.googleUrl(ev.week, dd, !!me)}" target="_blank" rel="noopener" data-track="prize-cal-google w=${esc(ev.week)}">구글 캘린더</a> · <button type="button" class="pzd-ics" data-track="prize-cal-ics w=${esc(ev.week)}">캘린더 파일</button></div>
+      <div class="pzd-note">자동으로 등록·발송되지 않아요. 보내는 내용에는 발표 일시와 결과 화면 주소만 들어가고, 이름·연락처·응모번호는 넣지 않아요.</div>`;
+    // 기록 이름: prize:link-sheet-done(공유 기능 완료 응답) / link-sheet-closed(공유 중단 응답) / link-share-copied·link-share-copy-fail(공유 대신 안내 복사)
+    //   / link-copied·link-copy-fail(링크만 복사). 카톡 선택·저장·도착 여부는 알 수 없어 세지 않음
+    const saved = r => {
+      ACT('view', 'prize:link-' + r + ' w=' + ev.week);
+      if(r === 'copied') toast('발표 링크를 복사했어요. 카카오톡 나와의 채팅에 붙여 넣어 주세요');
+      else if(r === 'share-copied') toast('발표 안내를 복사했어요. 카카오톡 나와의 채팅에 붙여 넣어 주세요');
+      else if(/fail$/.test(r)) { const u = box.querySelector('.pzd-url'); u.hidden = false; u.focus(); u.select(); toast('복사가 안 돼요. 아래 주소를 길게 눌러 복사해 주세요', true); }
+    };
+    box.querySelector('.pzd-share').onclick = async () => saved(await Z.share(ev.week, dd));
+    box.querySelector('.pzd-copy').onclick = async () => saved(await Z.copy(ev.week));
+    box.querySelector('.pzd-ics').onclick = () => { if(!Z.downloadIcs(ev.week, dd, !!me)) toast('이 브라우저에서는 캘린더 파일을 만들 수 없어요. 구글 캘린더를 이용해 주세요', true); };
     $('evDone').appendChild(box);
     if(window.PPXRet && PPXRet.whenSeen) PPXRet.whenSeen([box], () => ACT('view', 'prize:done-shown w=' + ev.week));
   }
