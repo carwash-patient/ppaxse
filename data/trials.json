@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15 09:50",
- "built": "2026-12-15 09:40",
+ "updated": "2026-12-15 12:15",
+ "built": "2026-12-15 15:38",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -1183,6 +1183,28 @@
    "source": "강남맛집 캠페인 페이지",
    "checked": "2026-12-15 09:50",
    "img": "data/trials-img/modam-gimpo-20261214"
+  },
+  {
+   "id": "sonax-20261215-airventures",
+   "brand": "소낙스 코리아",
+   "account": "sonax_korea",
+   "title": "소낙스 리얼 체험단 Vol.3 · 에어벤처스 퍼퓸 스프레이",
+   "category": "세차용품",
+   "type": "배송형",
+   "item": "소낙스 에어벤처스 퍼퓸 스프레이 300ml (차량용 방향제, 4종 중 택1)",
+   "start": "2026-12-15",
+   "end": "2026-12-20",
+   "announce": "2026-12-22",
+   "announce_how": "개별 DM",
+   "people": 10,
+   "channel": "인스타",
+   "mission": "제품 사용 후 인스타 피드 또는 릴스 1회 (소낙스를 공동 작업자로 초대, 1/10까지)",
+   "how": "계정 팔로우 → 프로필 링크의 신청폼 제출 → 게시물 좋아요·'신청 완료' 댓글",
+   "apply": "https://www.instagram.com/p/Dg81TmwD_0T/",
+   "post": "https://www.instagram.com/p/Dg81TmwD_0T/",
+   "source": "인스타그램 @sonax_korea",
+   "checked": "2026-12-15 12:15",
+   "img": "data/trials-img/sonax-20261215-airventures"
   }
  ]
 }
