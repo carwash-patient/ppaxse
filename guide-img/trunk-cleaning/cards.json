@@ -1,0 +1,52 @@
+{
+ "slug": "trunk-cleaning",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "trunk-cleaning-01.jpg",
+   "kind": "cover",
+   "head": "트렁크 청소하는 법 — 모래·물기·냄새, 짐 빼고 순서대로"
+  },
+  {
+   "file": "trunk-cleaning-02.jpg",
+   "kind": "section",
+   "head": "트렁크 청소 전에 짐부터 다 빼기"
+  },
+  {
+   "file": "trunk-cleaning-03.jpg",
+   "kind": "section",
+   "head": "트렁크 청소 기본 순서"
+  },
+  {
+   "file": "trunk-cleaning-04.jpg",
+   "kind": "section",
+   "head": "바닥 아래 공간(스페어타이어 자리) 확인하기"
+  },
+  {
+   "file": "trunk-cleaning-05.jpg",
+   "kind": "section",
+   "head": "자동차 트렁크 냄새 줄이는 법"
+  },
+  {
+   "file": "trunk-cleaning-06.jpg",
+   "kind": "section",
+   "head": "트렁크 매트 세척, 물로 빨아도 될까요? — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "trunk-cleaning-07.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "trunk-cleaning-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "trunk-cleaning-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
