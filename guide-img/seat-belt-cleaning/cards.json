@@ -1,0 +1,57 @@
+{
+ "slug": "seat-belt-cleaning",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "seat-belt-cleaning-01.jpg",
+   "kind": "cover",
+   "head": "안전벨트 때·얼룩 닦는 법 — 세게 빨지 않고, 말린 뒤 감기게"
+  },
+  {
+   "file": "seat-belt-cleaning-02.jpg",
+   "kind": "section",
+   "head": "안전벨트는 왜 조심해서 닦아야 할까요"
+  },
+  {
+   "file": "seat-belt-cleaning-03.jpg",
+   "kind": "section",
+   "head": "안전벨트 청소 전에 확인할 것"
+  },
+  {
+   "file": "seat-belt-cleaning-04.jpg",
+   "kind": "section",
+   "head": "안전벨트 세척 기본 순서"
+  },
+  {
+   "file": "seat-belt-cleaning-05.jpg",
+   "kind": "section",
+   "head": "안전벨트 얼룩별 요령 — 손때·음료·화장품"
+  },
+  {
+   "file": "seat-belt-cleaning-06.jpg",
+   "kind": "section",
+   "head": "푹 적셔 빨기 vs 타월로 닦기 — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "seat-belt-cleaning-07.jpg",
+   "kind": "section",
+   "head": "버클과 감기는 부분 주변 주의점"
+  },
+  {
+   "file": "seat-belt-cleaning-08.jpg",
+   "kind": "section",
+   "head": "닦은 뒤 꼭 확인할 것"
+  },
+  {
+   "file": "seat-belt-cleaning-09.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "seat-belt-cleaning-10.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
