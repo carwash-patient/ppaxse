@@ -592,8 +592,19 @@
       if (error) throw error;
       return data;
     },
+    // 한마디 금지어 필터 (2026-12-16, 애플 심사 1.2) — DB 의 ppx_bad_text(supabase/migrate_2026-12-16.sql)와 같은 목록. 고칠 때 두 곳을 같이
+    // 띄어쓰기·숫자·기호를 지우고 봄(씨 1 발 → 씨발). 걸레·가보지·불이 꺼져·미친 가성비·2개 새로 같은 말은 안 걸리게 고름
+    BAD_TEXT_MSG: '욕설·링크·휴대폰 번호가 들어 있어서 남길 수 없어요. 고쳐서 다시 남겨 주세요.',
+    badText(t) {
+      t = String(t || '');
+      // '보존나(중)'는 미리 지움 — DB 쪽 (?<!보)와 같은 뜻. 뒤를 보는 정규식은 iOS 16.4 전 사파리에서 파일 전체가 멈춰서 안 씀
+      const n = t.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z]/g, '').toLowerCase().replace(/보존나/g, '');
+      return /(시발(?!점|전)|씨발|씨빨|씨팔|시팔|썅|병신|븅신|빙신|좆|좃|존나|지랄|개새끼|개새기|개색기|개색히|개세끼|개쉐|미친놈|미친년|미친새끼|씹새|씹년|씹할|씹창|니애미|느금|엠창|섹스|창녀|닥쳐|염병|엿먹|ㅅㅂ|ㅆㅂ|ㅄ|ㅂㅅ|ㅈㄹ|ㅈ같|fuck|shit|bitch)/.test(n)
+        || /(https?:\/\/|www\.|01[016789][ .-]?[0-9]{3,4}[ .-]?[0-9]{4})/i.test(t);
+    },
     async addComment(placeId, body, nickname) { return guarded('comment', async () => {
       if (!PPX.ugcAgreed()) throw new Error('한마디를 남기려면 커뮤니티 운영정책에 동의해 주세요.');
+      if (PPX.badText(body) || PPX.badText(nickname)) throw new Error(PPX.BAD_TEXT_MSG);
       await PPX.ensureUser();
       // 이 기기에서 동의한 기록을 지금 로그인(익명 포함)에 남김. 서버는 동의 기록이 없으면 한마디를 받지 않음 (migrate_2026-11-24b)
       { const { error: e2 } = await db.rpc('ppx_agree_ugc'); if (e2) throw e2; }

@@ -566,7 +566,7 @@ textarea.af-input{height:74px;padding:11px 14px;resize:none;line-height:1.5}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261214s"></script>
+<script src="js/ppx.js?v=20261216b"></script>
 <script src="js/ret.js?v=20261215c"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script>setTimeout(() => { if(window.PPX && PPX.thanks) PPX.thanks(); }, 1500);</script>
@@ -1978,6 +1978,7 @@ async function submitReport() {
   if(!hasReport && !comment)
     return toast('바뀐 내용이 없어요. 그대로 맞다면 ‘정보가 맞아요’를 눌러 주세요', true);
   if(comment && nickReserved(nick)) return toast('이 닉네임은 쓸 수 없어요. 🎲를 눌러 다른 이름을 골라 주세요.', true);
+  if(comment && PPX.badText && (PPX.badText(comment) || PPX.badText(nick))) return toast(PPX.BAD_TEXT_MSG, true);   // 금지어 (2026-12-16) — 제보까지 보내기 전에 멈춤
   if(comment && !PPX.ugcConsentOk('rfUgcOk')) return toast('한마디를 남기려면 아래 커뮤니티 운영정책 동의에 체크해 주세요', true);
   const btn = document.getElementById('rfSubmit');
   btn.disabled = true; btn.textContent = reportPhoto ? '사진 올리는 중…' : '보내는 중…';

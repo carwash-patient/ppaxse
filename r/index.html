@@ -323,7 +323,7 @@ textarea:focus,.in:focus{border-color:var(--aqua)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="../js/config.js?v=20261117"></script>
-<script src="../js/ppx.js?v=20261208b"></script>
+<script src="../js/ppx.js?v=20261216b"></script>
 <script src="../js/feedback.js?v=20261126d" defer></script><script src="../js/backexit.js?v=20261208b" defer></script>
 <script src="../js/ev.js?v=20261215a"></script>
 <script src="../js/ret.js?v=20261215c"></script>
@@ -658,6 +658,7 @@ $('send').onclick = async () => {
   const p = cur; if(!p) return;
   const memo = $('memo').value.trim(), comment = $('comment').value.trim(), nick = $('nick').value.trim();
   if(comment && nickReserved(nick)) return toast('이 닉네임은 쓸 수 없어요. 🎲를 눌러 다른 이름을 골라 주세요.', true);
+  if(comment && PPX.badText && (PPX.badText(comment) || PPX.badText(nick))) return toast(PPX.BAD_TEXT_MSG, true);   // 금지어 (2026-12-16) — 제보까지 보내기 전에 멈춤
   if(comment && !PPX.ugcConsentOk('ugcOk')) return toast('한마디를 남기려면 커뮤니티 운영정책 동의에 체크해 주세요', true);
   // 바뀐 것만: 종류는 고른 것이 지금과 다를 때, 시설은 '있음'으로 새로 누른 것만
   const suggest = {}, info = {};
