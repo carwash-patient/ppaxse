@@ -37,7 +37,7 @@ button,input,select{font:inherit;cursor:pointer}
 .app{position:relative;max-width:430px;min-height:100dvh;margin:auto;background:var(--bg);padding-bottom:86px}
 
 /* 위 줄: 빡세 로고 */
-.bar{position:sticky;top:0;z-index:20;background:rgba(242,245,243,.94);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.bar{position:sticky;top:0;z-index:20;background:rgba(242,245,243,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
 .me{display:grid;justify-items:center;gap:1px;color:#36554E;font-size:10.5px;font-weight:700}.me svg{width:24px;height:24px}
 .brand{display:flex;align-items:center;gap:8px;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:17px;letter-spacing:-.3px}   /* 12/10: 다른 화면 위 줄과 같은 글꼴·크기 */
 .brand .bm{width:34px;height:34px;border-radius:11px;background:var(--logo);display:grid;place-items:center}
@@ -250,11 +250,13 @@ html.lock,html.lock body{overflow:hidden}
 @keyframes pop{0%{opacity:0;transform:translateY(24px) scale(.86)}100%{opacity:1;transform:none}}
 .intro .l1,.intro .l2{width:max-content}
 @keyframes barIn{from{transform:scaleX(0)}to{transform:none}}
+/* 시작 화면 안전장치: 움직임이 멈춰 글자가 안 보이는 경우를 막음 (2026-12-16 아이폰 앱 시험) */
+.splash.sp-ready .bar1,.splash.sp-ready .l1,.splash.sp-ready .l2,.splash.sp-ready .l2 .b,.splash.sp-ready .l2 .s{animation:none!important;opacity:1!important;transform:none!important}
 .sp-ad{display:none}
 .spad .sp-ad{display:flex}
 
 /* 위·아래 줄을 지도·세차용품Tip·이벤트 화면과 똑같이 (12/10 대표) */
-header.bar{background:rgba(242,241,236,.92);backdrop-filter:blur(20px);border-bottom:1px solid #C9D7D3;padding:12px 16px;min-height:65px;box-sizing:border-box;font-family:'Noto Sans KR',sans-serif;line-height:normal}
+header.bar{background:rgba(242,241,236,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid #C9D7D3;padding:12px 16px;min-height:65px;box-sizing:border-box;font-family:'Noto Sans KR',sans-serif;line-height:normal}
 header.bar .brand{line-height:normal;color:#192927}
 header.bar .brand>span:last-child{line-height:20.8px;display:block}
 header.bar .bm{border-radius:10px;color:#6FDCCD}
@@ -377,6 +379,21 @@ header.bar .me .ic{width:24px;height:24px}
   <a class="sp-ad" id="spAd" href="events.html#weekly" onclick="event.stopPropagation()"><span><small>이번 주 빡세 경품</small><b><span id="spAdName">위더스 애니타월</span><br>매주 기프티콘 추첨</b></span><img id="spAdImg" src="img/prizes/anytowel-24pack.jpg" alt=""></a>
   <div class="tap">화면을 누르면 바로 시작해요</div>
 </button>
+<script>
+// 시작 화면 안전장치 (2026-12-16 아이폰 앱 시험: 처음 열 때 뒤쪽 스크립트가 늦게 받아지면 검은 화면이 15초 넘게 남음)
+// 뒤쪽 스크립트를 기다리지 않고: 1.8초 뒤 글자를 무조건 보이게, 3.2초 뒤엔 무조건 닫음, 누르면 바로 닫음
+(function () {
+  var s = document.getElementById('splash'); if (!s) return;
+  setTimeout(function () { s.classList.add('sp-ready'); }, 1800);
+  function go() {
+    if (s.hidden || s.classList.contains('fade')) return;
+    if (window._spMain && typeof window.finish === 'function') { window.finish(); return; }
+    window._spDone = true; s.classList.add('fade'); setTimeout(function () { s.hidden = true; }, 450);
+  }
+  if (!/[?&]hold=1/.test(location.search)) setTimeout(go, 3200);
+  s.addEventListener('click', function () { if (!window._spMain) go(); });
+})();
+</script>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
@@ -385,7 +402,7 @@ header.bar .me .ic{width:24px;height:24px}
 <script src="js/ret.js?v=20261215c"></script>
 <script src="js/prize.js?v=20261215e"></script>
 <script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
-<script src="js/install.js?v=20261208a" defer></script>
+<script src="js/install.js?v=20261216a" defer></script>
 <script src="js/ww-regions.js?v=20261120a"></script>
 <script src="js/ww-core.js?v=20261213j"></script>
 <script>
@@ -496,7 +513,9 @@ splash.addEventListener('click', () => finish());
 if (/[?&]spad=1/.test(location.search)) splash.classList.add('spad');
 // 시작 화면은 앱(창)을 처음 열 때 한 번만. 다른 화면 갔다가 홈으로 돌아올 때는 안 띄움. ?intro 로 다시 보기
 let spSeen = false; try { spSeen = sessionStorage.getItem('ppxSplash') === '1'; sessionStorage.setItem('ppxSplash', '1'); } catch (e) {}
-if (/[?&](q|nointro)=/.test(location.search) || (spSeen && !/[?&]intro/.test(location.search))) splash.hidden = true; else startSplash();
+window._spMain = true;
+// 안전장치가 이미 닫았으면 다시 띄우지 않음 (위 시작 화면 바로 뒤 스크립트)
+if (window._spDone || /[?&](q|nointro)=/.test(location.search) || (spSeen && !/[?&]intro/.test(location.search))) splash.hidden = true; else startSplash();
 
 // 체험단 모집 수 (실제 데이터)
 // 이벤트 화면 '체험단소식' 숫자와 같은 기준 (2026-12-10 대표): 모집 중인 공고만, 같은 업체·기간·사이트에서 SNS별로 나눈 공고는 1건
@@ -711,8 +730,10 @@ function popGo(i) { pi = (i + POPS.length) % POPS.length; $('popTrack').style.tr
 function popOpen() {
   $('popTrack').innerHTML = POPS.map(p => `<a class="pop-s" href="${p.href}"><div class="im" style="background-image:url('${p.img}')"><div class="tx"><small>${p.ad ? 'AD · ' : ''}${p.tag}</small><b>${p.title}</b></div></div><span class="cta" style="background:${p.bg}">${p.cta}</span></a>`).join('');
   fetch('data/trials.json').then(r => r.json()).then(j => { const n = trialOpenCount(j); const e = document.getElementById('popTrial'); if (e && n) e.textContent = '지금 ' + n + '건 모집 중'; }).catch(() => {});
-  $('pop').hidden = false; popGo(0); clearInterval(pT); pT = setInterval(() => popGo(pi + 1), 3500);
+  $('pop').hidden = false; popGo(0); clearInterval(pT); pT = setInterval(() => popGo(pi + 1), 3500); window._popAt = Date.now();
 }
+// 광고창이 뜬 직후 0.8초 동안의 누름은 무시 (시작 화면을 누르던 손가락이 광고 칸을 잘못 누르지 않게, 2026-12-16)
+$('popTrack').addEventListener('click', e => { if (Date.now() - (window._popAt || 0) < 800) { e.preventDefault(); e.stopPropagation(); } }, true);
 function popClose() { clearInterval(pT); $('pop').hidden = true; }
 $('popClose').onclick = popClose; $('popDim').onclick = popClose;
 $('popToday').onclick = () => { try { localStorage.setItem('ppxPopOff', today); } catch (e) {} popClose(); };
@@ -721,7 +742,9 @@ $('popToday').onclick = () => { try { localStorage.setItem('ppxPopOff', today); 
   t.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) popGo(pi + (dx < 0 ? 1 : -1)); x0 = null; pT = setInterval(() => popGo(pi + 1), 3500); }); }
 // 시작 화면이 끝나면 띄움 (오늘 그만 보기 안 했을 때). ?pop=1 이면 항상
 // 운영자 계정은 '오늘 그만 보기'를 눌렀어도 들어올 때마다 띄움 (대표 요청 12/10)
-const popWanted = () => /[?&]pop=1/.test(location.search) || (() => { try { return localStorage.getItem('ppxIsAdmin') === '1' || localStorage.getItem('ppxPopOff') !== today; } catch (e) { return true; } })();
+// 빡세 앱을 처음 연 날에는 광고창을 띄우지 않음 (2026-12-16 아이폰 앱 시험: 시작 화면을 누르다 광고창 체험단 칸이 눌려 체험단 화면으로 감)
+const appFirst = (() => { if (!/PpaxseApp-/.test(navigator.userAgent)) return false; try { const d = localStorage.getItem('ppxAppFirst'); if (!d) { localStorage.setItem('ppxAppFirst', today); return true; } return d === today; } catch (e) { return false; } })();
+const popWanted = () => /[?&]pop=1/.test(location.search) || (!appFirst && (() => { try { return localStorage.getItem('ppxIsAdmin') === '1' || localStorage.getItem('ppxPopOff') !== today; } catch (e) { return true; } })());
 const _finish = finish;
 finish = function () { const first = !splash.hidden && !splash.classList.contains('fade'); _finish(); if (first && popWanted() && !window._popShown && !/[?&]q=/.test(location.search)) { window._popShown = true; setTimeout(popOpen, 260); } };
 if (splash.hidden && /[?&]pop=1/.test(location.search)) { window._popShown = true; popOpen(); }

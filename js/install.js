@@ -11,6 +11,8 @@
   if(!box) return;
   const d = box.dataset, KEY = 'ppxInst_' + (d.key || 'main');
   const ua = navigator.userAgent;
+  // 빡세 앱(아이폰·안드로이드 앱이 브라우저 이름 끝에 'PpaxseApp-' 표시) 안에서는 이미 앱이라 안 보임 (2026-12-16 아이폰 시험)
+  if(/PpaxseApp-/.test(ua)) return;
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const isMobile = isIOS || /Android/.test(ua);
   // 삼성 인터넷은 '앱 설치' 때 옛 안드로이드 기준 설치 파일을 만들어 Play 프로텍트 경고가 뜸 → 설치 창 대신 '홈 화면에 추가' 안내만

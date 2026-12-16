@@ -19,7 +19,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;background:var(--deep);overflow-x:hidden}
 .bg{position:fixed;inset:0;background:radial-gradient(ellipse 60% 45% at 20% 5%,rgba(181,201,95,.234),transparent 55%),radial-gradient(ellipse 50% 40% at 85% 90%,rgba(181,201,95,.182),transparent 50%);pointer-events:none}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:300;backdrop-filter:blur(20px);background:rgba(242,241,236,.92);border-bottom:1px solid var(--line)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:300;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(242,241,236,.92);border-bottom:1px solid var(--line)}
 .topbar-inner{display:flex;align-items:center;gap:10px;padding:14px 18px;min-height:56px}
 .topbar-title{font-family:'Black Han Sans',sans-serif;font-size:19px;letter-spacing:-.3px}
 .topbar-title em{color:var(--aqua);font-style:normal}
@@ -353,6 +353,25 @@ function prizeBox() {
     </div></div>`;
 }
 
+// 공식 응모 규칙 (2026-12-16, 애플 앱 심사지침 5.3: 앱 안 경품 추첨은 공식 규칙과 'Apple 무관' 문구가 있어야 함)
+// 숫자는 화면 위쪽과 같은 값(st)만 씀. 규칙이 바뀌면 이 상자도 같이 고칠 것
+function rulesBox() {
+  const mx = st.max_tickets || 3, z = prizeOf();
+  const gift = `누구나 추첨 ${st.winners_all || 2}명 기프티콘`, mem = z ? `회원 추첨 ${st.winners_member || 2}명 ${esc(z.item)}` : `회원 추첨 ${st.winners_member || 2}명 기프티콘`;
+  return `<details class="box rules"><summary><h3 style="display:inline">공식 응모 규칙</h3></summary>
+    <ol style="margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7">
+      <li><b>주최</b> 빡세(ppaxse.com). 문의 ppaxse@gmail.com</li>
+      <li><b>기간</b> 매주 토요일 0시 ~ 금요일 24시 (이번 회차 ${md(st.week)}(${wk(st.week)}) ~ ${md(st.week_end)}(${wk(st.week_end)}))</li>
+      <li><b>참여 방법</b> 빡세에서 세차장 한마디(10자 이상)를 남기면 응모권 1장. 참여비·구매 조건은 없어요</li>
+      <li><b>응모 제한</b> 하루 1장, 한 주 최대 ${mx}장, 같은 세차장은 한 주 1번. 같은 내용 반복·광고·허위 한마디는 응모에서 빠질 수 있어요</li>
+      <li><b>경품</b> ${gift} · ${mem}${z ? ` (제품 협찬 ${esc(z.brandEn || z.brand || '')})` : ''}</li>
+      <li><b>추첨·발표</b> 응모가 끝난 다음 날 토요일 17시에 자동으로 무작위 추첨하고, 이 이벤트 화면에 당첨 응모번호를 올려요(뒤 세 자리는 가림). 비회원과 회원은 따로 추첨해요</li>
+      <li><b>경품 받기</b> 당첨자는 발표 후 7일 안에 전체 응모번호를 ppaxse@gmail.com으로 보내 주세요. 기한이 지나면 당첨이 취소될 수 있어요</li>
+      <li><b>개인정보</b> 응모할 때는 연락처를 받지 않아요. 택배 경품 당첨자만 동의를 받은 뒤 배송 정보를 받고, 배송이 끝나면 지워요</li>
+      <li><b>Apple·Google 무관</b> Apple과 Google은 이 이벤트의 후원사가 아니며, 이벤트와 어떤 방식으로도 관련이 없어요. Apple is not a sponsor of, and is not involved in any way with, this promotion.</li>
+    </ol></details>`;
+}
+
 function renderWeekly() {
   detailHead();
   const mine = (st.mine || []).find(m => m.week === st.week), mx = st.max_tickets || 3, last = rounds[0];
@@ -371,6 +390,7 @@ function renderWeekly() {
       <span style="color:var(--muted)">${mine.tickets >= mx ? '이번 주 응모권을 다 모았어요' : mine.today ? '오늘은 응모했어요. 내일 다른 세차장에 한마디를 남기면 1장 더!' : '오늘 다른 세차장에 한마디를 남기면 1장 더!'}</span></div>` : ''}
     ${last ? `<a class="box" href="#round=${last.week}" style="display:block;text-decoration:none;color:inherit"><h3>지난 회차 →</h3>${md(last.draw_date)} 발표 · ${(last.winners || []).map(w => esc(w.code)).join(', ') || '당첨자 없음'}</a>` : ''}
     <div class="box dim" style="font-size:12px">당첨되면 응모한 기기로 빡세에 들어왔을 때 알려드려요. [내 정보]에서도 확인할 수 있어요.<br>응모할 때는 연락처를 받지 않아요. 당첨자가 직접 메일로 연락해 주셔야 경품을 드려요.${prizeOf() ? '<br>세차용품(회원 추첨) 당첨자만 동의를 받은 뒤 택배 배송용 이름·주소·휴대폰 번호를 받고, 배송이 끝나면 지워요.' : ''}</div>
+    ${rulesBox()}
     <a class="btn" href="r/" data-track="weekly-go-review-bottom" onclick="try{sessionStorage.setItem('ppxFlow','weekly:'+Date.now())}catch(e){}">💬 한마디 남길 세차장 찾기</a>`;
   // 경품 링크가 화면에 보였는지도 셈 (2026-12-08, 클릭률 분모)
   if(window.ppxWx && ppxWx.watch) document.querySelectorAll('#content .pz-lk[data-wx-place]').forEach(a => ppxWx.watch(a));
