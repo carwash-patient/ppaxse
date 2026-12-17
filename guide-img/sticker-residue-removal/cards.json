@@ -1,0 +1,52 @@
+{
+ "slug": "sticker-residue-removal",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "sticker-residue-removal-01.jpg",
+   "kind": "cover",
+   "head": "차에 붙은 스티커·끈끈이 자국 떼는 법 — 유리와 도장면 나눠서"
+  },
+  {
+   "file": "sticker-residue-removal-02.jpg",
+   "kind": "section",
+   "head": "먼저 어디에 붙었는지 보세요"
+  },
+  {
+   "file": "sticker-residue-removal-03.jpg",
+   "kind": "section",
+   "head": "차 스티커 제거 기본 순서"
+  },
+  {
+   "file": "sticker-residue-removal-04.jpg",
+   "kind": "section",
+   "head": "유리에 붙은 스티커 자국 제거 — 바깥면과 안쪽은 달라요"
+  },
+  {
+   "file": "sticker-residue-removal-05.jpg",
+   "kind": "section",
+   "head": "도장면 끈끈이 제거 — 날은 쓰지 않아요"
+  },
+  {
+   "file": "sticker-residue-removal-06.jpg",
+   "kind": "section",
+   "head": "칼날 vs 약제로 불리기 — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "sticker-residue-removal-07.jpg",
+   "kind": "section",
+   "head": "스티커를 떼고 나서 자국이 남았다면"
+  },
+  {
+   "file": "sticker-residue-removal-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "sticker-residue-removal-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
