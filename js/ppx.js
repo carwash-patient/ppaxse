@@ -806,7 +806,8 @@
         ]);
         const a = (rep.data || []).filter(r => r.place), b = req.data || [], c = (fbk && fbk.data) || [];
         if (!a.length && !b.length && !c.length) return;
-        const last = [...a.map(r => r.reviewed_at), ...b.map(r => r.reviewed_at), ...c.map(r => r.status_at)].map(t => new Date(t).toISOString()).sort().pop();
+        // 2026-12-18 고침: DB 시각은 백만분의 1초까지라 그대로 저장하면(천분의 1초까지만 남음) 같은 알림이 '그 뒤'로 보여 계속 뜸 → 1ms 더해 저장
+        const last = new Date(Math.max(...[...a.map(r => r.reviewed_at), ...b.map(r => r.reviewed_at), ...c.map(r => r.status_at)].map(t => new Date(t).getTime())) + 1).toISOString();
         try { localStorage.setItem(KEY, last); } catch (e) {}
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const more = n => n > 1 ? ` 외 ${n - 1}곳` : '';
