@@ -195,7 +195,7 @@ html,body{min-height:100%;font-family:'Noto Sans KR',sans-serif;color:#262B33;ba
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261216b"></script>
+<script src="js/ppx.js?v=20261218a"></script>
 <script src="js/feedback.js?v=20261126d" defer></script>
 <script>
 const typeLabel={self:'셀프세차',hand:'손세차',detail:'디테일링샵',notouch:'노터치',auto:'자동세차',wash:'종류 확인 중',etc:'정비·기타'};
@@ -389,7 +389,7 @@ async function load() {
     allComments: '📜 지금까지 쓰인 한마디 전부 (운영자만 볼 수 있어요) · 날짜를 고르면 그날 것만 · 카드를 누르면 지도에서 위치',
     commentReports: '🚩 신고가 많이 쌓인 한마디부터 보여요',
     abuse: '⚠️ 최근 7일 동안 도배 방지 제한에 걸린 사람(기기)이에요. 많은 순',
-    feedback: '💬 앱 화면의 \'불편한 점 알려주기\'로 들어온 피드백이에요 (운영자만 볼 수 있어요) · 다 본 것은 \'처리함\'으로',
+    feedback: '💬 앱 화면의 \'불편한 점 알려주기\'로 들어온 피드백이에요 (운영자만 볼 수 있어요) · 읽었으면 \'확인함\', 반영·마무리했으면 \'처리함\' — 보낸 사람이 다음에 지도·내 정보를 열 때 알림이 가요 (한 줄은 선택)',
     trash: '🗑️ 이벤트·체험단·할인 화면에서 지운 항목이에요 · 지운 날부터 7일 동안 보관하고, 그 뒤엔 매일 새벽 자동으로 완전히 삭제돼요',
     posts: '📣 이벤트 게시판(events.html)에 올릴 글 · 매주 기프티콘 이벤트와 당첨 발표는 자동이라 여기서 안 써도 돼요',
     event: '🎁 기간 안에 후기(제보·한마디·정보가 맞아요·추가 요청)를 남긴 가입 회원이에요. 가입 전에 남긴 후기도 가입하면 포함돼요.',
@@ -975,7 +975,7 @@ async function loadFeedback() {
   list.innerHTML = '<div class="msg">불러오는 중…</div>';
   try {
     const { data, error } = await PPX.db.from('app_feedback')
-      .select('id,user_id,message,page,device,status,created_at')
+      .select('id,user_id,message,page,device,status,reply,status_at,created_at')
       .order('created_at', { ascending: false }).limit(300);
     if(error) throw error;
     fbAll = data || [];
@@ -983,29 +983,41 @@ async function loadFeedback() {
   renderFeedback();
 }
 function renderFeedback() {
-  const newN = fbAll.filter(f => f.status === 'new').length;
+  // 2026-12-18 대표: 새 피드백 → 확인함(읽고 반영 여부 검토) → 처리함. 바꿀 때 보낸 사람에게 알림 (한 줄은 선택, 비우면 정해진 문구만)
+  const newN = fbAll.filter(f => f.status === 'new').length, doneN = fbAll.filter(f => f.status === 'done').length;
   document.getElementById('feedbackN').textContent = newN ? ' ' + newN : '';
   document.getElementById('searchBox').innerHTML = `
     <div class="search"><label style="display:flex;align-items:center;gap:8px;font-size:14px">
-      <input type="checkbox" id="fbDone" ${fbShowDone ? 'checked' : ''}> 처리한 것도 보기 (${fbAll.length - newN}개)</label></div>`;
+      <input type="checkbox" id="fbDone" ${fbShowDone ? 'checked' : ''}> 처리한 것도 보기 (${doneN}개)</label></div>`;
   document.getElementById('fbDone').onchange = e => { fbShowDone = e.target.checked; renderFeedback(); };
-  const show = fbAll.filter(f => fbShowDone || f.status === 'new');
+  const show = fbAll.filter(f => fbShowDone || f.status !== 'done');
   const list = document.getElementById('list');
   if(!show.length) { list.innerHTML = `<div class="msg">${fbAll.length ? '새 피드백이 없어요 🎉' : '아직 들어온 피드백이 없어요'}</div>`; return; }
   const who = f => f.user_id ? '보낸 기기 ' + f.user_id.slice(0, 8) : '(탈퇴한 이용자)';
+  const LB = { seen: '👀 확인함', done: '✅ 처리함' };
+  const stLine = f => f.status === 'new' ? '' : `<div class="c-who" style="margin-top:6px;color:#11675D;font-weight:700">${LB[f.status] || ''}${f.status_at ? ' · ' + evMd(kstDay(f.status_at)) + ' ' + kstTime(f.status_at) + ' 알림 보냄' : ''}${f.status_at ? (f.reply ? ' · 한 줄: “' + esc(f.reply) + '”' : ' · 한 줄 없음(정해진 문구만)') : ''}</div>`;
+  const box = f => f.status === 'done' ? '' : `<input type="text" data-fbrep maxlength="100" placeholder="보낸 분께 한 줄 (선택 · 비우면 정해진 문구만)" aria-label="보낸 분께 한 줄 (선택)" style="width:100%;box-sizing:border-box;margin-top:8px;padding:9px 10px;border:1px solid #D3DCD6;border-radius:10px;font:inherit;font-size:14px">`;
+  const btns = f => f.status === 'new'
+    ? '<button type="button" data-fbact="seen">👀 확인함</button><button type="button" data-fbact="done">✅ 처리함</button>'
+    : f.status === 'seen'
+      ? '<button type="button" data-fbact="done">✅ 처리함</button><button type="button" data-fbact="new">↩️ 되돌리기</button>'
+      : '<button type="button" data-fbact="new">↩️ 되돌리기</button>';
   list.innerHTML = show.map(f => `
     <div class="card" data-fb="${f.id}" style="${f.status === 'done' ? 'opacity:.55' : ''}">
       <div class="c-top"><span class="c-name">${esc(f.page || '(화면 정보 없음)')}</span><span class="c-when">${evMd(kstDay(f.created_at))} ${kstTime(f.created_at)}</span></div>
       <div class="memo" style="white-space:pre-wrap">💬 ${esc(f.message)}</div>
       <div class="c-who">${esc(f.device || '기종 정보 없음')} · ${esc(who(f))}</div>
-      <div class="acts" style="margin-top:8px"><button type="button" data-fbact="${f.status === 'new' ? 'done' : 'new'}">${f.status === 'new' ? '✅ 처리함' : '↩️ 다시 새 피드백으로'}</button></div>
+      ${stLine(f)}${box(f)}
+      <div class="acts" style="margin-top:8px">${btns(f)}</div>
     </div>`).join('');
   list.querySelectorAll('button[data-fbact]').forEach(b => b.onclick = async () => {
-    const id = +b.closest('.card').dataset.fb, status = b.dataset.fbact;
-    b.disabled = true;
-    const { error } = await PPX.db.from('app_feedback').update({ status }).eq('id', id);
-    if(error) { b.disabled = false; return PPX.ask(PPX.koError(error), { cancel: false }); }
-    const f = fbAll.find(x => x.id === id); if(f) f.status = status;
+    const card = b.closest('.card'), id = +card.dataset.fb, status = b.dataset.fbact;
+    const inp = card.querySelector('[data-fbrep]'), rep = inp ? inp.value.trim() : '';
+    card.querySelectorAll('button').forEach(x => x.disabled = true);
+    const { error } = await PPX.db.rpc('admin_feedback_set', { fid: id, st: status, rep });
+    if(error) { card.querySelectorAll('button').forEach(x => x.disabled = false); return PPX.ask(PPX.koError(error), { cancel: false }); }
+    const f = fbAll.find(x => x.id === id);
+    if(f) { f.status = status; f.reply = status === 'new' ? null : (rep || null); f.status_at = status === 'new' ? null : new Date().toISOString(); }
     renderFeedback();
   });
 }

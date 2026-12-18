@@ -786,6 +786,8 @@
 
     // 내 제보가 반영됐거나 내 추가 요청이 지도에 등록됐으면 '고마워요'를 한 번 보여 줌
     // (이 기기에서 마지막으로 알려 준 시각 이후 것만. 무시·반려는 알리지 않음)
+    // 2026-12-18 대표: 내가 보낸 의견(피드백)을 운영자가 '확인함'·'처리함'으로 바꾼 것도 같이 알림.
+    //   운영자 한 줄이 있으면 다 읽을 수 있게 × 를 누를 때까지 남김 (없으면 지금처럼 9초 뒤 사라짐)
     async thanks() {
       try {
         const uid = await PPX.myId();
@@ -794,16 +796,17 @@
         let since = null;
         try { since = localStorage.getItem(KEY); } catch (e) {}
         if (!since) since = new Date(Date.now() - 14 * 864e5).toISOString();   // 처음엔 최근 2주
-        const [rep, req] = await Promise.all([
+        const [rep, req, fbk] = await Promise.all([
           db.from('place_reports').select('reviewed_at,place:places!place_reports_place_id_fkey(name)')
             .eq('reporter', uid).eq('status', 'applied').gt('reviewed_at', since).order('reviewed_at', { ascending: false }).limit(20),
           db.rpc('my_place_requests').then(r => r.error ? r : { data: (r.data || [])
             .filter(x => x.status === 'approved' && x.reviewed_at && new Date(x.reviewed_at) > new Date(since))
-            .sort((x, y) => new Date(y.reviewed_at) - new Date(x.reviewed_at)).slice(0, 20) })
+            .sort((x, y) => new Date(y.reviewed_at) - new Date(x.reviewed_at)).slice(0, 20) }),
+          db.rpc('my_feedback_updates', { since }).then(r => r, () => ({ data: [] }))
         ]);
-        const a = (rep.data || []).filter(r => r.place), b = req.data || [];
-        if (!a.length && !b.length) return;
-        const last = [...a, ...b].map(r => r.reviewed_at).sort().pop();
+        const a = (rep.data || []).filter(r => r.place), b = req.data || [], c = (fbk && fbk.data) || [];
+        if (!a.length && !b.length && !c.length) return;
+        const last = [...a.map(r => r.reviewed_at), ...b.map(r => r.reviewed_at), ...c.map(r => r.status_at)].map(t => new Date(t).toISOString()).sort().pop();
         try { localStorage.setItem(KEY, last); } catch (e) {}
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const more = n => n > 1 ? ` 외 ${n - 1}곳` : '';
@@ -811,18 +814,26 @@
         const ga = s => { const c = s.charCodeAt(s.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 === 0 ? '가' : '이'; };
         if (b.length) lines.push(`📍 추가 요청하신 <b>${esc(b[0].name)}</b>${more(b.length)}${b.length > 1 ? '이' : ga(String(b[0].name || ''))} 지도에 등록됐어요.`);
         if (a.length) lines.push(`🙌 제보해 주신 <b>${esc(a[0].place.name)}</b>${more(new Set(a.map(r => r.place.name)).size)} 정보가 반영됐어요.`);
+        // 의견: 글마다 가장 최근 상태 하나만, 최대 2개
+        const seenId = new Set(), fb = c.filter(x => !seenId.has(x.id) && seenId.add(x.id)).slice(0, 2);
+        fb.forEach(x => {
+          lines.push((x.status === 'done' ? '💬 보내 주신 의견을 <b>반영했어요</b>.' : '💬 보내 주신 의견을 <b>확인했어요</b>. 반영 여부를 신중히 검토할게요!') +
+            `<span style="display:block;margin:6px 0 2px;padding:6px 10px;border-radius:10px;background:#F2F5F3;color:#5B6B66;font-size:13px">“${esc(x.excerpt)}${String(x.excerpt || '').length >= 40 ? '…' : ''}”</span>` +
+            (x.reply ? `<span style="display:block;margin:6px 0 2px;padding:8px 10px;border-left:3px solid #11675D;background:#EAF2EE;border-radius:4px 10px 10px 4px;color:#15332B;font-size:13.5px"><b style="font-size:12px;color:#11675D">빡세 운영자</b><br>${esc(x.reply)}</span>` : ''));
+        });
+        const sticky = fb.some(x => x.reply);
         const el = document.createElement('div');
         el.setAttribute('role', 'status');
         el.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;' +
           'width:min(440px,calc(100% - 32px));box-sizing:border-box;padding:14px 40px 14px 16px;border-radius:16px;' +
           'background:#FFFFFF;border:1.5px solid #B5C95F;color:#262B33;font:14px/1.5 inherit;font-family:inherit;' +
           'box-shadow:0 10px 30px rgba(38,43,51,.203);cursor:pointer;transition:opacity .3s';
-        el.innerHTML = lines.join('<br>') + '<br><b style="color:#2E7D4F">알려 주셔서 고마워요!</b>' +
+        el.innerHTML = lines.join('<br>') + '<b style="display:block;margin-top:4px;color:#2E7D4F">알려 주셔서 고마워요!</b>' +
           '<span aria-hidden="true" style="position:absolute;right:14px;top:10px;font-size:20px;color:rgba(38,43,51,.6)">×</span>';
         const close = () => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); };
         el.onclick = close;
         document.body.appendChild(el);
-        setTimeout(close, 9000);
+        if (!sticky) setTimeout(close, 9000);
       } catch (e) {}
     },
 
