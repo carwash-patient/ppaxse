@@ -173,7 +173,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 <link rel="icon" href="{up}icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="{up}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}css/seo.css?v=20261218a">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}<script src="{up}js/theme.js?v=20261218a"></script><link rel="stylesheet" href="{up}css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="{up}css/dark/common.css?v=20261210c">{f'<link rel="stylesheet" href="{up}css/bars.css?v=20261218b">' if bnav else ''}
+<link rel="stylesheet" href="{up}css/seo.css?v=20261218b">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}<script src="{up}js/theme.js?v=20261218a"></script><link rel="stylesheet" href="{up}css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="{up}css/dark/common.css?v=20261210c">{f'<link rel="stylesheet" href="{up}css/bars.css?v=20261218b">' if bnav else ''}
 {ld}
 </head>
 <body{' class="has-bnav"' if bnav else ''}>
@@ -218,6 +218,11 @@ def place_card(p, up):
 <div class="meta">{"<br>".join(meta)}</div>
 <div class="badges">{badges}</div>
 <div class="acts"><a class="main" href="{up}r/?p={p["id"]}" data-cta="card_review">{talk_txt}</a><a href="{up}map.html?p={p["id"]}" data-cta="card_map">🗺️ 지도에서 보기</a></div></li>'''
+
+
+def map_btn(up, where):
+    """2026-12-18 개편 ④: 지역 페이지 맨 위 큰 지도 버튼(지역 페이지는 지도 버튼을 강조)"""
+    return f'<a class="map-big" href="{up}map.html?r={quote(where)}" data-cta="top_map">{esc(where)} 지도로 보기<span aria-hidden="true">→</span></a>'
 
 
 def cta(up, where, equal=False):
@@ -305,7 +310,7 @@ def build_wash(places):
                 lead += f' 이용자 제보로 확인된 시설: {esc(fac_txt)}.'
             stats = ''.join(f'<span class="stat">{TYPE_ICON[k]} {TYPE_NAME[k]} {c[k]}</span>' for k, _, _ in TYPES if c.get(k))
             body = f'''<h1>{esc(where)} 세차장 {len(ps)}곳 · 셀프세차·노터치·손세차</h1>
-<p class="lead">{lead}</p><div class="stats">{stats}</div>
+<p class="lead">{lead}</p>{map_btn('../../../', where)}<div class="stats">{stats}</div>
 <p class="lead" style="font-size:12px">※ 종류별 숫자는 두 가지를 함께 하는 곳(예: 노터치+셀프)도 각각 셉니다. 아래 목록은 대표 종류로 나눴어요.</p>
 {ww_box('../../../', where)}
 {cta('../../../', where)}
@@ -350,7 +355,7 @@ def build_wash(places):
         path = f'wash/{sido}/'
         grid = ''.join(f'<li><a href="{esc(gu if gu != sido else "전체")}/">{esc(gu)}<span>{len(v)}</span></a></li>' for gu, v in sorted(gus.items()))
         body = f'''<h1>{esc(sido)} 세차장 {len(all_ps)}곳 · 지역별 모음</h1>
-<p class="lead">{esc(summary_text(sc))}. 시·군·구를 고르거나 종류별로 보세요.</p>
+<p class="lead">{esc(summary_text(sc))}. 시·군·구를 고르거나 종류별로 보세요.</p>{map_btn('../../', sido)}
 <div class="stats">{type_links}</div><h2>시·군·구별</h2><ul class="grid">{grid}</ul>{cta('../../', sido)}'''
         write(path, page(path, f'{sido} 세차장 {len(all_ps)}곳 - 셀프세차·노터치·손세차 지역별 | 빡세',
                          f'{sido} 세차장 {len(all_ps)}곳: {summary_text(sc)}. 시·군·구별로 위치와 시설을 확인하세요.',

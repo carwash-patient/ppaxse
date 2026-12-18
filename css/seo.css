@@ -1,5 +1,5 @@
 /* 검색 유입용 페이지(지역별 세차장 · 세차 가이드) 공통 스타일 — tools/build_seo.py 가 만드는 페이지에서 씀 */
-:root{--deep:#F2F1EC;--deep2:#FFFFFF;--sky:#262B33;--cyan:#3A404A;--aqua:#56661A;--foam:#3D434C;--line:rgba(38,43,51,.12);--muted:rgba(38,43,51,.62);--card:#FFFFFF}
+:root{--deep:#FAFAF6;--deep2:#FFFFFF;--sky:#262B33;--cyan:#3A404A;--aqua:#56661A;--foam:#3D434C;--line:rgba(38,43,51,.12);--muted:rgba(38,43,51,.62);--card:#FFFFFF}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{font-family:'Noto Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--deep);color:#262B33;line-height:1.7;-webkit-text-size-adjust:100%}
 a{color:var(--aqua)}
@@ -133,3 +133,6 @@ nav.bnav a.home{color:#0F4A44}
   main:has(>.gsec)>ul.glist:first-of-type{grid-template-columns:repeat(3,minmax(0,1fr))}
   main:has(>.gsec)>ul.glist>li>.gl{height:100%;box-sizing:border-box}
 }
+/* 2026-12-18 개편 ④: 지역 페이지 큰 지도 버튼 */
+.map-big{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:14px 0 4px;border-radius:14px;background:#19463B;color:#fff;font-size:16px;font-weight:900;text-decoration:none}
+.map-big span{color:#DFF492}
