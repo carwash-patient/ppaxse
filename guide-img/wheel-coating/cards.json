@@ -1,0 +1,52 @@
+{
+ "slug": "wheel-coating",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "wheel-coating-01.jpg",
+   "kind": "cover",
+   "head": "휠 코팅하는 법 — 다 씻은 휠에 코팅제 바르기, 브레이크 쪽은 조심"
+  },
+  {
+   "file": "wheel-coating-02.jpg",
+   "kind": "section",
+   "head": "휠 코팅을 하면 뭐가 좋을까요?"
+  },
+  {
+   "file": "wheel-coating-03.jpg",
+   "kind": "section",
+   "head": "바르기 전 준비 — 깨끗하게, 마르게, 식은 상태로"
+  },
+  {
+   "file": "wheel-coating-04.jpg",
+   "kind": "section",
+   "head": "브레이크 쪽은 이렇게 조심하세요"
+  },
+  {
+   "file": "wheel-coating-05.jpg",
+   "kind": "section",
+   "head": "휠 코팅 방법 — 얇게 바르고, 나눠서, 닦아 내기"
+  },
+  {
+   "file": "wheel-coating-06.jpg",
+   "kind": "section",
+   "head": "무광·크롬·폴리싱 휠이라면 먼저 확인하세요"
+  },
+  {
+   "file": "wheel-coating-07.jpg",
+   "kind": "section",
+   "head": "코팅 뒤 굳히기와 관리"
+  },
+  {
+   "file": "wheel-coating-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "wheel-coating-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
