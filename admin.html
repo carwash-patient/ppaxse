@@ -963,7 +963,7 @@ function renderAllComments() {
 // ── 📊 방문자 ──
 const PAGE_NAMES = { home: '홈', map: '지도', review: '후기 페이지', login: '로그인', join: '가입', mypage: '마이페이지', other: '기타', app: '📲 바탕화면 아이콘으로 열기', seo: '🔎 가이드 글·지역 페이지', goods: '🧴 세차용품', events: '🎁 이벤트·체험단', community: '커뮤니티', twa: '📱 Play 앱으로 열기', entry: '🎟️ 경품 응모한 기기' };
 // ── 앱 피드백 (테스터가 앱 화면 구석 버튼으로 보낸 것) ──
-let fbAll = [], fbShowDone = false;
+let fbAll = [], fbView = 'new';   // 2026-12-18 대표: 상태별 칸으로 나눔 (새 피드백 / 검토 중 / 처리함)
 function feedbackCount() {
   PPX.db.from('app_feedback').select('id', { count: 'exact', head: true }).eq('status', 'new')
     .then(({ count }) => { const b = document.getElementById('feedbackN'); if(b) b.textContent = count ? ' ' + count : ''; }, () => {});
@@ -985,15 +985,16 @@ async function loadFeedback() {
 }
 function renderFeedback() {
   // 2026-12-18 대표: 새 피드백 → 확인함(읽고 반영 여부 검토) → 처리함. 바꿀 때 보낸 사람에게 알림 (한 줄은 선택, 비우면 정해진 문구만)
-  const newN = fbAll.filter(f => f.status === 'new').length, doneN = fbAll.filter(f => f.status === 'done').length;
+  const cnt = st => fbAll.filter(f => f.status === st).length, newN = cnt('new');
   document.getElementById('feedbackN').textContent = newN ? ' ' + newN : '';
+  const VIEWS = [['new', '새 피드백'], ['seen', '👀 검토 중'], ['done', '✅ 처리함']];
   document.getElementById('searchBox').innerHTML = `
-    <div class="search"><label style="display:flex;align-items:center;gap:8px;font-size:14px">
-      <input type="checkbox" id="fbDone" ${fbShowDone ? 'checked' : ''}> 처리한 것도 보기 (${doneN}개)</label></div>`;
-  document.getElementById('fbDone').onchange = e => { fbShowDone = e.target.checked; renderFeedback(); };
-  const show = fbAll.filter(f => fbShowDone || f.status !== 'done');
+    <div class="search" role="tablist" style="gap:6px">${VIEWS.map(([k, t]) => `<button type="button" role="tab" data-fbview="${k}" aria-selected="${fbView === k}"
+      style="flex:1;min-height:40px;border-radius:10px;border:1px solid ${fbView === k ? '#11675D' : '#D3DCD6'};background:${fbView === k ? '#11675D' : '#FFFFFF'};color:${fbView === k ? '#FFFFFF' : '#15332B'};font:inherit;font-size:14px;font-weight:700">${t} ${cnt(k)}</button>`).join('')}</div>`;
+  document.querySelectorAll('[data-fbview]').forEach(b => b.onclick = () => { fbView = b.dataset.fbview; renderFeedback(); });
+  const show = fbAll.filter(f => f.status === fbView);
   const list = document.getElementById('list');
-  if(!show.length) { list.innerHTML = `<div class="msg">${fbAll.length ? '새 피드백이 없어요 🎉' : '아직 들어온 피드백이 없어요'}</div>`; return; }
+  if(!show.length) { list.innerHTML = `<div class="msg">${{ new: '새 피드백이 없어요 🎉', seen: '검토 중인 피드백이 없어요', done: '처리한 피드백이 없어요' }[fbView]}</div>`; return; }
   const who = f => f.user_id ? '보낸 기기 ' + f.user_id.slice(0, 8) : '(탈퇴한 이용자)';
   const LB = { seen: '👀 확인함', done: '✅ 처리함' };
   const stLine = f => f.status === 'new' ? '' : `<div class="c-who" style="margin-top:6px;color:#11675D;font-weight:700">${LB[f.status] || ''}${f.status_at ? ' · ' + evMd(kstDay(f.status_at)) + ' ' + kstTime(f.status_at) + ' 알림 보냄' : ''}${f.status_at ? (f.reply ? ' · 한 줄: “' + esc(f.reply) + '”' : ' · 한 줄 없음(정해진 문구만)') : ''}</div>`;
@@ -1004,7 +1005,7 @@ function renderFeedback() {
       ? '<button type="button" data-fbact="done">✅ 처리함</button><button type="button" data-fbact="new">↩️ 되돌리기</button>'
       : '<button type="button" data-fbact="new">↩️ 되돌리기</button>';
   list.innerHTML = show.map(f => `
-    <div class="card" data-fb="${f.id}" style="${f.status === 'done' ? 'opacity:.55' : ''}">
+    <div class="card" data-fb="${f.id}">
       <div class="c-top"><span class="c-name">${esc(f.page || '(화면 정보 없음)')}</span><span class="c-when">${evMd(kstDay(f.created_at))} ${kstTime(f.created_at)}</span></div>
       <div class="memo" style="white-space:pre-wrap">💬 ${esc(f.message)}</div>
       <div class="c-who">${esc(f.device || '기종 정보 없음')} · ${esc(who(f))}</div>
