@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
@@ -12,13 +13,13 @@
 <meta name="apple-mobile-web-app-title" content="빡세">
 <meta name="robots" content="noindex">
 <title>운영자 · 세차장 승인 · 빡세</title>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
 <script>window.navermap_authFailure = function(){ window.__naverAuthFailed = true; };</script>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=ts4h2dbzz2&submodules=geocoder"></script>
 <style>
 :root{--deep:#F2F1EC;--deep2:#FFFFFF;--ocean:#262B33;--sky:#262B33;--cyan:#3A404A;--aqua:#56661A;--foam:#3D434C;--line:rgba(38,43,51,.12);--muted:rgba(38,43,51,.62);--card:#FFFFFF}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;font-family:'Noto Sans KR',sans-serif;color:#262B33;background:var(--deep)}
+html,body{min-height:100%;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;color:#262B33;background:var(--deep)}
 .topbar{position:sticky;top:0;z-index:50;background:rgba(242,241,236,.96);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:10px}
 .topbar a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:700}
 .topbar h1{font-family:'Black Han Sans',sans-serif;font-size:19px;font-weight:400}
@@ -196,7 +197,7 @@ html,body{min-height:100%;font-family:'Noto Sans KR',sans-serif;color:#262B33;ba
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
 <script src="js/ppx.js?v=20261218a"></script>
-<script src="js/feedback.js?v=20261126d" defer></script>
+<script src="js/feedback.js?v=20261218a" defer></script>
 <script>
 const typeLabel={self:'셀프세차',hand:'손세차',detail:'디테일링샵',notouch:'노터치',auto:'자동세차',wash:'종류 확인 중',etc:'정비·기타'};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

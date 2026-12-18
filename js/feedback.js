@@ -67,12 +67,12 @@
     const css = document.createElement('style');
     css.textContent = `
 .fb-btn{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:5px;
-  border:1px solid rgba(150,170,60,.55);border-radius:999px;padding:8px 13px;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:800;color:#F2F1EC;
+  border:1px solid rgba(150,170,60,.55);border-radius:999px;padding:8px 13px;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;font-size:13px;font-weight:800;color:#F2F1EC;
   background:#262B33;box-shadow:0 6px 18px rgba(38,43,51,.203);cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.2}
 .fb-ov{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55)}
 .fb-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9999;max-width:520px;margin:0 auto;background:#FFFFFF;color:#262B33;text-align:left;
   border-radius:24px 24px 0 0;border-top:1px solid rgba(150,170,60,.3);padding:20px 20px calc(22px + env(safe-area-inset-bottom));
-  font-family:'Noto Sans KR',sans-serif;box-sizing:border-box}
+  font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;box-sizing:border-box}
 .fb-sheet b.t{display:block;font-size:17px;font-weight:900}
 .fb-sheet p{margin:6px 0 12px;color:#6B7078;font-size:13px;line-height:1.55}
 .fb-sheet textarea{width:100%;box-sizing:border-box;min-height:120px;padding:12px;border-radius:14px;border:1px solid rgba(38,43,51,.16);

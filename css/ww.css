@@ -1,5 +1,5 @@
 /* 세차하기 좋은 날 상자 (홈·지역 페이지 등). 색 이름은 화면마다 달라서 여기서 따로 정함 */
-.ww{--ww-line:rgba(38,43,51,.12);--ww-muted:rgba(38,43,51,.62);--ww-aqua:#262B33;--ww-sky:#262B33;color:#262B33;font-family:'Noto Sans KR',sans-serif;text-align:left;word-break:keep-all}
+.ww{--ww-line:rgba(38,43,51,.12);--ww-muted:rgba(38,43,51,.62);--ww-aqua:#262B33;--ww-sky:#262B33;color:#262B33;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;text-align:left;word-break:keep-all}
 .ww{max-width:560px;margin:0 auto;padding:24px 18px 22px;border-radius:24px;background:#FFFFFF;border:1px solid var(--ww-line)}
 @media(max-width:600px){.ww{margin:0 16px}}
 .ww-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -53,7 +53,7 @@
 .ww [hidden]{display:none!important}
 .ww{scroll-margin-top:80px}
 /* 가이드 글 끝 한 줄 상자 (tools/build_seo.py ww_line) */
-.ww-guide{display:block;margin:18px 0;padding:14px 16px;border-radius:16px;background:#FFFFFF;border:1px solid rgba(38,43,51,.12);color:#262B33;text-decoration:none;font-family:'Noto Sans KR',sans-serif}
+.ww-guide{display:block;margin:18px 0;padding:14px 16px;border-radius:16px;background:#FFFFFF;border:1px solid rgba(38,43,51,.12);color:#262B33;text-decoration:none;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif}
 .ww-guide.good{border-color:#B5C95F}
 .ww-guide.skip,.ww-guide.rain{border-color:#E59A4F}
 .ww-gq{display:block;font-size:13px;color:rgba(61,67,76,.7);font-weight:700}

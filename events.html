@@ -16,15 +16,14 @@
 <meta name="description" content="빡세 이벤트·체험단 — 한마디 남기고 경품 추첨 참여하기, 세차용품 체험단·무료 증정 이벤트 모아 보기, 당첨자 발표">
 <link rel="canonical" href="https://ppaxse.com/events.html">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
-<!-- 12/18 본문은 첫 화면과 같은 Pretendard, 위·아래 메뉴는 다른 화면과 같은 Noto(메뉴 글자만 담은 작은 파일) -->
+<!-- 12/18 2차: 본문·위아래 메뉴 모두 Pretendard (모든 화면 통일) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;800&text=%20Tip%C2%B7%EA%B0%80%EA%B2%8C%EA%B7%B8%EB%82%B4%EB%8B%A8%EB%8F%84%EB%91%A1%EB%93%9C%EB%A1%9C%EB%B0%9D%EB%B2%A4%EB%B3%B4%EC%84%B8%EC%96%B4%EC%9A%A9%EC%9D%B4%EC%9D%B8%EC%A0%95%EC%A7%80%EC%B0%A8%EC%B2%B4%ED%8A%B8%ED%92%88%ED%97%98%ED%99%88&display=swap">
 <style>
 :root{--deep:#F2F1EC;--sky:#262B33;--aqua:#56661A;--foam:#3D434C;--line:rgba(38,43,51,.12);--muted:rgba(38,43,51,.62);--card:#FFFFFF}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,sans-serif;color:#262B33;background:var(--deep);overflow-x:hidden}
 .bg{position:fixed;inset:0;background:radial-gradient(ellipse 60% 45% at 20% 5%,rgba(181,201,95,.234),transparent 55%),radial-gradient(ellipse 50% 40% at 85% 90%,rgba(181,201,95,.182),transparent 50%);pointer-events:none}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:300;font-family:'Noto Sans KR',sans-serif;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(242,241,236,.92);border-bottom:1px solid var(--line)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:300;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(242,241,236,.92);border-bottom:1px solid var(--line)}
 .topbar-inner{display:flex;align-items:center;gap:10px;padding:14px 18px;min-height:56px}
 .topbar-title{font-family:'Black Han Sans',sans-serif;font-size:19px;letter-spacing:-.3px}
 .topbar-title em{color:var(--aqua);font-style:normal}
@@ -85,7 +84,7 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,sans-ser
 .prize .pz-dis{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;line-height:1.6;color:var(--muted)}
 .ev .pz{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--aqua)}
 .body{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:600;display:flex;font-family:'Noto Sans KR',sans-serif;background:#FFFFFF;border-top:1px solid var(--line);backdrop-filter:blur(20px);padding-bottom:env(safe-area-inset-bottom)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:600;display:flex;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;background:#FFFFFF;border-top:1px solid var(--line);backdrop-filter:blur(20px);padding-bottom:env(safe-area-inset-bottom)}
 .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0;text-decoration:none;color:rgba(38,43,51,.5);gap:3px;position:relative}
 .nav-item.active{color:#262B33}
 .nav-item-icon{width:46px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center}
@@ -179,7 +178,7 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,sans-ser
 .content{padding-top:84px}
 
 /* 12/10 위 줄 통일: 로고·빡세 + 오른쪽 내 정보 (화면 이름은 글 읽는 프로그램·검색용으로만 남김) */
-.me-btn{margin-left:auto;display:grid;justify-items:center;gap:1px;color:#36554E;font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:700;text-decoration:none;flex-shrink:0}.me-btn .ic{width:24px;height:24px}.me-btn.on{color:#0F4A44}
+.me-btn{margin-left:auto;display:grid;justify-items:center;gap:1px;color:#36554E;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:12px;font-weight:700;text-decoration:none;flex-shrink:0}.me-btn .ic{width:24px;height:24px}.me-btn.on{color:#0F4A44}
 .sr-ttl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
 .nav-item-label{white-space:nowrap}
 .nav-item.nav-home{color:#0F4A44}.nav-item.nav-home .nav-item-label{font-weight:800}   /* 홈 칸은 늘 진한 채운 집 (12/10 대표) */
@@ -218,7 +217,7 @@ html[data-theme=dark] .pg-t{color:#EAF2EE}html[data-theme=dark] body .bigtabs{ba
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
 <script src="js/ppx.js?v=20261216b"></script>
-<script src="js/feedback.js?v=20261126d" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
+<script src="js/feedback.js?v=20261218a" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/ev.js?v=20261215a"></script>
 <script src="js/ret.js?v=20261215c"></script>
 <script src="js/prize.js?v=20261215e"></script>
