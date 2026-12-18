@@ -122,7 +122,7 @@ def bottom_nav(up):
     세차 가이드는 '용품' 안의 [세차 방법]이라 '용품' 칸이 켜짐. 모양은 css/bars.css 에서 다른 화면과 같게 맞춤
     (예전: 2026-12-10 지도·세차 가이드·홈·세차용품Tip·이벤트, 홈 칸 늘 진하게)"""
     items = [('', 'home', '홈', False), ('map.html', 'map', '지도', False), ('goods.html', 'goods', '세차용품', True),
-             ('events.html', 'event', '혜택·체험단', False), ('mypage.html', 'user', '내 정보', False)]
+             ('events.html', 'event', '체험단·혜택', False), ('mypage.html', 'user', '내 정보', False)]
     on_cls = ' class="on" aria-current="page"'
     return '<nav class="bnav" aria-label="아래 메뉴">' + ''.join(
         f'<a href="{up}{h}"{on_cls if on else ""}><i><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg?v=20261218c#{ic}{"-fill" if on else ""}"/></svg></i><span>{t}</span></a>'

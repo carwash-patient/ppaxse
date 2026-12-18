@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F2F1EC">
 <meta name="apple-mobile-web-app-title" content="빡세">
-<title>이벤트·체험단 · 빡세</title>
+<title>체험단·혜택 · 빡세</title>
 <meta name="description" content="빡세 이벤트·체험단 — 한마디 남기고 경품 추첨 참여하기, 세차용품 체험단·무료 증정 이벤트 모아 보기, 당첨자 발표">
 <link rel="canonical" href="https://ppaxse.com/events.html">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
@@ -213,7 +213,7 @@ html[data-theme=dark] .pg-t{color:#EAF2EE}html[data-theme=dark] .bigtabs{backgro
 
 <div class="content" id="content"><div class="empty">불러오는 중…</div></div>
 
-<nav class="bottom-nav" aria-label="아래 메뉴"><a href="./" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#home"/></svg></div><div class="nav-item-label">홈</div></a><a href="map.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#map"/></svg></div><div class="nav-item-label">지도</div></a><a href="goods.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#goods"/></svg></div><div class="nav-item-label">세차용품</div></a><a href="events.html" class="nav-item active" aria-current="page" data-ev><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#event-fill"/></svg></div><div class="nav-item-label">혜택·체험단</div></a><a href="mypage.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#user"/></svg></div><div class="nav-item-label">내 정보</div></a></nav>
+<nav class="bottom-nav" aria-label="아래 메뉴"><a href="./" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#home"/></svg></div><div class="nav-item-label">홈</div></a><a href="map.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#map"/></svg></div><div class="nav-item-label">지도</div></a><a href="goods.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#goods"/></svg></div><div class="nav-item-label">세차용품</div></a><a href="events.html" class="nav-item active" aria-current="page" data-ev><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#event-fill"/></svg></div><div class="nav-item-label">체험단·혜택</div></a><a href="mypage.html" class="nav-item"><div class="nav-item-icon"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg?v=20261218c#user"/></svg></div><div class="nav-item-label">내 정보</div></a></nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
@@ -563,7 +563,7 @@ function renderPost(id) {
     ${p.kind === 'sponsor' ? '<div class="box dim" style="font-size:12px">이 이벤트는 협찬을 받아 진행해요. 이벤트로 남긴 후기에는 ‘협찬’ 표시가 붙어요.</div>' : ''}
     ${p.kind === 'ad' ? '<div class="box dim" style="font-size:12px">이 이벤트는 세차장이 광고로 진행해요. 혜택 내용은 세차장이 제공해요.</div>' : ''}
     ${safeUrl && p.btn_label ? `<a class="btn" href="${esc(safeUrl)}"${/^https:/.test(safeUrl) ? ' target="_blank" rel="noopener"' : ''}>${esc(p.btn_label)}</a>` : ''}
-    ${delBtn('event', [p.id], p.title, null, '이벤트 글', '')}`;
+    ${delBtn('event', [p.id], p.title, null, '이벤트 글', 'events')}`;
 }
 
 // ===== 체험단소식 (2026-12-02) — data/trials.json 을 읽어 보여 줌. 마감은 이 화면이 한국 날짜로 직접 계산 =====
@@ -571,7 +571,7 @@ let trials = { items: [] }, tkind = 'all', showAllPast = false, treg = '';
 // 원하는 지역 찾기 (2026-12-06): 방문형 공고의 지역 첫 단어(시·도)로 고름. 긴 이름은 짧게 맞춤
 const SIDO = { '서울특별시': '서울', '부산광역시': '부산', '대구광역시': '대구', '인천광역시': '인천', '광주광역시': '광주', '대전광역시': '대전', '울산광역시': '울산', '세종특별자치시': '세종', '경기도': '경기', '강원도': '강원', '강원특별자치도': '강원', '충청북도': '충북', '충청남도': '충남', '전라북도': '전북', '전북특별자치도': '전북', '전라남도': '전남', '경상북도': '경북', '경상남도': '경남', '제주특별자치도': '제주', '제주도': '제주' };
 const tsido = x => { const w = String(x.region || '').trim().split(/\s+/)[0] || ''; return SIDO[w] || w; };
-const trialsHash = () => location.hash === '#trials' || location.hash.startsWith('#t=');
+const trialsHash = () => location.hash === '#trials' || location.hash === '' || location.hash === '#' || location.hash.startsWith('#t=');
 const kstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');   // 'YYYY-MM-DD HH:mm'
 const endAt = x => !x.end ? '' : (x.end.length > 10 ? x.end : x.end + ' 23:59');
 const daysLeft = x => Math.round((new Date(x.end.slice(0, 10) + 'T00:00:00Z') - new Date(today() + 'T00:00:00Z')) / 864e5);
@@ -626,7 +626,8 @@ function tcard(x) {
 function bigTabs(on) {
   const n = tgroups(tlist().filter(x => x.st === 'on')).length;
   const dn = dlist().length;
-  return `<h1 class="pg-t">혜택·체험단</h1><div class="bigtabs"><a href="#" class="${on === 'ev' ? 'on' : ''}">이벤트</a><a href="#trials" class="${on === 'tr' ? 'on' : ''}">체험단${n ? `<span class="cnt">${n}</span>` : ''}</a><a href="#deals" class="${on === 'dl' ? 'on' : ''}">할인${dn ? `<span class="cnt">${dn}</span>` : ''}</a></div>`;
+  // 2026-12-18 대표: 이름 '체험단·혜택', 순서 체험단 → 할인 → 이벤트 (처음 열면 체험단)
+  return `<h1 class="pg-t">체험단·혜택</h1><div class="bigtabs"><a href="#trials" class="${on === 'tr' ? 'on' : ''}">체험단${n ? `<span class="cnt">${n}</span>` : ''}</a><a href="#deals" class="${on === 'dl' ? 'on' : ''}">할인${dn ? `<span class="cnt">${dn}</span>` : ''}</a><a href="#events" class="${on === 'ev' ? 'on' : ''}">이벤트</a></div>`;
 }
 // 화면 보기·신청 링크 클릭 세기 (기기 임의 번호만, 개인정보 없음). 받는 쪽(DB)이 없거나 실패해도 화면에는 영향 없음
 function tclick(id, k) {
@@ -928,12 +929,12 @@ function route() {
   if(h.startsWith('closed=')) return renderClosed(h.slice(7));
   if(h.startsWith('prize=')) return renderPrize(h.slice(6));
   if(h.startsWith('e=')) return renderPost(h.slice(2));
-  if(h === 'trials') return renderTrials();
+  if(h === 'trials' || h === '') return renderTrials();
   if(h.startsWith('t=')) return renderTrial(decodeURIComponent(h.slice(2)));
   renderList();
 }
 window.addEventListener('hashchange', route);
-document.getElementById('back').onclick = () => { location.hash = location.hash.startsWith('#t=') ? 'trials' : location.hash.startsWith('#d=') ? 'deals' : ''; };
+document.getElementById('back').onclick = () => { location.hash = location.hash.startsWith('#t=') ? 'trials' : location.hash.startsWith('#d=') ? 'deals' : 'events'; };
 load();
 </script>
 <script>/* 캡슐 줄이 옆으로 넘칠 때만 » 표시 (2026-12-06) */(function(){function u(){document.querySelectorAll('.tabs,.chips').forEach(function(e){e.classList.toggle('more',e.scrollWidth-e.clientWidth-e.scrollLeft>4)})}window.addEventListener('resize',u);window.addEventListener('load',u);document.addEventListener('scroll',u,true);new MutationObserver(u).observe(document.body,{childList:true,subtree:true});u()})();</script>
