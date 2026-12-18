@@ -8,7 +8,7 @@
 .ww-loc{display:flex;gap:6px;margin:10px 0 12px}
 .ww-sel{flex:1;min-width:0;font-family:inherit;font-size:14px;font-weight:700;color:#262B33;background:#F2F1EC;border:1px solid var(--ww-line);border-radius:10px;padding:8px 8px}
 .ww-sel option{color:#262B33}
-.ww-gps{flex:none;font-family:inherit;font-size:13px;font-weight:700;color:#F2F1EC;background:#262B33;border:none;border-radius:10px;padding:8px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.ww-gps .ic{width:15px;height:15px;color:#B5C95F}
+.ww-gps{flex:none;font-family:inherit;font-size:13px;font-weight:700;color:#F2F1EC;background:#262B33;border:none;border-radius:10px;padding:8px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.ww-gps .ic{width:15px;height:15px;color:#11675D}
 .ww-sum{font-size:13px;color:var(--ww-muted);min-height:20px;margin-bottom:14px;line-height:1.6}
 .ww-sum b{color:#262B33}.ww-sum b.g{color:#4F5E12}
 .ww-day.soso{background:#EFEDE7}
@@ -17,7 +17,7 @@
 .ww-day.rain{background:rgba(148,163,184,.10);opacity:.7}
 .ww-day.clear{background:rgba(38,43,51,.035)}
 .ww-tp{font-size:11px;font-weight:700;margin-top:3px;white-space:nowrap;letter-spacing:-.5px}
-.ww-lo{color:#56661A;font-style:normal}.ww-hi{color:#C82828;font-style:normal}
+.ww-lo{color:#11675D;font-style:normal}.ww-hi{color:#C82828;font-style:normal}
 .ww-tp .sl{color:var(--ww-muted);font-weight:400;margin:0 1px}
 .ww-dust{margin-top:14px;padding:12px 0;border-top:1px solid var(--ww-line);border-bottom:1px solid var(--ww-line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .ww-dust:empty{display:none}
@@ -28,7 +28,7 @@
 .ww-g1{color:#2563EB}.ww-g2{color:#2E7D4F}.ww-g3{color:#A85A16}.ww-g4{color:#C82828}
 .ww-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .ww-wd{text-align:center;font-size:11px;font-weight:700;color:var(--ww-muted);padding-bottom:2px}
-.ww-wd.sun{color:#C82828}.ww-wd.sat{color:#56661A}
+.ww-wd.sun{color:#C82828}.ww-wd.sat{color:#11675D}
 .ww-day{border-radius:11px;padding:6px 1px 6px;text-align:center;background:rgba(38,43,51,.028);border:1px solid transparent;min-height:96px}
 .ww-day.empty{background:none}
 .ww-day.today{border-color:#262B33;border-width:1.5px}
@@ -54,11 +54,11 @@
 .ww{scroll-margin-top:80px}
 /* 가이드 글 끝 한 줄 상자 (tools/build_seo.py ww_line) */
 .ww-guide{display:block;margin:18px 0;padding:14px 16px;border-radius:16px;background:#FFFFFF;border:1px solid rgba(38,43,51,.12);color:#262B33;text-decoration:none;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif}
-.ww-guide.good{border-color:#B5C95F}
+.ww-guide.good{border-color:#11675D}
 .ww-guide.skip,.ww-guide.rain{border-color:#E59A4F}
 .ww-gq{display:block;font-size:13px;color:rgba(61,67,76,.7);font-weight:700}
 .ww-gl{display:block;font-size:15px;font-weight:900;margin:4px 0 6px}
-.ww-gb{font-size:13px;font-weight:700;color:#56661A}
+.ww-gb{font-size:13px;font-weight:700;color:#11675D}
 /* 지역 페이지 안에 들어갈 때 (seo.css 의 h2·여백과 맞춤) */
 .ww.ww-in{margin:18px 0;max-width:none}
 .ww h2.ww-title{margin:0;padding:0;border:0;font-size:19px}
