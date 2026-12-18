@@ -13,7 +13,7 @@ p,article li{color:rgba(25,41,39,.88)}
 .chips button,.tabs button{background:#FFFFFF;border-color:#A9BBB6;color:#495E59}
 .chips button.on,.tabs .on,.dsel select.treg.on{background:#D2ECE6;border-color:#11675D;color:#0F4A44}
 .chips.more::after,.tabs.more::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='%230F4A44' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6-6 6M6.5 2l6 6-6 6'/%3E%3C/svg%3E") right 8px center/13px 15px no-repeat,linear-gradient(90deg,rgba(242,245,243,0),#F2F5F3 45%)}
-.bigtabs{background:rgba(25,41,39,.06)}
+.bigtabs{background:#EAF2EE}
 .bigtabs a.on{color:#0F4A44}
 .bigtabs .cnt,.new{color:#AD551E}
 /* 검색칸 */
@@ -40,9 +40,9 @@ p,article li{color:rgba(25,41,39,.88)}
 .bg{background:radial-gradient(ellipse 60% 45% at 20% 5%,rgba(111,220,205,.16),transparent 55%),radial-gradient(ellipse 50% 40% at 85% 90%,rgba(111,220,205,.12),transparent 50%)}
 .ev .th,.tr .th{background:#D2ECE6}
 .st.on{background:#D2ECE6;color:#0F4A44;border:1px solid rgba(17,103,93,.45)}
-.hero{background:linear-gradient(135deg,rgba(111,220,205,.22),rgba(124,58,237,.10));border-color:rgba(17,103,93,.3)}
+.hero{background:#EAF2EE;border-color:#D3DCD6} /* 2026-12-18 보라 그라데이션 뺌 */
 .hero.win{background:linear-gradient(135deg,rgba(229,154,79,.22),rgba(111,220,205,.14));border-color:rgba(173,85,30,.4)}
-.hero.sp{background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(111,220,205,.16))}
+.hero.sp{background:#EAF2EE;border-color:#D3DCD6}
 .myinfo,.mine{background:rgba(17,103,93,.07)}
 .mine{border-color:rgba(17,103,93,.3)}
 .btn{background:#11675D;color:#fff}

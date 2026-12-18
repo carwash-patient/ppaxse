@@ -147,7 +147,11 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .sr-ttl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
 .nav-item-label{white-space:nowrap}
 .nav-item.nav-home{color:#0F4A44}.nav-item.nav-home .nav-item-label{font-weight:800}   /* 홈 칸은 늘 진한 채운 집 (12/10 대표) */
-</style><link rel="stylesheet" href="css/teal-light.css?v=s3"><style>/* 2026-12-18 개편 ④: 쪽 제목, 가입 안내 상자 작게, 아래에 바로가기 목록 */
+</style><link rel="stylesheet" href="css/teal-light.css?v=s4"><style>/* 2026-12-18 개편 ④: 쪽 제목, 가입 안내 상자 작게, 아래에 바로가기 목록 */
+/* 2026-12-18 점검: 한글 낱말 단위 줄바꿈, PC 폭 제한, 체크박스 색 */
+body{word-break:keep-all;overflow-wrap:anywhere}
+.content{max-width:720px;margin-left:auto;margin-right:auto}
+input[type=checkbox]{accent-color:#11675D}html[data-theme=dark] input[type=checkbox]{accent-color:#7FDCCF}
 .bg{display:none}
 .pg-t{font-size:22px;font-weight:900;letter-spacing:-.4px;color:#15332B;margin:4px 2px 12px}
 .guest-box{padding:20px 18px;text-align:left;border-radius:18px;backdrop-filter:none}

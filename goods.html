@@ -25,7 +25,7 @@ html,body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#262B33;b
 .tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
 .tabs button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--foam);font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
 .tabs .on{background:rgba(70,180,165,.195);border-color:var(--aqua);color:#262B33}
-.tag.sp{color:#6D28D9;border:1px solid rgba(167,139,250,.6);background:rgba(124,58,237,.2)}
+.tag.sp{color:#11675D;border:1px solid #B9D3CB;background:#FFFFFF}
 .tag.ad{color:#A85A16;border:1px solid rgba(229,154,79,.55);background:rgba(229,154,79,.18)}
 .empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 0;line-height:1.8}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:600;display:flex;background:#FFFFFF;border-top:1px solid var(--line);backdrop-filter:blur(20px);padding-bottom:env(safe-area-inset-bottom)}
@@ -91,7 +91,7 @@ p{text-wrap:pretty}
 .product-body,.brand-card{padding:11px}
 .badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}
 .tag{display:inline-block;border:1px solid var(--line);padding:2px 7px;border-radius:999px;font-size:11px;font-weight:900}
-.tag.used{background:rgba(16,185,129,.18);color:#2E7D4F}
+.tag.used{background:#11675D;color:#FFFFFF}
 .tag.info{background:rgba(148,163,184,.15);color:#6B7078}
 .tag.affiliate{color:#A85A16;border-color:#E59A4F}
 .product p,.brand-card p{margin-top:3px}
@@ -141,8 +141,11 @@ body:not(.soon) .soon-box{display:none}
   #goods-main ol.steps>li{margin:0}
   #goods-main .tile-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-</style><link rel="stylesheet" href="css/teal-light.css?v=s3">
-<script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/goods.css?v=20261212a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261218b">
+/* 2026-12-18 함께한 브랜드 배지: 옛 보라·초록 → 청록 (어두운 화면은 만든 다크 파일보다 우선) */
+html[data-theme=dark] body .tag.sp{color:#7FDCCF;border:1px solid #3A4F48;background:transparent}
+html[data-theme=dark] body .tag.used{background:#1E3B36;color:#7FDCCF}
+</style><link rel="stylesheet" href="css/teal-light.css?v=s4">
+<script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/goods.css?v=20261212a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261218c">
 </head>
 <body>
 <script>if(/[?&]preview/.test(location.search))document.body.classList.remove('soon')</script>

@@ -31,7 +31,7 @@ html[data-theme=dark] .bottom-nav .nav-item.active .nav-item-icon,html[data-them
 .goods-seg a{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#EAF2EE;color:#0F4A44;font-size:14px;font-weight:700;text-decoration:none}
 .goods-seg a.on{background:#0F4A44;color:#FFFFFF}
 html[data-theme=dark] .goods-seg a{background:#1E2B28;color:#C6D6D1}
-html[data-theme=dark] .goods-seg a.on{background:#7FDCCF;color:#10201D}
+html[data-theme=dark] .goods-seg a.on{background:#1E3B36;color:#7FDCCF;box-shadow:inset 0 0 0 1.5px #3F8F84} /* 2026-12-18 통짜 민트 → 하단 메뉴처럼 */
 
 /* 채운 아이콘(지금 화면 칸)의 안쪽 선 색 = 켜진 칸 바탕색 (icons/ui.svg 의 *-fill) */
 .bottom-nav .nav-item-icon,nav.bnav a i{--ic-cut:#EAF2EE}

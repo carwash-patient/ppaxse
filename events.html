@@ -199,8 +199,8 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,sans-ser
 .ev .th.pzth{background:#fff;border:1px solid var(--line);overflow:hidden}.ev .th.pzth img{width:100%;height:100%;object-fit:cover;display:block}
 .bigtabs{background:#EAF2EE}.bigtabs a.on{color:#0F4A44}
 .hero{background:#EAF2EE;border-color:#D3DCD6}.hero.sp{background:#EAF2EE;border-color:#D3DCD6}
-html[data-theme=dark] .pg-t{color:#EAF2EE}html[data-theme=dark] .bigtabs{background:#1E3B36}html[data-theme=dark] .bigtabs a{color:#B8C8C4}html[data-theme=dark] .bigtabs a.on{background:#10201D;color:#D5F0EA}html[data-theme=dark] .bigtabs .cnt{color:#FF9A52}html[data-theme=dark] .hero,html[data-theme=dark] .hero.sp{background:#1E3B36;border-color:#3A4F48}html[data-theme=dark] .ev .th.pzth{background:#1D2825;border-color:#3A4F48}
-</style><link rel="stylesheet" href="css/teal-light.css?v=s3">
+html[data-theme=dark] .pg-t{color:#EAF2EE}html[data-theme=dark] body .bigtabs{background:#1E3B36}html[data-theme=dark] .bigtabs a{color:#B8C8C4}html[data-theme=dark] .bigtabs a.on{background:#10201D;color:#D5F0EA}html[data-theme=dark] .bigtabs .cnt{color:#FF9A52}html[data-theme=dark] body .hero,html[data-theme=dark] body .hero.sp{background:#1E3B36;border-color:#3A4F48}html[data-theme=dark] .ev .th.pzth{background:#1D2825;border-color:#3A4F48}
+</style><link rel="stylesheet" href="css/teal-light.css?v=s4">
 <script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/events.css?v=20261212a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261218b">
 </head>
 <body>
@@ -612,7 +612,7 @@ function ddBadge(x) {
 }
 function tcard(x) {
   const m = [];
-  if(x.end) m.push(`📅 <b>~${md(x.end.slice(0, 10))}</b>`);
+  if(x.end) m.push(`<b>${md(x.end.slice(0, 10))} 마감</b>`);
   if(x.people) m.push(`👥 <b>${x.group ? '총 ' : ''}${esc(x.people)}명</b>`);
   if(x.type === '방문형' && x.region) m.push(`📍 ${esc(x.region)}`);
   if(x.group) m.push(x.group.map(y => `<span class="chx">${esc(y.channel || '기타')}</span>`).join(''));
@@ -801,7 +801,7 @@ function dcard(x) {
     <div class="br">${esc(x.merchant)} · ${esc(x.category)}</div>
     <div class="tt">${esc(x.title)}</div>
     <div class="bn">${esc(x.benefit)}${low != null ? ` · ${won(low)}부터` : ''}</div>
-    <div class="mt"><span>${dWhere(x)}</span><span>📅 ${dPeriod(x)}</span></div></div>${dBadge(x)}</a>`;
+    <div class="mt"><span>${dWhere(x)}</span><span>기간 ${dPeriod(x)}</span></div></div>${dBadge(x)}</a>`;
 }
 function dealAsk(empty) {
   const mail = `mailto:${DEAL_MAIL}?subject=${encodeURIComponent(DEAL_SUBJECT)}&body=${encodeURIComponent(DEAL_FORM + '\n')}`;
