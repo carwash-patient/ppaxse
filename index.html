@@ -706,19 +706,31 @@ function prizeBanner(st) {
   }
 }
 
-// ── 내 주변 세차장 3곳 (2026-12-18 대표) ──
-// 위치를 이미 허락한 사람: 지금 위치에서 가까운 순 / 아니면 고른 지역(세차 날씨와 같은 지역)에서 한마디 많은 순.
-// 위치는 화면에서만 쓰고 저장·기록하지 않음
+// ── 홈의 지역·위치 규칙 (2026-12-18 대표 결정) ──
+// 등록 지역 = 기본 지역(PPX.getHome: 로그인하면 계정, 아니면 이 기기). 위치는 이미 허락한 사람에게서만 조용히 받음(허락 창을 먼저 띄우지 않음).
+// 위치는 화면에서만 쓰고 저장·기록하지 않음.
+//   경우              | 맨 위 한 줄                    | 내 주변 세차장                    | 날씨 칸
+//   지역만 등록       | 등록 지역 + 그 지역 날씨       | 등록 지역 3곳 + [내 위치로 보기]  | 등록 지역 (위치 누르면 내 위치)
+//   위치만 공유       | 내 위치                        | 내 위치 3곳 + 거리                | 내 위치
+//   등록 + 위치       | '내 지역' 등록 지역 + 그 날씨  | 내 위치 3곳 + 거리                | '지금 위치' 내 위치 (두 지역이 같으면 꼬리표 없음)
+//   아무것도 안 함    | 서울 날씨 기준                 | 안내 + [지역 고르기][내 위치로 보기] | 서울 중구
+// 내 주변 세차장에는 셀프·손세차·노터치·디테일링샵이 하나라도 있는 곳만 (자동세차만 있는 주유소·충전소는 뺌)
 const homeNear = (() => {
   const TL = {self:'셀프세차',hand:'손세차',notouch:'노터치',auto:'자동세차',detail:'디테일링샵',wash:'종류 확인 중'};
+  const OK = ['self', 'hand', 'notouch', 'detail'];
   const FAC = [['foam','폼건'],['h24','24시간'],['indoor','실내'],['under','하부세차'],['myitem','개인 용품']];
   const COLS = 'id,name,addr,region,type,types,lat,lng,h24,foam,under,indoor,myitem,comment_count,check_count';
-  const list = document.getElementById('nearList'), src = document.getElementById('nearSrc'), btn = document.getElementById('nearGps');
-  let mode = '', region = '';
-  const typeOf = p => { const t = Array.isArray(p.types) && p.types.length ? p.types : [p.type]; return t.map(x => TL[x]).filter(Boolean).slice(0, 2).join('·') || '종류 확인 중'; };
+  const list = document.getElementById('nearList'), btn = document.getElementById('nearGps');
+  let job = 0;   // 늦게 온 옛 결과가 새 결과를 덮지 않게
+  const typesOf = p => Array.isArray(p.types) && p.types.length ? p.types : [p.type];
+  const okType = p => typesOf(p).some(t => OK.includes(t));
+  const typeOf = p => typesOf(p).map(x => TL[x]).filter(Boolean).slice(0, 2).join('·') || '종류 확인 중';
   const facOf = p => FAC.filter(([k]) => p[k]).map(([, l]) => l).slice(0, 2).join('·');
   const km = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
   const dong = p => { const a = String(p.addr || '').split(' '); return a.find(w => /[동읍면리로길]$/.test(w) && w.length > 1) || ''; };
+  const box = (lat, lng, r) => db.from('places').select(COLS).eq('status', 'approved')
+    .gte('lat', lat - r / 111).lte('lat', lat + r / 111).gte('lng', lng - r / 88).lte('lng', lng + r / 88).limit(400);
+  const fail = () => { list.innerHTML = '<li class="near-msg">세차장을 불러오지 못했어요. 지도에서 찾아보세요.</li>'; };
   function draw(rows, where) {
     if (!rows.length) { list.innerHTML = `<li class="near-msg">${esc(where)} 근처에 등록된 세차장이 아직 없어요. 지도에서 넓게 찾아보세요.</li>`; return; }
     list.innerHTML = rows.map((p, i) => {
@@ -726,97 +738,116 @@ const homeNear = (() => {
       return `<li><a href="map.html?p=${encodeURIComponent(p.id)}" data-track="home-near-item"><span class="n">${i + 1}</span><span class="tx"><b>${esc(p.name)}</b><span>${esc(meta)}</span></span><span class="go" aria-hidden="true">›</span></a></li>`;
     }).join('');
   }
-  async function byRegion(name, lat, lng) {
-    mode = 'region'; region = name; src.textContent = name + ' 기준'; btn.hidden = !navigator.geolocation;
-    if (!db) { list.innerHTML = '<li class="near-msg">세차장을 불러오지 못했어요. 지도에서 찾아보세요.</li>'; return; }
+  // 등록 지역 기준: 한마디 많은 순. 3곳이 안 되면 지역 한가운데에서 가까운 이웃 지역으로 채움 (이웃 지역 이름을 같이 보여 줌)
+  async function byRegion(rg) {
+    const me = ++job, [name, lat, lng] = rg; btn.hidden = !navigator.geolocation;
+    if (!db) return fail();
     const { data, error } = await db.from('places').select(COLS).eq('status', 'approved').eq('region', name)
-      .order('comment_count', { ascending: false, nullsFirst: false }).order('check_count', { ascending: false, nullsFirst: false }).limit(3);
-    if (mode !== 'region' || region !== name) return;
-    if (error) { list.innerHTML = '<li class="near-msg">세차장을 불러오지 못했어요. 지도에서 찾아보세요.</li>'; return; }
-    let rows = data || [];
-    // 그 지역에 3곳이 안 되면 지역 한가운데에서 가까운 이웃 지역 세차장으로 채움 (이웃 지역 이름을 같이 보여 줌)
-    if (rows.length < 3 && lat) {
+      .order('comment_count', { ascending: false, nullsFirst: false }).order('check_count', { ascending: false, nullsFirst: false }).limit(80);
+    if (me !== job) return;
+    if (error) return fail();
+    let rows = (data || []).filter(okType).slice(0, 3);
+    for (const r of [8, 20]) {
+      if (rows.length >= 3 || !lat) break;
+      const q = await box(lat, lng, r);
+      if (me !== job) return;
+      if (q.error) break;
       const seen = new Set(rows.map(p => p.id));
-      const r = 6, q = await db.from('places').select(COLS).eq('status', 'approved')
-        .gte('lat', lat - r / 111).lte('lat', lat + r / 111).gte('lng', lng - r / 88).lte('lng', lng + r / 88).limit(300);
-      if (mode !== 'region' || region !== name) return;
-      if (!q.error) rows = rows.concat((q.data || []).filter(p => !seen.has(p.id)).map(p => ({ ...p, _rg: p.region, _d: km(lat, lng, p.lat, p.lng) })).sort((a, b) => a._d - b._d)).slice(0, 3);
+      rows = rows.concat((q.data || []).filter(p => okType(p) && !seen.has(p.id)).map(p => ({ ...p, _rg: p.region, _d: km(lat, lng, p.lat, p.lng) })).filter(p => p._d <= r).sort((a, b) => a._d - b._d)).slice(0, 3);
     }
     draw(rows, name);
   }
+  // 내 위치 기준: 가까운 순 + 거리. 3km → 10km → 20km 로 넓혀 감
   async function byPos(lat, lng) {
-    mode = 'gps'; src.textContent = '지금 위치 기준'; btn.hidden = true;
+    const me = ++job; btn.hidden = true;
+    if (!db) return fail();
     let rows = [];
-    for (const r of [3, 10]) {
-      const { data, error } = await db.from('places').select(COLS).eq('status', 'approved')
-        .gte('lat', lat - r / 111).lte('lat', lat + r / 111).gte('lng', lng - r / 88).lte('lng', lng + r / 88).limit(300);
+    for (const r of [3, 10, 20]) {
+      const { data, error } = await box(lat, lng, r);
+      if (me !== job) return;
       if (error) break;
-      rows = (data || []).map(p => ({ ...p, _km: km(lat, lng, p.lat, p.lng) })).filter(p => p._km <= r).sort((a, b) => a._km - b._km);
+      rows = (data || []).filter(okType).map(p => ({ ...p, _km: km(lat, lng, p.lat, p.lng) })).filter(p => p._km <= r).sort((a, b) => a._km - b._km);
       if (rows.length >= 3) break;
     }
     draw(rows.slice(0, 3), '지금 위치');
   }
-  const locate = quiet => navigator.geolocation.getCurrentPosition(
-    p => { byPos(p.coords.latitude, p.coords.longitude); if (homeNear.onPos) homeNear.onPos(p.coords.latitude, p.coords.longitude); },
-    () => { if (!quiet) alert('위치를 알 수 없어요. 위치 권한을 켜거나 지역으로 찾아보세요.'); else if (last) { if (last[1]) byRegion(last[0][0], last[0][1], last[0][2]); else ask(); } },
-    { timeout: 10000, maximumAge: 600000 });
-  btn.onclick = () => locate(false);
-  // 기준 위치가 없을 때(첫 방문, 위치 거절): 목록 대신 안내. 서울 중구 같은 기본값을 그 사람 동네처럼 보여 주지 않음
+  // 기준이 없을 때(첫 방문, 위치 거절): 목록 대신 안내. 서울 중구 같은 기본값을 그 사람 동네처럼 보여 주지 않음
   function ask() {
-    mode = 'ask'; src.textContent = ''; btn.hidden = true;
+    ++job; btn.hidden = true;
     list.innerHTML = `<li class="near-ask"><p>지역을 고르면 가까운 세차장을 볼 수 있어요</p><div><button type="button" class="soft" id="nearPick" data-track="home-near-pick">지역 고르기</button>${navigator.geolocation ? '<button type="button" class="p" id="nearLoc" data-track="home-near-gps">내 위치로 보기</button>' : ''}</div></li>`;
     document.getElementById('nearPick').onclick = () => { const d = document.querySelector('.wx-more'); d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => document.getElementById('wxSido').focus(), 350); };
-    const g = document.getElementById('nearLoc'); if (g) g.onclick = () => locate(false);
+    const g = document.getElementById('nearLoc'); if (g) g.onclick = () => homeNear.locate(false);
   }
-  let started = false, last = null;
-  return {
-    // 세차 날씨 지역이 정해지거나 바뀔 때마다 부름
-    onPos: null,
-    // chosen: 이 사람이 지역을 직접 골랐거나 위치로 정한 적이 있음
-    async region(rg, chosen) {
-      const name = rg[0]; last = [rg, chosen];
-      if (!started) {
-        started = true;
-        try { const st = navigator.permissions && await navigator.permissions.query({ name: 'geolocation' }); if (st && st.state === 'granted' && db) { locate(true); return; } } catch (e) {}
-      }
-      if (mode === 'gps') return;
-      if (chosen) byRegion(name, rg[1], rg[2]); else ask();
-    }
-  };
+  btn.onclick = () => homeNear.locate(false);
+  return { byRegion, byPos, ask, loading() { ++job; btn.hidden = true; list.innerHTML = '<li class="near-msg">세차장을 불러오는 중…</li>'; }, locate: null };
 })();
 
-// ── 세차 날씨 (지금 홈과 같은 판정) ──
+// ── 세차 날씨 + 맨 위 한 줄 (규칙은 위 표) ──
 (() => {
   const R = WW.regions, top = n => n.split(' ')[0], WD = ['일','월','화','수','목','금','토'];
+  const SEOUL = WW.find('서울 중구') || R[0];
   const sido = document.getElementById('wxSido'), sgg = document.getElementById('wxSgg');
   sido.innerHTML = [...new Set(R.map(r => top(r[0])))].map(s => `<option>${esc(s)}</option>`).join('');
   const fill = s => { sgg.innerHTML = R.filter(r => top(r[0]) === s).map(r => `<option value="${esc(r[0])}">${esc(r[0].split(' ').slice(1).join(' ') || r[0])}</option>`).join(''); };
-  // chosen=false: 처음 온 사람의 기본 지역(서울 중구). 저장하지 않고, 내 주변 세차장은 안내로 보여 줌
-  async function set(name, viaGps, chosen = true) {
-    const r = WW.find(name) || R[0]; sido.value = top(r[0]); fill(sido.value); sgg.value = r[0]; if (chosen) WW.saveRegion(r[0], viaGps);
-    document.getElementById('wxWhere').textContent = r[0] + ' · 7일 세차 날씨 (옆으로 밀면 10일까지)';
-    homeNear.region(r, chosen);
+  const S = { reg: null, pos: null };   // reg: 등록 지역 [이름, 위도, 경도] / pos: { lat, lng, rg: 가장 가까운 지역 }
+  const differ = () => S.reg && S.pos && S.reg[0] !== S.pos.rg[0];
+  const load = r => WW.load(r, false).then(x => x.d);
+  let wxJob = 0, heroJob = 0;
+  // 맨 위 한 줄: "서울 강남구 · 오늘 세차 추천 (4일 동안 비 없음)"
+  async function hero() {
+    const me = ++heroJob, r = S.reg || (S.pos && S.pos.rg) || SEOUL;
+    const tag = S.reg ? (differ() ? '내 지역 ' : '') + S.reg[0] : S.pos ? S.pos.rg[0] : '서울 날씨 기준';
     try {
-      const d = (await WW.load(r, false)).d, line = WW.todayLine(d);
+      const t = WW.todayLine(await load(r)).text; if (me !== heroJob) return;
+      const [a, ...b] = t.split(' · ');
+      document.getElementById('heroK').innerHTML = esc(tag) + ' · ' + esc(a) + (b.length ? ` <span class="hk-w">(${esc(b.join(' · '))})</span>` : '');
+    } catch (e) {}
+  }
+  // 날씨 칸
+  async function wx(r, label) {
+    const me = ++wxJob;
+    sido.value = top(r[0]); fill(sido.value); sgg.value = r[0];
+    document.getElementById('wxWhere').textContent = (label ? label + ' · ' : '') + r[0] + ' · 7일 세차 날씨 (밀면 10일)';
+    try {
+      const d = await load(r), line = WW.todayLine(d); if (me !== wxJob) return;
       document.getElementById('wxLine').textContent = line.text;
-      // 첫 칸 위 한 줄: "서울 중구 · 오늘 세차 추천 (4일 동안 비 없음)"
-      { const [a, ...b] = line.text.split(' · '); document.getElementById('heroK').innerHTML = (chosen ? esc(r[0]) : '서울 날씨 기준') + ' · ' + esc(a) + (b.length ? ` <span class="hk-w">(${esc(b.join(' · '))})</span>` : ''); }
       if (WW.legend) document.getElementById('wxLeg').innerHTML = WW.legend();
       document.getElementById('wxEm').innerHTML = line.j.svg || line.j.icon; document.getElementById('wxEm').className = 'em ' + line.j.k;
-      // 오늘부터 10일 달력 (기상청 예보가 약 10일까지라 10일까지만)
+      // 오늘부터 10일 (기상청 예보가 약 10일까지라 10일까지만). 홈은 한 줄 띠(7칸 보이고 옆으로 밀면 10일까지)
       const N = Math.min(10, d.time.length), day = i => new Date(d.time[i] + 'T00:00:00+09:00');
-      // 2026-12-18 개편 ③: 홈은 한 줄 띠(7칸 보이고 옆으로 밀면 10일까지). 칸마다 요일 + 날짜 + 판정 아이콘 + 기온
       const cells = [];
       for (let i = 0; i < N; i++) { const j = WW.judge(d, i), dt = day(i), w = dt.getDay();
         cells.push(`<div class="d ${j.k}${i ? '' : ' today'}${w == 0 ? ' su' : w == 6 ? ' sa' : ''}" title="${j.t}"><small>${i ? WD[w] : '오늘'}</small><b>${dt.getDate()}</b><i>${j.svg || j.icon}</i>${Math.round(d.temperature_2m_min[i])}/${Math.round(d.temperature_2m_max[i])}°</div>`); }
       document.getElementById('wxDays').innerHTML = cells.join('');
-    } catch (e) { document.getElementById('wxLine').textContent = '날씨를 못 불러왔어요'; }
+    } catch (e) { if (me === wxJob) document.getElementById('wxLine').textContent = '날씨를 못 불러왔어요'; }
   }
-  sido.onchange = () => { fill(sido.value); set(sgg.value, false); };
-  sgg.onchange = () => set(sgg.value, false);
-  document.getElementById('wxGps').onclick = () => navigator.geolocation && navigator.geolocation.getCurrentPosition(p => set(WW.nearest(p.coords.latitude, p.coords.longitude)[0], true), () => alert('위치를 알 수 없어요. 지역을 직접 골라 주세요'), {timeout: 10000, maximumAge: 600000});
-  homeNear.onPos = (la, ln) => set(WW.nearest(la, ln)[0], true);
-  { const sv = WW.savedRegion(); set((sv || WW.find('서울 중구') || R[0])[0], WW.viaGps ? WW.viaGps() : false, !!sv); }
+  const wxDefault = () => S.pos ? wx(S.pos.rg, differ() ? '지금 위치' : '') : wx(S.reg || SEOUL);
+  const near = () => S.pos ? homeNear.byPos(S.pos.lat, S.pos.lng) : S.reg ? homeNear.byRegion(S.reg) : homeNear.ask();
+  function applyPos(lat, lng) {
+    S.pos = { lat, lng, rg: WW.nearest(lat, lng) };
+    WW.saveRegion(S.pos.rg[0], true);   // 지도 화면의 날씨 띠가 쓰는 값 (지역 이름만)
+    near(); wxDefault(); hero();
+  }
+  homeNear.locate = quiet => navigator.geolocation && navigator.geolocation.getCurrentPosition(
+    p => applyPos(p.coords.latitude, p.coords.longitude),
+    () => { if (quiet) near(); else alert('위치를 알 수 없어요. 위치 권한을 켜거나 지역을 골라 주세요.'); },
+    { timeout: 10000, maximumAge: 600000 });
+  // 날씨 칸에서 지역 바꾸기: 날씨만 바뀜. 단, 등록 지역이 아직 없으면 고른 지역을 기본 지역으로 등록 (대표 결정)
+  const pick = () => {
+    const r = WW.find(sgg.value); if (!r) return;
+    if (!S.reg) { S.reg = r; try { PPX.setHome && PPX.setHome(r[0]); } catch (e) {} if (!S.pos) near(); hero(); }
+    wx(r, S.pos && r[0] === S.pos.rg[0] && differ() ? '지금 위치' : '');
+  };
+  sido.onchange = () => { fill(sido.value); pick(); };
+  sgg.onchange = pick;
+  document.getElementById('wxGps').onclick = () => homeNear.locate(false);
+  (async () => {
+    let granted = false;
+    try { const st = navigator.permissions && await navigator.permissions.query({ name: 'geolocation' }); granted = !!(st && st.state === 'granted' && navigator.geolocation); } catch (e) {}
+    try { const h = window.PPX && PPX.getHome ? await PPX.getHome() : null; S.reg = h ? WW.find(h) : null; } catch (e) {}
+    wxDefault(); hero();
+    if (granted) { homeNear.loading(); homeNear.locate(true); } else near();
+  })();
 })();
 
 // ── 통합검색: 검색창은 위에 남고, 메뉴 자리에 결과 ──
