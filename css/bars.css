@@ -36,3 +36,6 @@ html[data-theme=dark] .goods-seg a.on{background:#1E3B36;color:#7FDCCF;box-shado
 /* 채운 아이콘(지금 화면 칸)의 안쪽 선 색 = 켜진 칸 바탕색 (icons/ui.svg 의 *-fill) */
 .bottom-nav .nav-item-icon,nav.bnav a i{--ic-cut:#EAF2EE}
 html[data-theme=dark] .bottom-nav .nav-item-icon,html[data-theme=dark] nav.bnav a i{--ic-cut:#1E3B36}
+/* 2026-12-18 대표: 세차 방법(가이드) 화면 맞춤 — 어두운 화면 로고를 다른 화면(#14302C)과 같게, 용품/세차 방법 탭 아래 캡슐 간격을 용품 고르기와 같게 */
+html[data-theme=dark] body .top .bm{background:#14302C;color:#6FDCCD}
+.goods-seg+.chips{margin-top:2px}
