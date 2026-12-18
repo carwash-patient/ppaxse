@@ -121,7 +121,7 @@ def bottom_nav(up):
     """아래 메뉴 (세차 가이드 페이지용). 2026-12-18 개편 ②(대표 결정): 홈 · 지도 · 용품 · 혜택·체험단 · 내 정보.
     세차 가이드는 '용품' 안의 [세차 방법]이라 '용품' 칸이 켜짐. 모양은 css/bars.css 에서 다른 화면과 같게 맞춤
     (예전: 2026-12-10 지도·세차 가이드·홈·세차용품Tip·이벤트, 홈 칸 늘 진하게)"""
-    items = [('', 'home', '홈', False), ('map.html', 'map', '지도', False), ('goods.html', 'goods', '용품', True),
+    items = [('', 'home', '홈', False), ('map.html', 'map', '지도', False), ('goods.html', 'goods', '세차용품', True),
              ('events.html', 'event', '혜택·체험단', False), ('mypage.html', 'user', '내 정보', False)]
     on_cls = ' class="on" aria-current="page"'
     return '<nav class="bnav" aria-label="아래 메뉴">' + ''.join(
