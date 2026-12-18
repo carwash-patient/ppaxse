@@ -1,0 +1,38 @@
+/* 2026-12-18 개편 ② 위·아래 줄 통일 (Claude·빡시 디자인 2판, 대표 결정)
+   모든 앱 화면(홈·지도·용품·혜택·체험단·내 정보·세차 가이드·로그인·가입)의 맨 마지막에 불러와 페이지마다 달랐던 모양을 하나로 맞춤
+   - 위 줄: 로고·빡세 + 밝게/어둡게만. '내 정보·로그인' 버튼은 숨김(12/18 대표 결정). 밝게/어둡게 버튼을 theme.js 가 이 버튼 옆에 만들기 때문에 요소는 지우지 않고 숨김
+   - 아래 메뉴: 홈 · 지도 · 용품 · 혜택·체험단 · 내 정보, 지금 화면만 진하게
+   - 밝은 화면 색: 바탕 #FAFAF6, 카드 흰색, 선 #D3DCD6, 선택 표시 #EAF2EE (어두운 화면 색은 그대로) */
+
+/* 위 줄 */
+.topbar .me-btn:not(.ppx-theme-btn),.top .me-btn:not(.ppx-theme-btn),header.bar .me:not(.ppx-theme-btn),.topbar .my-btn:not(.ppx-theme-btn){display:none!important}
+
+/* 밝은 화면 바탕·선 */
+html:not([data-theme=dark]){--deep:#FAFAF6;--bg:#FAFAF6;--line:#D3DCD6}
+html:not([data-theme=dark]) header.bar,html:not([data-theme=dark]) .top,html:not([data-theme=dark]) .topbar{background:rgba(250,250,246,.94);border-bottom-color:#D3DCD6}
+html:not([data-theme=dark]) .chips button.on{background:#EAF2EE}
+
+/* 아래 메뉴 (홈·지도·용품·혜택은 .bottom-nav, 세차 가이드 글은 nav.bnav) */
+.bottom-nav,nav.bnav{background:#FFFFFF;border-top:1px solid #D3DCD6}
+.bottom-nav .nav-item,nav.bnav a{color:#4F625D;min-height:56px}
+.bottom-nav .nav-item-label,nav.bnav a span{font-size:12px;font-weight:700;letter-spacing:-.04em;white-space:nowrap}
+.bottom-nav .nav-item.active,nav.bnav a.on{color:#0F4A44}
+.bottom-nav .nav-item.active .nav-item-label,nav.bnav a.on span{font-weight:800}
+.bottom-nav .nav-item.active .nav-item-icon,nav.bnav a.on i{background:#EAF2EE}
+.bottom-nav .nav-item:not(.active) .nav-item-icon,nav.bnav a:not(.on) i{background:none}
+
+html[data-theme=dark] .bottom-nav,html[data-theme=dark] nav.bnav{background:#121B19;border-top:1px solid #26332F}
+html[data-theme=dark] .bottom-nav .nav-item,html[data-theme=dark] nav.bnav a{color:#A9BDB7}
+html[data-theme=dark] .bottom-nav .nav-item.active,html[data-theme=dark] nav.bnav a.on{color:#7FDCCF}
+html[data-theme=dark] .bottom-nav .nav-item.active .nav-item-icon,html[data-theme=dark] nav.bnav a.on i{background:#1E3B36}
+
+/* 용품 화면 위 [용품 고르기 | 세차 방법] (세차 가이드가 용품 안으로 들어옴, 글 주소 /guide/ 는 그대로) */
+.goods-seg{display:flex;gap:6px;margin:12px 0 4px}
+.goods-seg a{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#EAF2EE;color:#0F4A44;font-size:14px;font-weight:700;text-decoration:none}
+.goods-seg a.on{background:#0F4A44;color:#FFFFFF}
+html[data-theme=dark] .goods-seg a{background:#1E2B28;color:#C6D6D1}
+html[data-theme=dark] .goods-seg a.on{background:#7FDCCF;color:#10201D}
+
+/* 채운 아이콘(지금 화면 칸)의 안쪽 선 색 = 켜진 칸 바탕색 (icons/ui.svg 의 *-fill) */
+.bottom-nav .nav-item-icon,nav.bnav a i{--ic-cut:#EAF2EE}
+html[data-theme=dark] .bottom-nav .nav-item-icon,html[data-theme=dark] nav.bnav a i{--ic-cut:#1E3B36}

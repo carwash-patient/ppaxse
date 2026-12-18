@@ -118,13 +118,15 @@ def split_region(r):
 
 # ── 페이지 틀 ───────────────────────────────────────
 def bottom_nav(up):
-    """지도·이벤트·내 정보 화면과 같은 아래 메뉴 (세차 가이드 페이지용, '세차 가이드' 칸이 켜짐)"""
-    items = [('map.html', 'map', '지도', False), ('guide/', 'guide', '세차 가이드', True), ('', 'home', '홈', False),
-             ('goods.html', 'goods', '세차용품Tip', False), ('events.html', 'event', '이벤트·체험단', False)]   # 2026-12-10 대표: 지도·세차 가이드·홈·세차용품Tip·이벤트로 고정, 내 정보는 위 줄 오른쪽   # 2026-11-26 B안: icons/ui.svg 선 아이콘 / 2026-12-06 세차용품 칸 추가
-    on_cls = ' class="on"'
-    return '<nav class="bnav">' + ''.join(
-        (f'<a href="{up}" class="home"><i><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg?v=20261210b#home-fill"/></svg></i><span>{t}</span></a>' if ic == 'home' else   # 홈 칸은 늘 진한 채운 집 (12/10 대표)
-         f'<a href="{up}{h}"{on_cls if on else ""}><i><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg?v=20261210#{ic}"/></svg></i><span>{t}</span></a>') for h, ic, t, on in items) + '</nav>'
+    """아래 메뉴 (세차 가이드 페이지용). 2026-12-18 개편 ②(대표 결정): 홈 · 지도 · 용품 · 혜택·체험단 · 내 정보.
+    세차 가이드는 '용품' 안의 [세차 방법]이라 '용품' 칸이 켜짐. 모양은 css/bars.css 에서 다른 화면과 같게 맞춤
+    (예전: 2026-12-10 지도·세차 가이드·홈·세차용품Tip·이벤트, 홈 칸 늘 진하게)"""
+    items = [('', 'home', '홈', False), ('map.html', 'map', '지도', False), ('goods.html', 'goods', '용품', True),
+             ('events.html', 'event', '혜택·체험단', False), ('mypage.html', 'user', '내 정보', False)]
+    on_cls = ' class="on" aria-current="page"'
+    return '<nav class="bnav" aria-label="아래 메뉴">' + ''.join(
+        f'<a href="{up}{h}"{on_cls if on else ""}><i><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg?v=20261218c#{ic}{"-fill" if on else ""}"/></svg></i><span>{t}</span></a>'
+        for h, ic, t, on in items) + '</nav>'
 
 
 # 앱 메뉴 페이지(세차 가이드) 윗줄: 지도 화면과 같은 로고 + 오른쪽 제목 (2026-12-06)
@@ -171,7 +173,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 <link rel="icon" href="{up}icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="{up}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}css/seo.css?v=20261210g">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}<script src="{up}js/theme.js?v=20261210e"></script><link rel="stylesheet" href="{up}css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="{up}css/dark/common.css?v=20261210c">
+<link rel="stylesheet" href="{up}css/seo.css?v=20261218a">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}<script src="{up}js/theme.js?v=20261218a"></script><link rel="stylesheet" href="{up}css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="{up}css/dark/common.css?v=20261210c">{f'<link rel="stylesheet" href="{up}css/bars.css?v=20261218b">' if bnav else ''}
 {ld}
 </head>
 <body{' class="has-bnav"' if bnav else ''}>
@@ -498,7 +500,9 @@ def build_guides():
     sbox = ('<div class="gsearch"><input type="search" id="gQ" placeholder="🔍 궁금한 단어로 글 찾기 (예: 유막, 철분)" '
             'aria-label="세차 가이드 검색" autocomplete="off" enterkeyhint="search"><button type="button" id="gQx" aria-label="검색어 지우기" hidden>✕</button></div>'
             '<p class="gq-msg" id="gQmsg" hidden></p>')
-    body = ''
+    # 2026-12-18 개편 ②: 세차 가이드는 아래 메뉴 '용품' 안의 [세차 방법] (글 주소 /guide/ 는 그대로). 용품 화면과 같은 두 칸 전환
+    body = ('<nav class="goods-seg" aria-label="용품 화면 나누기"><a href="../goods.html" data-track="goods-seg-goods">용품 고르기</a>'
+            '<a href="./" class="on" aria-current="page" data-track="goods-seg-guide">세차 방법</a></nav>')
     cats = [c for c in CATEGORY_CLS if any(p['category'] == c for p in posts)]
     cats += sorted({p['category'] for p in posts if p['category'] and p['category'] not in CATEGORY_CLS})
     if len(cats) > 1:
