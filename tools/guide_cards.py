@@ -193,7 +193,12 @@ def visual(v):
         return head + f'<table class="cmp">{th}{rows}</table>' + note, {}
     if t == 'dodont':
         col = lambda k, cls, h: f'<div class="{cls}"><h3>{h}</h3>' + ''.join(f'<p>{vtxt(x)}</p>' for x in v.get(k, [])[:4]) + '</div>'
-        return head + '<div class="dd">' + col('do', 'ok', '⭕ 이렇게 해요') + col('dont', 'no', '❌ 피해 주세요') + '</div>', {}
+        body = '<div class="dd">' + col('do', 'ok', '⭕ 이렇게 해요') + col('dont', 'no', '❌ 피해 주세요') + '</div>'
+        w = v.get('warn') or v.get('tip')  # 2026-12-18 Claude: dodont에도 아래 상자(warn/tip) 허용
+        if w:
+            body += (f'<div class="warn{"" if v.get("warn") else " tipb"}"><div class="ic">{html.escape(w.get("icon", "⚠️"))}</div><div><b>{vtxt(w.get("title"))}</b>'
+                     + (f'<span>{vtxt(w["sub"])}</span>' if w.get('sub') else '') + '</div></div>')
+        return head + body, {}
     if t == 'grid':
         its = ''.join(f'<div class="gi"><div class="ic">{html.escape(x.get("icon", ""))}</div><b>{vtxt(x.get("title"))}</b>'
                       + (f'<span>{vtxt(x["sub"])}</span>' if x.get('sub') else '') + '</div>' for x in v['items'][:4])
