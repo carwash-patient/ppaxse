@@ -20,7 +20,7 @@ html[data-theme=dark] .replay{background:#1D2825;border:1px solid #465851;color:
 html[data-theme=dark] .search label{background:#1D2825;border:1.5px solid var(--teal);box-shadow:0 3px 12px rgba(0,0,0,0.35)}
 html[data-theme=dark] .ph{color:#9EACA9}
 html[data-theme=dark] .ph b{color:#74DCD2;background:var(--teal-l)}
-html[data-theme=dark] .ph b.ev{color:#FF9A52;background:#141C1A;box-shadow:inset 0 0 0 1px #F07A2B}
+html[data-theme=dark] .ph b.ev{color:#DC9974;background:#18211F;box-shadow:inset 0 0 0 1px #685345}
 html[data-theme=dark] .search label svg{color:var(--teal)}
 html[data-theme=dark] .search input{background:none;color:var(--ink)}
 html[data-theme=dark] .search button{background:var(--teal);color:#FFFFFF}
@@ -30,7 +30,7 @@ html[data-theme=dark] .tile.primary{background:var(--teal);color:#FFFFFF;border-
 html[data-theme=dark] .tile.primary i{background:#151C1A;color:var(--teal-d)}
 html[data-theme=dark] .tile .hot{background:var(--teal-l);color:#74DCD2}
 html[data-theme=dark] .hot.dot{background:#F07A2B}
-html[data-theme=dark] .tile .hot.new{background:var(--teal-l);color:#FF9A52;box-shadow:inset 0 0 0 1px #F07A2B}
+html[data-theme=dark] .tile .hot.new{background:var(--teal-l);color:#DC9974;box-shadow:inset 0 0 0 1px #685345}
 html[data-theme=dark] .rf-lb{color:var(--sub)}
 html[data-theme=dark] .rf-it{border:1px solid var(--line);background:#1D2825;color:var(--ink)}
 html[data-theme=dark] .rf-it small{color:var(--sub)}
@@ -116,6 +116,32 @@ html[data-theme=dark] .bottom-nav{background:#1D2825;border-top:1px solid #3E534
 html[data-theme=dark] .nav-item{color:rgba(217,220,227,0.5)}
 html[data-theme=dark] .nav-item.nav-home{color:#74DCD2}
 html[data-theme=dark] .nav-item.has-dot::after{background:#594026}
+html[data-theme=dark]{--bg:#1A2422;--line:#3F4F45}
+html[data-theme=dark] .hero{background:#1D5145;color:#FFFFFF}
+html[data-theme=dark] .hero-k{color:#D7EADD}
+html[data-theme=dark] .find{background:#121817;color:#8AC7A8}
+html[data-theme=dark] .hero .search label{border-color:transparent}
+html[data-theme=dark] .hero .search button{background:rgba(29,40,37,0.14);border:1px solid rgba(64,64,64,0.45);color:#FFFFFF}
+html[data-theme=dark] .hero.srch{background:none}
+html[data-theme=dark] .hero.srch .search label{border:1.5px solid var(--teal)}
+html[data-theme=dark] .hero.srch .search button{background:var(--teal)}
+html[data-theme=dark] .prize{background:#1D2825;border:1px solid var(--line)}
+html[data-theme=dark] .pz-tx small{color:#74DCD2}
+html[data-theme=dark] .pz-tx em{color:var(--sub)}
+html[data-theme=dark] .prize .go{color:#9EACA9}
+html[data-theme=dark] .duo a{background:#151E1B;color:#74DCD2}
+html[data-theme=dark] .duo .hot{background:#1D2825;color:#74DCD2}
+html[data-theme=dark] .duo .hot.new{color:#DC9974;box-shadow:inset 0 0 0 1px #685345}
+html[data-theme=dark] .wx-more summary{color:#74DCD2}
+html[data-theme=dark] .wx-more summary::after{color:#9EACA9}
+html[data-theme=dark] .first a{background:#1D2825;border:1px solid var(--line)}
+html[data-theme=dark] .first a::after{color:#9EACA9}
+html[data-theme=dark] .first span{color:var(--sub)}
+html[data-theme=dark] .with-g a{background:#1D2825;border:1px solid var(--line);color:var(--ink)}
+html[data-theme=dark] .wx .wx-cal .d small{color:var(--sub)}
+html[data-theme=dark] .wx .wx-cal .su small{color:#DA7A76}
+html[data-theme=dark] .wx .wx-cal .sa small{color:#749CDC}
+html[data-theme=dark] .wx .wx-cal .d.today small{color:#74DCD2}
 
 /* 바탕: 화면마다 같은 아주 어두운 청록빛 */
 html[data-theme=dark],html[data-theme=dark] body{background:#0F1716;--deep:#0F1716;--bg:#0F1716}
@@ -140,4 +166,27 @@ html[data-theme=dark] .wx-cal .d.rain{background:#23272E}
 html[data-theme=dark] .wx-cal .d.skip{background:#3A2A20}
 html[data-theme=dark] .wx-cal .h.su,html[data-theme=dark] .wx-cal .su b{color:#FF8F87}
 html[data-theme=dark] .wx-cal .h.sa,html[data-theme=dark] .wx-cal .sa b{color:#86B6FF}
+/* 12/18 접근성: 새 소식 주황 배지 글씨 대비 (그동안 결과 파일에 손으로 넣었던 값을 여기로) */
+html[data-theme=dark] .ph b.ev{color:#FF9A52;background:#141C1A;box-shadow:inset 0 0 0 1px #F07A2B}
+html[data-theme=dark] .tile .hot.new{background:var(--teal-l);color:#FF9A52;box-shadow:inset 0 0 0 1px #F07A2B}
+/* 2026-12-18 개편 ③ 홈: 첫 칸은 어두운 화면에서도 짙은 청록 + 라임 버튼, 카드는 어두운 카드 */
+html[data-theme=dark] .hero{background:#17423A;color:#FFFFFF}
+html[data-theme=dark] .hero-k{color:#CFE6D8}
+html[data-theme=dark] .find{background:#DFF492;color:#162E22}
+html[data-theme=dark] .hero .search label{background:#10201D;border-color:transparent;box-shadow:none}
+html[data-theme=dark] .hero .search button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);color:#FFFFFF}
+html[data-theme=dark] .hero.srch{background:none}
+html[data-theme=dark] .hero.srch .search label{background:#1D2825;border:1.5px solid var(--teal)}
+html[data-theme=dark] .hero.srch .search button{background:var(--teal);border:0}
+html[data-theme=dark] .prize,html[data-theme=dark] .first a,html[data-theme=dark] .with-g a{background:#1D2825;border:1px solid #3A4F48;color:#E0ECEB}
+html[data-theme=dark] .pz-tx small{color:#7FDCCF}
+html[data-theme=dark] .pz-tx em,html[data-theme=dark] .first span{color:#B8C8C4}
+html[data-theme=dark] .prize .go,html[data-theme=dark] .first a::after,html[data-theme=dark] .wx-more summary::after{color:#9FB3AD}
+html[data-theme=dark] .duo a{background:#1E3B36;color:#D5F0EA}
+html[data-theme=dark] .duo .hot{background:#10201D;color:#7FDCCF}
+html[data-theme=dark] .duo .hot.new{color:#FF9A52;box-shadow:inset 0 0 0 1px #F07A2B}
+html[data-theme=dark] .wx-more summary{color:#7FDCCF}
+html[data-theme=dark] .wx .wx-cal .su small{color:#FF8F87}
+html[data-theme=dark] .wx .wx-cal .sa small{color:#86B6FF}
+html[data-theme=dark] .wx .wx-cal .d.today small{color:#7FDCCF}
 

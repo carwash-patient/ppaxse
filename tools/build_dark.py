@@ -337,6 +337,29 @@ FIX = {
 {P} .wx-cal .d.skip{{background:#3A2A20}}
 {P} .wx-cal .h.su,{P} .wx-cal .su b{{color:#FF8F87}}
 {P} .wx-cal .h.sa,{P} .wx-cal .sa b{{color:#86B6FF}}
+/* 12/18 접근성: 새 소식 주황 배지 글씨 대비 (그동안 결과 파일에 손으로 넣었던 값을 여기로) */
+{P} .ph b.ev{{color:#FF9A52;background:#141C1A;box-shadow:inset 0 0 0 1px #F07A2B}}
+{P} .tile .hot.new{{background:var(--teal-l);color:#FF9A52;box-shadow:inset 0 0 0 1px #F07A2B}}
+/* 2026-12-18 개편 ③ 홈: 첫 칸은 어두운 화면에서도 짙은 청록 + 라임 버튼, 카드는 어두운 카드 */
+{P} .hero{{background:#17423A;color:#FFFFFF}}
+{P} .hero-k{{color:#CFE6D8}}
+{P} .find{{background:#DFF492;color:#162E22}}
+{P} .hero .search label{{background:#10201D;border-color:transparent;box-shadow:none}}
+{P} .hero .search button{{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);color:#FFFFFF}}
+{P} .hero.srch{{background:none}}
+{P} .hero.srch .search label{{background:#1D2825;border:1.5px solid var(--teal)}}
+{P} .hero.srch .search button{{background:var(--teal);border:0}}
+{P} .prize,{P} .first a,{P} .with-g a{{background:#1D2825;border:1px solid #3A4F48;color:#E0ECEB}}
+{P} .pz-tx small{{color:#7FDCCF}}
+{P} .pz-tx em,{P} .first span{{color:#B8C8C4}}
+{P} .prize .go,{P} .first a::after,{P} .wx-more summary::after{{color:#9FB3AD}}
+{P} .duo a{{background:#1E3B36;color:#D5F0EA}}
+{P} .duo .hot{{background:#10201D;color:#7FDCCF}}
+{P} .duo .hot.new{{color:#FF9A52;box-shadow:inset 0 0 0 1px #F07A2B}}
+{P} .wx-more summary{{color:#7FDCCF}}
+{P} .wx .wx-cal .su small{{color:#FF8F87}}
+{P} .wx .wx-cal .sa small{{color:#86B6FF}}
+{P} .wx .wx-cal .d.today small{{color:#7FDCCF}}
 """,
     'goods': f"""
 /* 협찬 브랜드 공식 로고(검은 글씨)가 어두운 바탕에 묻히지 않게 흰 바탕 유지 (12/12 대표) */
