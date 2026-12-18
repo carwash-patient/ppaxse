@@ -23,7 +23,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%EB%B9%A1%EC%84%B8&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%EB%B9%A1%EC%84%B8&display=swap"><!-- 12/18 위·아래 메뉴 글자만 담은 작은 Noto 글꼴(모양은 다른 화면과 같음, 전체 글꼴 내려받기 없앰) --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;800&text=%20Tip%C2%B7%EA%B0%80%EA%B2%8C%EA%B7%B8%EB%82%B4%EB%8B%A8%EB%8F%84%EB%91%A1%EB%93%9C%EB%A1%9C%EB%B0%9D%EB%B2%A4%EB%B3%B4%EC%84%B8%EC%96%B4%EC%9A%A9%EC%9D%B4%EC%9D%B8%EC%A0%95%EC%A7%80%EC%B0%A8%EC%B2%B4%ED%8A%B8%ED%92%88%ED%97%98%ED%99%88&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 2026-12-10 Claude: 새 홈(대표 "올려"). 2026-12-09: 빡시 PPAXSE_App_Home_Search_Handoff.md 구성 + 빡세 로고·아이콘·색 */
@@ -38,7 +38,7 @@ button,input,select{font:inherit;cursor:pointer}
 
 /* 위 줄: 빡세 로고 */
 .bar{position:sticky;top:0;z-index:20;background:rgba(242,245,243,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
-.me{display:grid;justify-items:center;gap:1px;color:#36554E;font-size:10.5px;font-weight:700}.me svg{width:24px;height:24px}
+.me{display:grid;justify-items:center;gap:1px;color:#36554E;font-size:12px;font-weight:700}.me svg{width:24px;height:24px}
 .brand{display:flex;align-items:center;gap:8px;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:17px;letter-spacing:-.3px}   /* 12/10: 다른 화면 위 줄과 같은 글꼴·크기 */
 .brand .bm{width:34px;height:34px;border-radius:11px;background:var(--logo);display:grid;place-items:center}
 .brand .bm svg{width:22px;height:22px;--car-body:#6FDCCD;--car-win:#14302C}
@@ -57,7 +57,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}   /* 12/13: 한국어 단어가
 .ph span.dn{transform:translateY(100%);opacity:0}.ph span.up{transform:translateY(-100%);opacity:0}
 .ph em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 .ph b{flex:0 0 auto;font-size:11px;font-weight:800;color:#0F4A44;background:var(--teal-l);border-radius:6px;padding:2px 6px}
-.ph b.ev{color:#fff;background:#F07A2B}
+.ph b.ev{color:#A8430C;background:#FFF3EA;box-shadow:inset 0 0 0 1px #F07A2B}
 .search input:not(:placeholder-shown)~.ph{display:none}
 @media (prefers-reduced-motion:reduce){.ph span{transition:none}}
 .search label svg{flex:0 0 auto;color:var(--teal)}
@@ -72,9 +72,9 @@ body{word-break:keep-all;overflow-wrap:anywhere}   /* 12/13: 한국어 단어가
 .tile i svg{width:21px;height:21px}
 .tile.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
 .tile.primary i{background:#DFF3ED;color:var(--teal-d)}
-.tile .hot{position:absolute;top:4px;right:4px;background:var(--teal-l);color:#0F4A44;font-size:10px;font-weight:700;padding:1px 5px;border-radius:999px}   /* 12/13 대표: 숫자 배지는 조용하게, 주황은 새 소식 점만 */
+.tile .hot{position:absolute;top:4px;right:4px;background:var(--teal-l);color:#0F4A44;font-size:11.5px;font-weight:700;padding:1px 5px;border-radius:999px}   /* 12/13 대표: 숫자 배지는 조용하게, 주황은 새 소식 점만 */
 .hot.dot{top:8px;right:8px;width:10px;height:10px;padding:0;background:#F07A2B}
-.tile .hot.new{background:#F07A2B;color:#fff}   /* 새로 생긴 공고가 있을 때만 */   /* 이벤트 칸: 숫자 없이 동그라미만 (12/10 대표) */
+.tile .hot.new{background:var(--teal-l);color:#A8430C;box-shadow:inset 0 0 0 1px #F07A2B}  /* 12/18 테두리형(글씨 대비 기준 맞춤) */   /* 새로 생긴 공고가 있을 때만 */   /* 이벤트 칸: 숫자 없이 동그라미만 (12/10 대표) */
 
 /* 4. 고정 배너 한 장 */
 .rf{margin-top:6px}
@@ -105,9 +105,10 @@ body{word-break:keep-all;overflow-wrap:anywhere}   /* 12/13: 한국어 단어가
 .wx-row .w{font-size:12px;color:var(--sub)}
 /* 세차 날씨 10일 달력 (12/10 대표 선택) */
 .wx-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
-.wx-cal .h{text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding:2px 0}
+.wx-cal .h{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:2px 0}
 .wx-cal .h.su,.wx-cal .su b{color:#D9534F}.wx-cal .h.sa,.wx-cal .sa b{color:#2F6FD6}
 .wx-cal .d{background:#F5F8F7;border-radius:9px;text-align:center;padding:5px 0 4px;font-size:10px;color:var(--sub);min-height:58px;border:1.5px solid transparent}
+.wx-cal .d{font-size:11px}  /* 12/18 기온 글씨 10→11px */
 .wx-cal .d b{display:block;color:var(--ink);font-size:12px}
 .wx-cal .d i{display:block;font-style:normal;font-size:17px;line-height:1.35}
 .wx-cal .d.good,.wx-cal .d.clear{background:#E4F5EF}.wx-cal .d.rain{background:#EEF0F4}.wx-cal .d.skip{background:#FBEDE3}
@@ -201,7 +202,7 @@ details.links a{font-weight:500;border-top:1px solid #DDE7E3}
 .qc::-webkit-scrollbar{display:none}
 .qc>span{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--sub)}
 .qc #hqChips{display:flex;gap:6px}
-.qc button{flex:0 0 auto;border:1px solid #A9BBB6;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.qc button{flex:0 0 auto;border:1px solid #A9BBB6;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;white-space:nowrap;min-height:44px}  /* 12/18 손가락 권장 높이 44px */
 .results[hidden]+*{}
 .sp-ad{position:absolute;left:16px;right:16px;bottom:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:16px;padding:14px 14px 14px 18px;text-align:left;animation:rise .5s .25s ease both;max-width:398px;margin:auto}
 .sp-ad small{display:block;font-size:11.5px;font-weight:800;color:var(--teal)}
@@ -252,6 +253,7 @@ html.lock,html.lock body{overflow:hidden}
 @keyframes barIn{from{transform:scaleX(0)}to{transform:none}}
 /* 시작 화면 안전장치: 움직임이 멈춰 글자가 안 보이는 경우를 막음 (2026-12-16 아이폰 앱 시험) */
 .splash.sp-ready .bar1,.splash.sp-ready .l1,.splash.sp-ready .l2,.splash.sp-ready .l2 .b,.splash.sp-ready .l2 .s{animation:none!important;opacity:1!important;transform:none!important}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}  /* 12/18 화면엔 안 보이는 제목(검색·화면읽기용) */
 .sp-ad{display:none}
 .spad .sp-ad{display:flex}
 
@@ -267,7 +269,7 @@ header.bar .me .ic{width:24px;height:24px}
 .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0;text-decoration:none;color:rgba(38,43,51,.5);gap:3px;position:relative}
 .nav-item-icon{width:46px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center}
 .nav-item-icon .ic{width:22px;height:22px}
-.nav-item-label{font-size:10px;font-weight:700;white-space:nowrap}
+.nav-item-label{font-size:clamp(10.5px,3.2vw,12px);font-weight:700;white-space:nowrap}  /* 12/18 10→12px, 좁은 폰은 자동으로 조금 작게 */
 .nav-item.nav-home{color:#0F4A44}.nav-item.nav-home .nav-item-label{font-weight:800}
 .nav-item.has-dot::after{content:'';position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:#E59A4F}
 /* PC(넓은 화면)에서 홈을 2단으로 넓게 (12/10 대표). 휴대폰은 그대로 */
@@ -288,10 +290,11 @@ header.bar .me .ic{width:24px;height:24px}
 }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "빡세", "alternateName": ["Ppaxse", "세차장지도 빡세"], "url": "https://ppaxse.com/"}</script>
-<script src="js/theme.js?v=20261210e"></script><link rel="stylesheet" href="css/dark/index.css?v=20261214r"><link rel="stylesheet" href="css/dark/common.css?v=20261210c">
+<script src="js/theme.js?v=20261210e"></script><link rel="stylesheet" href="css/dark/index.css?v=20261218a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c">
 </head>
 <body>
 <main class="app">
+<h1 class="vh">세차장지도 빡세</h1>
 <header class="bar">
   <a class="brand" href="./"><span class="bm"><svg aria-hidden="true"><use href="icons/ui.svg#logo-car"/></svg></span><span>빡<em>세</em></span></a>
   <a class="me" href="mypage.html" aria-label="내 정보"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#user"/></svg><span>내 정보</span></a>

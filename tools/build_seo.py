@@ -342,7 +342,7 @@ def build_wash(places):
             desc = f'{sido} {name}장 {len(g)}곳을 시·군·구별로 모았어요. 주소·전화번호·폼건·하부세차 정보를 확인하세요.'
             write(path, page(path, title, desc, body, [('빡세', ''), ('지역별 세차장', 'wash/'), (sido, f'wash/{sido}/'), (name, None)]))
             urls.append(path)
-            type_links += f'<span class="stat"><a style="color:#fff;text-decoration:none" href="{esc(name)}/">{icon} {esc(sido)} {esc(name)} {len(g)}</a></span>'
+            type_links += f'<span class="stat"><a style="color:inherit;text-decoration:none" href="{esc(name)}/">{icon} {esc(sido)} {esc(name)} {len(g)}</a></span>'
 
         # 시·도 페이지
         path = f'wash/{sido}/'
