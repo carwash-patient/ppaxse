@@ -37,5 +37,8 @@ html[data-theme=dark] .goods-seg a.on{background:#1E3B36;color:#7FDCCF;box-shado
 .bottom-nav .nav-item-icon,nav.bnav a i{--ic-cut:#EAF2EE}
 html[data-theme=dark] .bottom-nav .nav-item-icon,html[data-theme=dark] nav.bnav a i{--ic-cut:#1E3B36}
 /* 2026-12-18 대표: 세차 방법(가이드) 화면 맞춤 — 어두운 화면 로고를 다른 화면(#14302C)과 같게, 용품/세차 방법 탭 아래 캡슐 간격을 용품 고르기와 같게 */
-html[data-theme=dark] body .top .bm{background:#14302C;color:#6FDCCD}
+html[data-theme=dark] body .brand .bm{background:#14302C;color:#6FDCCD}   /* 12/19 홈(.bar 머리)도 포함 */
 .goods-seg+.chips{margin-top:2px}
+/* 2026-12-19 대표: 로고 옆 '빡세' 글자 높이를 홈과 같게. 홈은 '빡세' 두 글자만 든 글꼴 파일을 받아 글자가 로고 가운데에 오고,
+   다른 화면은 전체 글꼴이라 같은 크기라도 0.15em(약 2.5px) 위로 떠 있었음 → 다른 화면만 그만큼 내림 (홈은 .bar 머리라 이 규칙에 안 걸림) */
+.logo-text,.top .brand>span:last-child{position:relative;top:.15em}
