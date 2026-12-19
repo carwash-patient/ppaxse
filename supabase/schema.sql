@@ -3963,3 +3963,806 @@ commit;
 
 -- 확인용 (읽기만 함):
 --   select count(*) filter (where check_count > 0) as 확인있음, count(*) as 전체 from public.places where status = 'approved';
+
+
+-- ===== 2026-12-07: 협찬사 쇼핑몰로 보낸 클릭 세기 (migrate_2026-12-07.sql) =====
+-- 2026-12-07 협찬사(위더스) 쇼핑몰로 보낸 클릭 세기 (대표 승인 2026-12-07)
+--  · 자리(place)·제품(product)마다 '보였다(see)'와 '눌렀다(go)'를 기기(임의 번호)·하루 단위로 1줄, 누른 횟수는 hits
+--  · 이름·이메일 등 개인정보 없음. 기존 방문 세기와 같은 기기 임의 번호(ppxVisitor)만 씀
+--  · 운영자 화면에서 기간 전체로 중복을 빼고 셈 (admin_out_stats)
+--  · 400일 지난 기록은 기존 정리 작업과 같은 기준으로 지움
+
+create table if not exists public.ppx_out_clicks (
+  day      date not null,
+  place    text not null check (place ~ '^[a-z0-9-]{1,30}$'),
+  product  text not null check (product ~ '^[a-z0-9-]{1,30}$'),
+  kind     text not null check (kind in ('see','go')),
+  visitor  uuid not null,
+  hits     int  not null default 1,
+  first_at timestamptz not null default now(),
+  last_at  timestamptz not null default now(),
+  primary key (day, place, product, kind, visitor)
+);
+create index if not exists ppx_out_clicks_day_idx on public.ppx_out_clicks (day);
+alter table public.ppx_out_clicks enable row level security;
+revoke all on public.ppx_out_clicks from anon, authenticated;
+
+create or replace function public.ppx_track_out(v uuid, pl text, pr text, k text)
+returns void
+language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if v is null or pl is null or pr is null or k is null then return; end if;
+  if pl !~ '^[a-z0-9-]{1,30}$' or pr !~ '^[a-z0-9-]{1,30}$' or k not in ('see','go') then return; end if;
+  -- 하루 새 줄 5000개까지 (장난 방지). 이미 있는 줄의 횟수 올리기는 계속 됨
+  if not exists (select 1 from public.ppx_out_clicks o where o.day = d and o.place = pl and o.product = pr and o.kind = k and o.visitor = v)
+     and (select count(*) from public.ppx_out_clicks o where o.day = d) >= 5000 then
+    return;
+  end if;
+  insert into public.ppx_out_clicks as o (day, place, product, kind, visitor) values (d, pl, pr, k, v)
+  on conflict (day, place, product, kind, visitor) do update
+    set hits = least(o.hits + 1, 200), last_at = now();
+end $$;
+revoke all on function public.ppx_track_out(uuid, text, text, text) from public, anon, authenticated;
+grant execute on function public.ppx_track_out(uuid, text, text, text) to anon, authenticated;
+
+-- 운영자용: 기간(시작~끝, 한국 날짜) 안에서 자리×제품별 본 기기·누른 기기·총 클릭 (기간 전체로 중복 제거)
+create or replace function public.admin_out_stats(d_from date default null, d_to date default null)
+returns json language plpgsql stable security definer set search_path = pg_catalog, public, pg_temp as $$
+declare
+  t date := (now() at time zone 'Asia/Seoul')::date;
+  a date := coalesce(d_from, t - 29);
+  b date := coalesce(d_to, t);
+begin
+  if not public.is_admin() then raise exception '운영자만 할 수 있어요'; end if;
+  return json_build_object(
+    'from', a, 'to', b,
+    'total_go', coalesce((select sum(hits) from public.ppx_out_clicks where day between a and b and kind = 'go'), 0),
+    'total_go_visitors', (select count(distinct visitor) from public.ppx_out_clicks where day between a and b and kind = 'go'),
+    'total_see_visitors', (select count(distinct visitor) from public.ppx_out_clicks where day between a and b and kind = 'see'),
+    'rows', coalesce((
+      select json_agg(x order by x.go_hits desc, x.see_visitors desc) from (
+        select place, product,
+               count(distinct visitor) filter (where kind = 'see') as see_visitors,
+               count(distinct visitor) filter (where kind = 'go')  as go_visitors,
+               coalesce(sum(hits) filter (where kind = 'go'), 0)   as go_hits,
+               -- 본 기록이 있고 누르기도 한 기기 (카드 대비 클릭률 계산용)
+               (select count(*) from (
+                  select visitor from public.ppx_out_clicks i
+                   where i.day between a and b and i.place = o.place and i.product = o.product
+                   group by visitor having bool_or(kind = 'see') and bool_or(kind = 'go')) z) as both_visitors
+          from public.ppx_out_clicks o
+         where day between a and b
+         group by place, product) x), '[]'::json),
+    'by_product', coalesce((
+      select json_agg(y order by y.go_hits desc) from (
+        select product, count(distinct visitor) filter (where kind = 'go') as go_visitors,
+               coalesce(sum(hits) filter (where kind = 'go'), 0) as go_hits
+          from public.ppx_out_clicks where day between a and b group by product) y), '[]'::json)
+  );
+end $$;
+revoke all on function public.admin_out_stats(date, date) from public, anon;
+grant execute on function public.admin_out_stats(date, date) to authenticated;
+
+-- 400일 지난 기록 정리 (한국 새벽 4:20)
+select cron.schedule('ppx-out-cleanup', '20 19 * * *', $job$
+  delete from public.ppx_out_clicks where day < (now() at time zone 'Asia/Seoul')::date - 400;
+$job$);
+
+
+-- ===== 2026-12-08: 이용 흐름 기록(지도·가이드 검색·앱 구분)과 하루 상한 올림 (migrate_2026-12-08_flow.sql) =====
+-- 2026-12-08 (Claude) 이용 흐름 기록 A안 — 대표 승인
+--  · 방문 화면 종류 추가: goods(세차용품) · events(이벤트·체험단) · community · twa(Play 앱으로 연 방문) · entry(경품 응모한 기기)
+--    twa·entry 는 '본 화면'이 아니라 표시 줄이라 본 횟수에는 넣지 않음
+--  · 지도: 세차장 상세 열기(detail) · 네이버 길찾기 누름(route) → ppx_map_clicks
+--  · 가이드 검색: 검색함(search) · 결과 0건(zero) · 결과에서 글 엶(open) → ppx_guide_search (검색어 원문은 받지 않음)
+--  · 하루 기록 상한 올림 (출시 홍보로 몰리는 날 대비)
+--  · 운영자 화면 '이용 흐름' 표: admin_flow_stats
+
+-- 1) 방문 기록: 화면 종류 추가 + 상한 2,000 → 20,000
+create or replace function public.ppx_track(v uuid, p text, r text default null)
+returns void language plpgsql security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if v is null then return; end if;
+  if p is null or p not in ('home','map','review','login','join','mypage','app','goods','events','community','twa','entry') then p := 'other'; end if;
+  if not exists (select 1 from public.ppx_visits where day = d and visitor = v and page = p)
+     and (select count(*) from public.ppx_visits where day = d) >= 20000 then
+    return;
+  end if;
+  insert into public.ppx_visits (day, visitor, page) values (d, v, p)
+  on conflict (day, visitor, page) do update
+    set hits = least(public.ppx_visits.hits + 1, 200), last_at = now();
+  if r is not null and lower(r) ~ '^[a-z0-9_-]{1,30}$'
+     and (select count(*) from public.ppx_visitor_ref where first_at > now() - interval '1 day') < 5000 then
+    insert into public.ppx_visitor_ref (visitor, ref) values (v, lower(r)) on conflict (visitor) do nothing;
+  end if;
+end $$;
+
+create or replace function public.ppx_track_page(v uuid, pth text, s text default null, t text default null)
+returns void language plpgsql security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if v is null or pth is null or pth !~ '^/(guide|wash)/' or char_length(pth) > 200 then return; end if;
+  if s is null or s not in ('google','naver','daum','bing','ppaxse','direct','other') then s := 'other'; end if;
+  if exists (select 1 from public.ppx_page_views where day = d and path = pth and visitor = v)
+     or (select count(*) from public.ppx_page_views where day = d) < 20000 then
+    insert into public.ppx_page_views (day, path, visitor, src) values (d, pth, v, s)
+    on conflict (day, path, visitor) do update
+      set hits = least(public.ppx_page_views.hits + 1, 200), last_at = now();
+  end if;
+  if exists (select 1 from public.ppx_visits where day = d and visitor = v and page = 'seo')
+     or (select count(*) from public.ppx_visits where day = d) < 20000 then
+    insert into public.ppx_visits (day, visitor, page) values (d, v, 'seo')
+    on conflict (day, visitor, page) do update
+      set hits = least(public.ppx_visits.hits + 1, 200), last_at = now();
+  end if;
+  if s in ('google','naver','daum','bing')
+     and (select count(*) from public.ppx_visitor_ref where first_at > now() - interval '1 day') < 5000 then
+    insert into public.ppx_visitor_ref (visitor, ref) values (v, s) on conflict (visitor) do nothing;
+  end if;
+end $$;
+
+create or replace function public.ppx_track_click(v uuid, pth text, b text)
+returns void language plpgsql security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if v is null or pth is null or pth !~ '^/(guide|wash)/' or char_length(pth) > 200 then return; end if;
+  if b is null or b not in ('cta_map','cta_review','card_map','card_review') then return; end if;
+  if not exists (select 1 from public.ppx_page_clicks where day = d and path = pth and visitor = v and btn = b)
+     and (select count(*) from public.ppx_page_clicks where day = d) >= 5000 then
+    return;
+  end if;
+  insert into public.ppx_page_clicks (day, path, visitor, btn) values (d, pth, v, b)
+  on conflict (day, path, visitor, btn) do update
+    set hits = least(public.ppx_page_clicks.hits + 1, 200), last_at = now();
+end $$;
+
+create or replace function public.ppx_track_out(v uuid, pl text, pr text, k text)
+returns void language plpgsql security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if v is null or pl is null or pr is null or k is null then return; end if;
+  if pl !~ '^[a-z0-9-]{1,30}$' or pr !~ '^[a-z0-9-]{1,30}$' or k not in ('see','go') then return; end if;
+  if not exists (select 1 from public.ppx_out_clicks o where o.day = d and o.place = pl and o.product = pr and o.kind = k and o.visitor = v)
+     and (select count(*) from public.ppx_out_clicks o where o.day = d) >= 20000 then
+    return;
+  end if;
+  insert into public.ppx_out_clicks as o (day, place, product, kind, visitor) values (d, pl, pr, k, v)
+  on conflict (day, place, product, kind, visitor) do update
+    set hits = least(o.hits + 1, 200), last_at = now();
+end $$;
+
+-- 2) 지도: 상세 열기·길찾기
+create table if not exists public.ppx_map_clicks (
+  day date not null,
+  place_id bigint not null,
+  kind text not null check (kind in ('detail','route')),
+  visitor uuid not null,
+  hits int not null default 1,
+  first_at timestamptz not null default now(),
+  last_at timestamptz not null default now(),
+  primary key (day, place_id, kind, visitor)
+);
+alter table public.ppx_map_clicks enable row level security;
+revoke all on public.ppx_map_clicks from anon, authenticated;
+
+create or replace function public.ppx_track_map(v uuid, pid bigint, k text)
+returns void language plpgsql security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if v is null or pid is null or k is null or k not in ('detail','route') then return; end if;
+  if not exists (select 1 from public.places where id = pid) then return; end if;
+  if not exists (select 1 from public.ppx_map_clicks m where m.day = d and m.place_id = pid and m.kind = k and m.visitor = v)
+     and (select count(*) from public.ppx_map_clicks m where m.day = d) >= 20000 then
+    return;
+  end if;
+  insert into public.ppx_map_clicks as m (day, place_id, kind, visitor) values (d, pid, k, v)
+  on conflict (day, place_id, kind, visitor) do update
+    set hits = least(m.hits + 1, 200), last_at = now();
+end $$;
+
+-- 3) 가이드 검색 (검색어 원문 없음)
+create table if not exists public.ppx_guide_search (
+  day date not null,
+  visitor uuid not null,
+  kind text not null check (kind in ('search','zero','open')),
+  hits int not null default 1,
+  first_at timestamptz not null default now(),
+  last_at timestamptz not null default now(),
+  primary key (day, visitor, kind)
+);
+alter table public.ppx_guide_search enable row level security;
+revoke all on public.ppx_guide_search from anon, authenticated;
+
+create or replace function public.ppx_track_search(v uuid, k text)
+returns void language plpgsql security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if v is null or k is null or k not in ('search','zero','open') then return; end if;
+  if not exists (select 1 from public.ppx_guide_search s where s.day = d and s.visitor = v and s.kind = k)
+     and (select count(*) from public.ppx_guide_search s where s.day = d) >= 20000 then
+    return;
+  end if;
+  insert into public.ppx_guide_search as s (day, visitor, kind) values (d, v, k)
+  on conflict (day, visitor, kind) do update
+    set hits = least(s.hits + 1, 500), last_at = now();
+end $$;
+
+revoke all on function public.ppx_track_map(uuid, bigint, text) from public;
+revoke all on function public.ppx_track_search(uuid, text) from public;
+grant execute on function public.ppx_track_map(uuid, bigint, text) to anon, authenticated;
+grant execute on function public.ppx_track_search(uuid, text) to anon, authenticated;
+
+-- 4) 운영자 방문 통계: twa·entry 는 본 횟수에서 빼고 따로 셈
+create or replace function public.admin_visit_stats(days integer default 14)
+returns json language plpgsql stable security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare
+  today date := (now() at time zone 'Asia/Seoul')::date;
+  n int := greatest(1, least(coalesce(days, 14), 90));
+begin
+  if not public.is_admin() then raise exception '운영자만 할 수 있어요'; end if;
+  return json_build_object(
+    'today', today,
+    'days', coalesce((
+      select json_agg(x order by x.day desc) from (
+        select g.day::date as day,
+               count(distinct v.visitor) as visitors,
+               coalesce(sum(v.hits) filter (where v.page not in ('app','twa','entry')), 0) as views,
+               count(distinct v.visitor) filter (where f.first_day = g.day::date) as new_visitors,
+               count(distinct v.visitor) filter (where v.page = 'app') as app_visitors,
+               count(distinct v.visitor) filter (where v.page = 'twa') as twa_visitors
+        from generate_series(today - (n - 1), today, interval '1 day') g(day)
+        left join public.ppx_visits v on v.day = g.day::date
+        left join (select visitor, min(day) as first_day from public.ppx_visits group by visitor) f
+               on f.visitor = v.visitor
+        group by g.day
+      ) x), '[]'::json),
+    'uniq7',  (select count(distinct visitor) from public.ppx_visits where day > today - 7),
+    'uniq30', (select count(distinct visitor) from public.ppx_visits where day > today - 30),
+    'total',  (select count(distinct visitor) from public.ppx_visits),
+    'app7',   (select count(distinct visitor) from public.ppx_visits where page = 'app' and day > today - 7),
+    'app_total', (select count(distinct visitor) from public.ppx_visits where page = 'app'),
+    'twa7',   (select count(distinct visitor) from public.ppx_visits where page = 'twa' and day > today - 7),
+    'twa_total', (select count(distinct visitor) from public.ppx_visits where page = 'twa'),
+    'pages_today', coalesce((
+      select json_agg(y order by y.visitors desc) from (
+        select page, count(*) as visitors, sum(hits) as views
+        from public.ppx_visits where day = today group by page
+      ) y), '[]'::json)
+  );
+end $$;
+
+-- 5) 운영자 '이용 흐름' 표 (기간: 최근 days일, 한국 날짜)
+create or replace function public.admin_flow_stats(days integer default 30)
+returns json language plpgsql stable security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare
+  t date := (now() at time zone 'Asia/Seoul')::date;
+  n int := greatest(1, least(coalesce(days, 30), 400));
+  a date := t - (n - 1);
+begin
+  if not public.is_admin() then raise exception '운영자만 할 수 있어요'; end if;
+  return json_build_object(
+    'from', a, 'to', t,
+    -- 지도
+    'map_detail_visitors', (select count(distinct visitor) from public.ppx_map_clicks where day >= a and kind = 'detail'),
+    'map_detail_hits', coalesce((select sum(hits) from public.ppx_map_clicks where day >= a and kind = 'detail'), 0),
+    'map_route_visitors', (select count(distinct visitor) from public.ppx_map_clicks where day >= a and kind = 'route'),
+    'map_route_hits', coalesce((select sum(hits) from public.ppx_map_clicks where day >= a and kind = 'route'), 0),
+    'map_visitors', (select count(distinct visitor) from public.ppx_visits where day >= a and page = 'map'),
+    'route_top', coalesce((
+      select json_agg(r order by r.route_visitors desc, r.detail_visitors desc) from (
+        select m.place_id, p.name,
+               count(distinct m.visitor) filter (where m.kind = 'route') as route_visitors,
+               count(distinct m.visitor) filter (where m.kind = 'detail') as detail_visitors
+          from public.ppx_map_clicks m join public.places p on p.id = m.place_id
+         where m.day >= a group by m.place_id, p.name
+         order by 3 desc, 4 desc limit 10) r), '[]'::json),
+    -- 가이드 검색
+    'search_visitors', (select count(distinct visitor) from public.ppx_guide_search where day >= a and kind = 'search'),
+    'search_hits', coalesce((select sum(hits) from public.ppx_guide_search where day >= a and kind = 'search'), 0),
+    'zero_hits', coalesce((select sum(hits) from public.ppx_guide_search where day >= a and kind = 'zero'), 0),
+    'open_visitors', (select count(distinct visitor) from public.ppx_guide_search where day >= a and kind = 'open'),
+    'open_hits', coalesce((select sum(hits) from public.ppx_guide_search where day >= a and kind = 'open'), 0),
+    -- 응모 기기 vs 핵심 이용 기기 (지도·가이드/지역·세차용품 화면)
+    'entry_visitors', (select count(distinct visitor) from public.ppx_visits where day >= a and page = 'entry'),
+    'use_visitors', (select count(distinct visitor) from public.ppx_visits where day >= a and page in ('map','seo','goods')),
+    'both_visitors', (select count(*) from (
+        select visitor from public.ppx_visits where day >= a
+         group by visitor having bool_or(page = 'entry') and bool_or(page in ('map','seo','goods'))) z),
+    -- 7일 재방문: 첫 방문 뒤 7일이 지난 기기 중 1~7일 안에 다시 온 기기
+    'cohort', (select count(*) from (select visitor, min(day) f from public.ppx_visits group by visitor) c
+                where c.f >= a and c.f <= t - 7),
+    'cohort_back7', (select count(*) from (select visitor, min(day) f from public.ppx_visits group by visitor) c
+                where c.f >= a and c.f <= t - 7
+                  and exists (select 1 from public.ppx_visits v where v.visitor = c.visitor and v.day between c.f + 1 and c.f + 7))
+  );
+end $$;
+revoke all on function public.admin_flow_stats(integer) from public, anon;
+grant execute on function public.admin_flow_stats(integer) to authenticated;
+
+-- 6) 400일 지나면 지움 (다른 기록과 같은 기준)
+select cron.schedule('ppx-flow-cleanup', '25 19 * * *', $c$
+  delete from public.ppx_map_clicks   where day < (now() at time zone 'Asia/Seoul')::date - 400;
+  delete from public.ppx_guide_search where day < (now() at time zone 'Asia/Seoul')::date - 400;
+$c$);
+
+-- 7) ppx_visits 화면 이름 허용 목록도 넓힘 (시험에서 발견)
+alter table public.ppx_visits drop constraint ppx_visits_page_check;
+alter table public.ppx_visits add constraint ppx_visits_page_check check (page = any (array['home','map','review','login','join','mypage','other','app','seo','goods','events','community','twa','entry']));
+
+
+-- ===== 2026-12-14: 매일 방문자 분석 함수와 화면 개선용 히트맵 (migrate_2026-12-14_stats.sql) =====
+-- 2026-12-14 (Claude) 매일 방문자 분석 + 화면 개선용 히트맵 — 대표 승인 뒤 운영 DB에 적용
+--  1) ppx_report_daily(tok, p_day): 대표 PC의 자동 분석 프로그램만 쓰는 '센 숫자' 묶음. 열쇠(tok)의 지문(sha256)이 맞을 때만 돌려줌
+--     개인 구분 번호·이메일·글 내용은 돌려주지 않음 (세차장 이름만)
+--  2) ppx_heat: 누른 곳(칸 번호)·누른 것 종류·내려본 정도를 하루·화면별로 '센 숫자'만 저장. 기기 구분 번호 없음
+--  3) ppx_heat_week(tok, p_day): 주간 히트맵 보고용 (같은 열쇠)
+
+create table if not exists public.ppx_report_keys (
+  name text primary key,
+  hash text not null,                 -- 열쇠의 sha256 지문 (열쇠 자체는 저장하지 않음)
+  created_at timestamptz not null default now()
+);
+alter table public.ppx_report_keys enable row level security;
+revoke all on public.ppx_report_keys from anon, authenticated;
+
+create or replace function public.ppx_report_ok(tok text) returns boolean
+language sql stable security definer set search_path = pg_catalog, public, extensions, pg_temp as $$
+  select tok is not null and char_length(tok) between 32 and 200
+     and exists (select 1 from public.ppx_report_keys k where k.hash = encode(extensions.digest(tok, 'sha256'), 'hex'));
+$$;
+revoke all on function public.ppx_report_ok(text) from public, anon, authenticated;
+
+create or replace function public.ppx_report_daily(tok text, p_day date) returns json
+language plpgsql stable security definer set search_path = pg_catalog, public, pg_temp as $$
+declare res json;
+begin
+  if not public.ppx_report_ok(tok) then raise exception 'not allowed'; end if;
+  if p_day is null or p_day > (now() at time zone 'Asia/Seoul')::date or p_day < date '2026-10-01' then raise exception 'bad day'; end if;
+with dd as (select p_day as d),
+days as (select (select d from dd) - g as day from generate_series(0, 27) g),
+vis as (select v.day, v.page, v.visitor, v.hits from public.ppx_visits v, dd where v.day between dd.d - 27 and dd.d),
+daily as (
+  select x.day,
+    (select count(distinct visitor) from vis where vis.day = x.day and page not in ('twa','entry')) as visitors,
+    (select coalesce(json_object_agg(page, json_build_object('v', n, 'h', h)), '{}'::json)
+       from (select page, count(*) n, sum(hits) h from vis where vis.day = x.day group by page) p) as pages,
+    -- 하루에 화면 하나만 본 사람 (둘러보지 않고 나간 사람의 근사치)
+    (select count(*) from (select visitor from vis where vis.day = x.day and page not in ('twa','entry','seo') group by visitor having count(*) = 1 and sum(hits) = 1) s) as one_view,
+    -- 다시 온 사람: 그 전 7일 안에 왔던 사람
+    (select count(distinct a.visitor) from vis a where a.day = x.day and a.page not in ('twa','entry')
+       and exists (select 1 from vis b where b.visitor = a.visitor and b.day between x.day - 7 and x.day - 1)) as returning,
+    (select count(distinct r.visitor) from public.ppx_visitor_ref r where (r.first_at at time zone 'Asia/Seoul')::date = x.day) as new_ref,
+    (select coalesce(json_object_agg(ref, n), '{}'::json) from (select ref, count(*) n from public.ppx_visitor_ref r
+       where (r.first_at at time zone 'Asia/Seoul')::date = x.day group by ref) q) as refs,
+    (select coalesce(json_object_agg(kind, n), '{}'::json) from (select kind, count(distinct visitor) n from public.ppx_map_clicks m where m.day = x.day group by kind) q) as map,
+    (select coalesce(json_object_agg(kind, n), '{}'::json) from (select kind, count(distinct visitor) n from public.ppx_guide_search s where s.day = x.day group by kind) q) as gsearch,
+    (select coalesce(json_object_agg(btn, n), '{}'::json) from (select btn, count(distinct visitor) n from public.ppx_page_clicks c where c.day = x.day group by btn) q) as gclick,
+    (select coalesce(json_object_agg(kind, n), '{}'::json) from (select kind, count(distinct visitor) n from public.ppx_out_clicks o where o.day = x.day group by kind) q) as outc,
+    (select coalesce(json_object_agg(kind, n), '{}'::json) from (select kind, count(distinct visitor) n from public.ppx_trial_stats t where t.day = x.day group by kind) q) as trial,
+    (select count(*) from public.place_comments c where (c.created_at at time zone 'Asia/Seoul')::date = x.day and not c.hidden) as comments,
+    (select count(*) from public.event_tickets t where t.day = x.day) as tickets,
+    (select count(*) from public.profiles p where (p.created_at at time zone 'Asia/Seoul')::date = x.day) as joins
+  from days x
+),
+seo as (
+  select path,
+    count(distinct visitor) filter (where day = (select d from dd)) as v_d,
+    count(distinct visitor) filter (where day between (select d from dd) - 7 and (select d from dd) - 1) as v_prev7,
+    count(distinct visitor) filter (where day between (select d from dd) - 6 and (select d from dd)) as v_7
+  from public.ppx_page_views where day between (select d from dd) - 13 and (select d from dd) group by path
+),
+seo_src as (select src, count(distinct visitor) n from public.ppx_page_views where day = (select d from dd) group by src),
+topmap as (select p.name, p.region, count(distinct m.visitor) n from public.ppx_map_clicks m join public.places p on p.id = m.place_id
+  where m.day between (select d from dd) - 6 and (select d from dd) and m.kind = 'detail' group by p.name, p.region order by n desc limit 5)
+select json_build_object(
+  'day', p_day,
+  'daily', (select json_agg(daily order by day) from daily),
+  'seo', (select coalesce(json_agg(seo order by v_7 desc, v_d desc), '[]'::json) from (select * from seo where v_7 > 0 or v_prev7 > 0 order by v_7 desc limit 40) seo),
+  'seo_src', (select coalesce(json_object_agg(src, n), '{}'::json) from seo_src),
+  'topmap', (select coalesce(json_agg(topmap), '[]'::json) from topmap)
+) into res;
+  return res;
+end $$;
+revoke all on function public.ppx_report_daily(text, date) from public;
+grant execute on function public.ppx_report_daily(text, date) to anon, authenticated;
+
+-- 히트맵: 칸별로 센 숫자만
+create table if not exists public.ppx_heat (
+  day   date not null,
+  page  text not null check (page ~ '^(test_)?(home|map|events|guide)$'),
+  dev   text not null check (dev in ('m','p')),
+  kind  text not null check (kind in ('click','depth','view')),
+  x     smallint not null default -1,     -- 가로 칸 0~19 (click), 그 밖엔 -1
+  y     smallint not null default -1,     -- 세로 칸 0~399 (60px), depth 는 0~10 (10% 단위)
+  target text not null default '',        -- 누른 것 종류(태그.id 또는 첫 class) / 'dead' = 헛누름
+  n     int not null default 1,
+  primary key (day, page, dev, kind, x, y, target)
+);
+alter table public.ppx_heat enable row level security;
+revoke all on public.ppx_heat from anon, authenticated;
+
+create or replace function public.ppx_heat_add(pg text, dv text, dp int, cl json) returns void
+language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date; c json; i int := 0; tg text;
+begin
+  if pg is null or pg !~ '^(test_)?(home|map|events|guide)$' or dv not in ('m','p') then return; end if;
+  -- 하루 상한: 화면 보기 5만 번까지만 받음 (몰리거나 장난으로 보낼 때 대비)
+  if (select coalesce(sum(n), 0) from public.ppx_heat where day = d and kind = 'view') >= 50000 then return; end if;
+  insert into public.ppx_heat as h (day, page, dev, kind) values (d, pg, dv, 'view')
+    on conflict (day, page, dev, kind, x, y, target) do update set n = h.n + 1;
+  if dp between 0 and 10 then
+    insert into public.ppx_heat as h (day, page, dev, kind, y) values (d, pg, dv, 'depth', dp)
+      on conflict (day, page, dev, kind, x, y, target) do update set n = h.n + 1;
+  end if;
+  if cl is null or json_typeof(cl) <> 'array' then return; end if;
+  for c in select * from json_array_elements(cl) loop
+    i := i + 1; exit when i > 40;
+    begin
+      tg := coalesce(c->>2, '');
+      if tg !~ '^[a-z0-9]{1,10}(\.[A-Za-z0-9_-]{1,24})?$' then tg := 'other'; end if;
+      if (c->>0)::int between 0 and 19 and (c->>1)::int between 0 and 399 then
+        insert into public.ppx_heat as h (day, page, dev, kind, x, y, target) values (d, pg, dv, 'click', (c->>0)::int, (c->>1)::int, tg)
+          on conflict (day, page, dev, kind, x, y, target) do update set n = h.n + 1;
+      end if;
+    exception when others then null;
+    end;
+  end loop;
+end $$;
+revoke all on function public.ppx_heat_add(text, text, int, json) from public;
+grant execute on function public.ppx_heat_add(text, text, int, json) to anon, authenticated;
+
+create or replace function public.ppx_heat_week(tok text, p_day date) returns json
+language plpgsql stable security definer set search_path = pg_catalog, public, pg_temp as $$
+declare res json;
+begin
+  if not public.ppx_report_ok(tok) then raise exception 'not allowed'; end if;
+  select coalesce(json_agg(h), '[]'::json) into res from (
+    select page, dev, kind, x, y, target, sum(n) n from public.ppx_heat
+    where day between p_day - 6 and p_day and page !~ '^test_' group by page, dev, kind, x, y, target) h;
+  return res;
+end $$;
+revoke all on function public.ppx_heat_week(text, date) from public;
+grant execute on function public.ppx_heat_week(text, date) to anon, authenticated;
+
+
+-- ===== 2026-12-14: 이용 행동 기록 (migrate_2026-12-14_act.sql) =====
+-- 이용 행동 기록 (2026-12-14 Claude, 대표 요청: "무엇을 클릭했는지 다 알아야")
+-- 기기(임의 번호)·날짜(한국시간)·화면·행동·대상별로 센 숫자만. 입력한 글자·검색어·개인정보는 받지 않음
+-- 행동(ev): click 누름 / view 화면 안 탭·목록 전환 / search 검색(대상=검색칸:결과수 구간) / zero 결과 0건
+--           filter 필터 / tel 전화 / out 바깥 사이트로 이동(대상=도메인) / env 기기 종류(한 화면 1번)
+create table if not exists public.ppx_act (
+  day date not null,
+  visitor uuid not null,
+  page text not null,
+  ev text not null,
+  target text not null,
+  hits integer not null default 1,
+  first_at timestamptz not null default now(),
+  last_at timestamptz not null default now(),
+  primary key (day, visitor, page, ev, target)
+);
+alter table public.ppx_act enable row level security;
+revoke all on public.ppx_act from anon, authenticated;
+create index if not exists ppx_act_day_ev on public.ppx_act (day, ev);
+
+-- 한 번에 여러 개(최대 60개)를 받음: items = [[ev, target, n], ...]
+create or replace function public.ppx_act_add(v uuid, pg text, items jsonb)
+returns void
+language plpgsql
+security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare
+  d date := (now() at time zone 'Asia/Seoul')::date;
+  it jsonb; e text; t text; n int; k int := 0;
+begin
+  if v is null or pg is null or items is null or jsonb_typeof(items) <> 'array' then return; end if;
+  if pg !~ '^[a-z0-9_:-]{1,60}$' then return; end if;
+  -- 1년 지난 기록은 지움 (개인정보처리방침: 1년 보관). 부를 때 가끔(약 1/500)만 실행
+  if random() < 0.002 then delete from public.ppx_act where day < d - 366; end if;
+  -- 하루 전체 50만 줄, 한 기기 하루 400줄까지 (넘으면 새 줄은 버리고 있던 줄의 숫자만 올림)
+  for it in select * from jsonb_array_elements(items) limit 60 loop
+    if jsonb_typeof(it) <> 'array' then continue; end if;
+    e := it->>0; t := lower(coalesce(it->>1, ''));
+    n := case when coalesce(it->>2, '') ~ '^[0-9]{1,3}$' then least(greatest((it->>2)::int, 1), 50) else 1 end;
+    if e is null or e not in ('click','view','search','zero','filter','tel','out','env') then continue; end if;
+    if t !~ '^[a-z0-9가-힣_:./#=+ -]{1,60}$' then t := 'other'; end if;
+    if not exists (select 1 from public.ppx_act a where a.day = d and a.visitor = v and a.page = pg and a.ev = e and a.target = t) then
+      if (select count(*) from public.ppx_act a where a.day = d and a.visitor = v) >= 400 then continue; end if;
+      if (select count(*) from public.ppx_act a where a.day = d) >= 500000 then return; end if;
+    end if;
+    insert into public.ppx_act as a (day, visitor, page, ev, target, hits) values (d, v, pg, e, t, n)
+    on conflict (day, visitor, page, ev, target) do update
+      set hits = least(a.hits + excluded.hits, 1000), last_at = now();
+    k := k + 1;
+  end loop;
+end $$;
+revoke all on function public.ppx_act_add(uuid, text, jsonb) from public;
+grant execute on function public.ppx_act_add(uuid, text, jsonb) to anon, authenticated;
+
+
+-- ===== 2026-12-14: 마케팅 주간 집계 함수 (migrate_2026-12-14_mkt_report.sql) =====
+-- 마케팅 주간 집계 함수 (2026-12-14 Claude, 대표 승인 "매주 자동으로 만들게 집계 함수도 넣어줘")
+-- ppx_report_mkt(tok, p_from, p_to): 기간의 '센 숫자'만 JSON으로 돌려줌. 기기·회원 원본 번호, 검색어, 주소, 연락처는 돌려주지 않음.
+-- 열쇠(tok)는 ppx_report_daily 와 같은 보고용 열쇠(ppx_report_ok). 날짜는 모두 한국 날짜.
+create or replace function public.ppx_report_mkt(tok text, p_from date, p_to date)
+returns json
+language plpgsql
+stable security definer
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+declare res json; today date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if not public.ppx_report_ok(tok) then raise exception 'not allowed'; end if;
+  if p_from is null or p_to is null or p_from > p_to or p_from < date '2026-10-01' or p_to > today or p_to - p_from > 400 then
+    raise exception 'bad range';
+  end if;
+with
+allv as (select * from public.ppx_visits where day <= p_to),
+fv as (select visitor, min(day) fday from allv group by visitor),
+fpage as (select distinct on (visitor) visitor, page from allv where page not in ('twa','entry') order by visitor, first_at),
+heavy as (select day, visitor from allv group by day, visitor having max(hits) >= 200),
+dv as (
+  select v.day, v.visitor,
+    count(*) np, sum(v.hits) h,
+    bool_or(v.page not in ('twa','entry')) is_real,
+    count(*) filter (where v.page not in ('twa','entry','seo')) np2,
+    coalesce(sum(v.hits) filter (where v.page not in ('twa','entry','seo')), 0) h2,
+    bool_and(v.page = 'map') maponly,
+    bool_or(v.page = 'twa') app,
+    min(v.first_at) fa
+  from allv v group by v.day, v.visitor),
+dvx as (select dv.*, (h.visitor is not null) is_heavy from dv left join heavy h using (day, visitor)),
+-- 핵심 기능: 지도에서 세차장 상세 열기 또는 가이드 글 본문 보기 (12/14 이후는 용품 상세 click 도 포함)
+core as (select * from (
+  select day, visitor from public.ppx_map_clicks where kind = 'detail'
+  union select day, visitor from public.ppx_page_views where path like '/guide/%' and path <> '/guide/'
+  union select day, visitor from public.ppx_act where page = 'goods' and ev = 'click' and target like '%goods-detail%') c0 where day <= p_to),
+days as (select d::date as day from generate_series(p_from, p_to, interval '1 day') d),
+daily as (
+  select x.day,
+    (select count(*) from dvx where dvx.day = x.day) v_all,
+    (select count(*) from dvx where dvx.day = x.day and is_real) v,
+    (select count(*) from dvx where dvx.day = x.day and is_real and not is_heavy) v_ex,
+    (select count(*) from dvx where dvx.day = x.day and is_heavy) heavy,
+    (select count(*) from dvx join fv using (visitor) where dvx.day = x.day and is_real and fv.fday = x.day) new_dev,
+    (select count(*) from dvx join fv using (visitor) where dvx.day = x.day and is_real and fv.fday < x.day) ret_ever,
+    (select count(*) from dvx where dvx.day = x.day and is_real and exists (select 1 from allv b where b.visitor = dvx.visitor and b.day between x.day - 7 and x.day - 1)) ret7,
+    (select count(*) from dvx where dvx.day = x.day and np = 1 and h = 1) single_any,
+    (select count(*) from dvx where dvx.day = x.day and np2 = 1 and h2 = 1) single_screen,
+    (select count(*) from dvx where dvx.day = x.day and np = 1 and h = 1 and maponly) map_single,
+    (select count(*) from dvx where dvx.day = x.day and app) app_dev,
+    (select coalesce(json_object_agg(hr, n), '{}'::json) from (select extract(hour from fa at time zone 'Asia/Seoul')::int hr, count(*) n from dvx where dvx.day = x.day and is_real group by 1) q) by_hour,
+    (select coalesce(json_object_agg(hr, n), '{}'::json) from (select extract(hour from fa at time zone 'Asia/Seoul')::int hr, count(*) n from dvx where dvx.day = x.day and np = 1 and h = 1 and maponly group by 1) q) map_single_by_hour,
+    (select coalesce(json_object_agg(page, json_build_object('v', n, 'h', hh)), '{}'::json) from (select page, count(*) n, sum(hits) hh from allv where allv.day = x.day group by page) q) pages,
+    (select coalesce(json_object_agg(ref, n), '{}'::json) from (select ref, count(*) n from public.ppx_visitor_ref r where (r.first_at at time zone 'Asia/Seoul')::date = x.day group by ref) q) ref_new,
+    (select coalesce(json_object_agg(kind, json_build_object('v', n, 'h', hh)), '{}'::json) from (select kind, count(distinct visitor) n, sum(hits) hh from public.ppx_map_clicks m where m.day = x.day group by kind) q) map,
+    (select count(distinct m.visitor) from public.ppx_map_clicks m where m.day = x.day and m.kind = 'detail' and exists (select 1 from allv b where b.visitor = m.visitor and b.day = x.day and b.page = 'map')) detail_with_mapvisit,
+    (select count(distinct m.visitor) from public.ppx_map_clicks m where m.day = x.day and m.kind = 'route' and exists (select 1 from public.ppx_map_clicks k where k.visitor = m.visitor and k.day = x.day and k.kind = 'detail')) route_after_detail,
+    (select count(distinct m.visitor) from public.ppx_map_clicks m where m.day = x.day and m.kind = 'route' and exists (select 1 from public.ppx_map_clicks k where k.visitor = m.visitor and k.day = x.day and k.kind = 'detail' and k.place_id = m.place_id)) route_same_place,
+    (select coalesce(json_object_agg(kind, n), '{}'::json) from (select kind, count(distinct visitor) n from public.ppx_trial_stats t where t.day = x.day and t.trial_id not like 'deal-%' group by kind) q) trial,
+    (select coalesce(json_object_agg(kind, n), '{}'::json) from (select kind, count(distinct visitor) n from public.ppx_trial_stats t where t.day = x.day and t.trial_id like 'deal-%' group by kind) q) deal,
+    (select coalesce(json_object_agg(kind, json_build_object('v', n, 'h', hh)), '{}'::json) from (select kind, count(distinct visitor) n, sum(hits) hh from public.ppx_out_clicks o where o.day = x.day group by kind) q) outc,
+    (select count(distinct visitor) from public.ppx_page_views p where p.day = x.day and p.path like '/guide/%') guide_dev,
+    (select count(distinct visitor) from public.ppx_page_views p where p.day = x.day and p.path like '/wash/%') wash_dev,
+    (select coalesce(json_object_agg(src, n), '{}'::json) from (select src, count(distinct visitor) n from public.ppx_page_views p where p.day = x.day group by src) q) seo_src,
+    (select coalesce(json_object_agg(k, n), '{}'::json) from (select (case when path like '/wash/%' then 'wash:' else 'guide:' end) || btn k, count(distinct visitor) n from public.ppx_page_clicks c where c.day = x.day group by 1) q) gclick,
+    (select count(distinct visitor) from core where core.day = x.day) core_dev,
+    (select count(*) from public.event_tickets t where t.day = x.day) tickets,
+    (select count(distinct e.user_id) from public.event_entries e where (e.created_at at time zone 'Asia/Seoul')::date = x.day) entrants,
+    (select count(*) from auth.users u where (u.created_at at time zone 'Asia/Seoul')::date = x.day and not coalesce(u.is_anonymous, false) and u.email is not null) joins_email,
+    (select count(*) from public.place_comments c where (c.created_at at time zone 'Asia/Seoul')::date = x.day and not c.hidden) comments,
+    (select coalesce(json_object_agg(ev, n), '{}'::json) from (select ev, count(distinct visitor) n from public.ppx_act a where a.day = x.day and a.page not like 'test%' group by ev) q) act
+  from days x),
+-- 토~금 주
+weeks as (select distinct (day - ((extract(dow from day)::int + 1) % 7)) wk from days),
+wv as (select (day - ((extract(dow from day)::int + 1) % 7)) wk, visitor, day from dvx where is_real),
+weekly as (
+  select w.wk,
+    (select count(distinct visitor) from wv where wv.wk = w.wk) uniq,
+    (select count(distinct visitor) from wv where wv.wk = w.wk and not exists (select 1 from heavy h where h.visitor = wv.visitor and h.day = wv.day)) uniq_ex,
+    (select count(distinct wv.visitor) from wv join fv using (visitor) where wv.wk = w.wk and fv.fday >= w.wk) new_dev,
+    (select count(distinct visitor) from wv where wv.wk = w.wk and exists (select 1 from wv p where p.visitor = wv.visitor and p.wk = w.wk - 7)) ret_prev_week,
+    (select count(*) from (select visitor from wv where wv.wk = w.wk group by visitor having count(distinct day) >= 2) q) active2,
+    (select count(*) from (select visitor from core where core.day between w.wk and least(w.wk + 6, p_to) group by visitor having count(distinct day) >= 2) q) core2,
+    (select count(distinct visitor) from core where core.day between w.wk and least(w.wk + 6, p_to)) core_any,
+    (select count(distinct visitor) from public.ppx_map_clicks m where m.day between w.wk and least(w.wk + 6, p_to) and kind = 'detail') detail_uniq,
+    (select count(distinct visitor) from public.ppx_map_clicks m where m.day between w.wk and least(w.wk + 6, p_to) and kind = 'route') route_uniq,
+    (select count(distinct visitor) from wv where wv.wk = w.wk and exists (select 1 from allv b where b.visitor = wv.visitor and b.day = wv.day and b.page = 'map')) map_uniq,
+    (select count(distinct visitor) from public.ppx_page_views p where p.day between w.wk and least(w.wk + 6, p_to) and p.path like '/guide/%') guide_uniq,
+    (select count(distinct visitor) from public.ppx_page_views p where p.day between w.wk and least(w.wk + 6, p_to) and p.path like '/wash/%') wash_uniq,
+    (select count(distinct visitor) from public.ppx_trial_stats t where t.day between w.wk and least(w.wk + 6, p_to) and t.trial_id not like 'deal-%' and kind = 'view') trial_view_uniq,
+    (select count(distinct visitor) from public.ppx_trial_stats t where t.day between w.wk and least(w.wk + 6, p_to) and t.trial_id not like 'deal-%' and kind = 'apply') trial_apply_uniq,
+    (select count(distinct visitor) from public.ppx_trial_stats t where t.day between w.wk and least(w.wk + 6, p_to) and t.trial_id like 'deal-%' and kind = 'view') deal_view_uniq,
+    (select count(distinct visitor) from public.ppx_trial_stats t where t.day between w.wk and least(w.wk + 6, p_to) and t.trial_id like 'deal-%' and kind <> 'view') deal_act_uniq,
+    (select count(distinct visitor) from public.ppx_out_clicks o where o.day between w.wk and least(w.wk + 6, p_to) and kind = 'see') withus_see_uniq,
+    (select count(distinct visitor) from public.ppx_out_clicks o where o.day between w.wk and least(w.wk + 6, p_to) and kind = 'go') withus_go_uniq
+  from weeks w),
+-- 첫 방문 무리: 첫 방문일 × 첫 경로 × 첫 화면 → 다음날·1~7·1~14·1~28일 재방문, 핵심 기능 재이용
+coh as (
+  select fv.visitor, fv.fday, coalesce(r.ref, '(none)') ref, coalesce(fp.page, '(twa/entry)') fpage
+  from fv left join public.ppx_visitor_ref r using (visitor) left join fpage fp using (visitor)
+  where fv.fday between p_from and p_to),
+cohort as (
+  select fday, ref, fpage, count(*) n,
+    count(*) filter (where exists (select 1 from allv b where b.visitor = coh.visitor and b.day = coh.fday + 1)) d1,
+    count(*) filter (where exists (select 1 from allv b where b.visitor = coh.visitor and b.day between coh.fday + 1 and coh.fday + 7)) r7,
+    count(*) filter (where exists (select 1 from allv b where b.visitor = coh.visitor and b.day between coh.fday + 1 and coh.fday + 14)) r14,
+    count(*) filter (where exists (select 1 from allv b where b.visitor = coh.visitor and b.day between coh.fday + 1 and coh.fday + 28)) r28,
+    count(*) filter (where exists (select 1 from core c where c.visitor = coh.visitor and c.day = coh.fday)) core0,
+    count(*) filter (where exists (select 1 from core c where c.visitor = coh.visitor and c.day between coh.fday + 1 and coh.fday + 7)) core7,
+    count(*) filter (where exists (select 1 from core c where c.visitor = coh.visitor and c.day between coh.fday + 1 and coh.fday + 28)) core28
+  from coh group by fday, ref, fpage),
+withus as (
+  select day, place, product, kind, count(distinct visitor) n, sum(hits) hh from public.ppx_out_clicks where day between p_from and p_to group by day, place, product, kind),
+region_rows as (
+  select (m.day - ((extract(dow from m.day)::int + 1) % 7)) wk, coalesce(nullif(p.region, ''), '(미상)') region, m.kind,
+         count(distinct m.visitor) n, sum(m.hits) hh
+  from public.ppx_map_clicks m left join public.places p on p.id = m.place_id
+  where m.day between p_from and p_to group by 1, 2, 3),
+facility as (
+  select (m.day - ((extract(dow from m.day)::int + 1) % 7)) wk, f.k fac, m.kind, count(distinct m.visitor) n
+  from public.ppx_map_clicks m join public.places p on p.id = m.place_id
+  cross join lateral (values ('h24', p.h24), ('foam', p.foam), ('under', p.under), ('indoor', p.indoor), ('myitem', p.myitem), ('reserve', p.reserve)) f(k, on_)
+  where m.day between p_from and p_to and f.on_ group by 1, 2, 3),
+ent as (select week, user_id, count(*) n from public.event_entries where (created_at at time zone 'Asia/Seoul')::date <= p_to group by week, user_id),
+win as (select distinct w.week, e.user_id, w.pool from public.event_winners w join public.event_entries e on e.id = w.entry_id),
+members as (
+  select k.week,
+    (select count(*) from auth.users u where (u.created_at at time zone 'Asia/Seoul')::date between k.week and least(k.week + 6, p_to) and not coalesce(u.is_anonymous, false) and u.email is not null) joins_email,
+    (select count(*) from auth.users u where (u.created_at at time zone 'Asia/Seoul')::date between k.week and least(k.week + 6, p_to) and coalesce(u.is_anonymous, false)) joins_anon,
+    (select count(*) from ent where ent.week = k.week) entrants,
+    (select coalesce(sum(n), 0) from ent where ent.week = k.week) entries,
+    (select count(*) from ent where ent.week = k.week and exists (select 1 from ent p where p.user_id = ent.user_id and p.week < k.week)) repeat_entrants,
+    (select count(*) from ent join auth.users u on u.id = ent.user_id where ent.week = k.week and not coalesce(u.is_anonymous, false) and u.email is not null) entrants_email,
+    (select count(*) from win where win.week = k.week) winners,
+    (select coalesce(json_object_agg(pool, n), '{}'::json) from (select pool, count(*) n from win where win.week = k.week group by pool) q) winners_pool,
+    (select count(*) from win where win.week = k.week and exists (select 1 from ent n where n.user_id = win.user_id and n.week = k.week + 7)) win_reenter_next,
+    (select count(*) from ent where ent.week = k.week and not exists (select 1 from win where win.week = k.week and win.user_id = ent.user_id) and exists (select 1 from ent n where n.user_id = ent.user_id and n.week = k.week + 7)) lose_reenter_next,
+    (k.week + 13 <= p_to) next_week_closed
+  from (select distinct week from public.event_entries where week between p_from - 6 and p_to) k),
+act as (
+  select day, page, ev, target, count(distinct visitor) n, sum(hits) hh from public.ppx_act
+  where day between p_from and p_to and page not like 'test%' group by day, page, ev, target)
+select json_build_object(
+  'made_at', to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD HH24:MI'),
+  'from', p_from, 'to', p_to,
+  'daily', (select json_agg(daily order by day) from daily),
+  'weekly', (select json_agg(weekly order by wk) from weekly),
+  'cohort', (select coalesce(json_agg(cohort order by fday, ref, fpage), '[]'::json) from cohort),
+  'withus', (select coalesce(json_agg(withus order by day, place, product, kind), '[]'::json) from withus),
+  'region', (select coalesce(json_agg(region_rows order by wk, region, kind), '[]'::json) from region_rows),
+  'facility', (select coalesce(json_agg(facility order by wk, fac, kind), '[]'::json) from facility),
+  'members', (select coalesce(json_agg(members order by week), '[]'::json) from members),
+  'act', (select coalesce(json_agg(act order by day, page, ev, target), '[]'::json) from act)
+) into res;
+  return res;
+end $$;
+revoke all on function public.ppx_report_mkt(text, date, date) from public;
+grant execute on function public.ppx_report_mkt(text, date, date) to anon, authenticated;
+
+
+-- ===== 2026-12-16: 한마디 금지어 필터 (migrate_2026-12-16.sql) =====
+-- 2026-12-16 (Claude, 대표 요청): 한마디 금지어 필터 — 애플 심사 1.2(이용자 글이 있으면 부적절한 글을 거르는 방법 필요)
+-- 욕설·성적인 말, 링크, 휴대폰 번호가 든 한마디·닉네임은 저장하지 않음. 이미 있는 한마디는 건드리지 않음.
+-- 같은 목록이 js/ppx.js 의 PPX.badText 에도 있음 (화면에서 미리 알려 주는 용도). 고칠 때 두 곳을 같이 고칠 것.
+-- 걸러내기 전에 띄어쓰기·숫자·기호를 지움(씨 1 발 → 씨발). 그래서 두 낱말에 걸친 오탐을 피하도록 고름:
+--   빼 둔 말: 걸레(세차 걸레), 보지(가보지), 꺼져(불이 꺼져), 야동(~야 동네), 미친(미친 가성비), 개새(2개 새로), 카톡(예약 안내)
+--   시발점·도시발전, 보존 나중 은 예외 처리. 2026-12-16 기준 운영 한마디 114개 중 걸리는 것 0개 확인.
+
+create or replace function public.ppx_bad_text(t text)
+returns boolean
+language sql
+immutable
+set search_path to 'pg_catalog'
+as $$
+  select coalesce(
+    lower(regexp_replace(coalesce(t, ''), '[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z]', '', 'g'))
+      ~ '(시발(?!점|전)|씨발|씨빨|씨팔|시팔|썅|병신|븅신|빙신|좆|좃|(?<!보)존나|지랄|개새끼|개새기|개색기|개색히|개세끼|개쉐|미친놈|미친년|미친새끼|씹새|씹년|씹할|씹창|니애미|느금|엠창|섹스|창녀|닥쳐|염병|엿먹|ㅅㅂ|ㅆㅂ|ㅄ|ㅂㅅ|ㅈㄹ|ㅈ같|fuck|shit|bitch)'
+    or coalesce(t, '') ~* '(https?://|www\.|01[016789][ .-]?[0-9]{3,4}[ .-]?[0-9]{4})',
+  false);
+$$;
+
+create or replace function public.place_comments_word_check()
+returns trigger
+language plpgsql
+security definer   -- 이용자 권한으로는 ppx_bad_text 를 못 부름 (기본 권한 회수됨) → 기존 place_comments_before_insert 처럼 소유자 권한으로
+set search_path to 'pg_catalog', 'public', 'pg_temp'
+as $$
+begin
+  -- 운영자 화면·서버 작업(service_role)은 그대로 둠. 이용자(anon·authenticated)가 쓰는 글만 검사
+  if coalesce(auth.jwt() ->> 'role', '') not in ('anon', 'authenticated') or public.is_admin() then
+    return new;
+  end if;
+  if public.ppx_bad_text(new.body) or public.ppx_bad_text(new.nickname) then
+    raise exception '욕설·링크·휴대폰 번호가 들어 있어서 남길 수 없어요. 고쳐서 다시 남겨 주세요.';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.place_comments_word_check() from public, anon, authenticated;
+revoke all on function public.ppx_bad_text(text) from public, anon, authenticated;
+drop trigger if exists place_comments_word_check on public.place_comments;
+create trigger place_comments_word_check before insert or update of body, nickname on public.place_comments
+for each row execute function public.place_comments_word_check();
+
+-- 확인:
+--   select public.ppx_bad_text('씨 1 발'), public.ppx_bad_text('세차 걸레 좋아요');   -- true, false
+--   select tgname from pg_trigger where tgname = 'place_comments_word_check';
+-- 되돌리기:
+--   drop trigger if exists place_comments_word_check on public.place_comments;
+
+
+-- ===== 2026-12-18: 앱 피드백 '확인함' 단계·운영자 한 줄·보낸 사람 알림 (migrate_2026-12-18_feedback.sql) =====
+-- 2026-12-18: 앱 피드백 '확인함' 단계 + 운영자 한 줄 + 보낸 사람에게 알림 (대표 결정)
+-- migrate_2026-11-26.sql 다음. 여러 번 실행해도 안전합니다. 기존 글·상태는 바꾸지 않습니다.
+-- ppaxse-test에서 먼저 시험. 되돌리기: rollback_2026-12-18_feedback.sql
+--
+-- · 상태 3단계: new(새 피드백) → seen(확인함: 읽었고 반영 여부 검토) → done(처리함)
+-- · reply: 운영자가 보낸 사람에게 남기는 한 줄(선택, 100자까지). 비워 두면 정해진 문구만 감
+-- · status_at: 상태를 바꾼 시각. 이 시각 이후에 보낸 사람이 지도·내 정보 화면을 열면 알림이 한 번 뜸
+--   (이번 변경 전에 이미 '처리함'이 된 10건은 status_at 이 비어 있어 알림이 가지 않음)
+-- · 보낸 사람은 자기 글의 상태·한 줄만 함수 my_feedback_updates(since)로 읽음. 표는 여전히 직접 못 읽음
+
+alter table public.app_feedback add column if not exists reply text;
+alter table public.app_feedback add column if not exists status_at timestamptz;
+
+alter table public.app_feedback drop constraint if exists app_feedback_status_check;
+alter table public.app_feedback add constraint app_feedback_status_check check (status in ('new', 'seen', 'done'));
+alter table public.app_feedback drop constraint if exists app_feedback_reply_check;
+alter table public.app_feedback add constraint app_feedback_reply_check check (reply is null or char_length(reply) between 1 and 100);
+
+create index if not exists app_feedback_user_status_idx on public.app_feedback (user_id, status_at desc);
+
+-- 운영자: 상태 바꾸기 + 한 줄 (한 줄이 비어 있으면 한 줄 없이 정해진 문구만)
+create or replace function public.admin_feedback_set(fid bigint, st text, rep text)
+returns void
+language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
+declare r text := nullif(btrim(coalesce(rep, '')), '');
+begin
+  if not public.is_admin() then raise exception '운영자만 할 수 있어요.'; end if;
+  if st not in ('new', 'seen', 'done') then raise exception '알 수 없는 상태예요.'; end if;
+  if r is not null and char_length(r) > 100 then raise exception '한 줄은 100자까지 쓸 수 있어요.'; end if;
+  update public.app_feedback
+     set status = st,
+         reply = case when st = 'new' then null else r end,
+         status_at = case when st = 'new' then null else now() end
+   where id = fid;
+  if not found then raise exception '피드백을 찾을 수 없어요.'; end if;
+end $$;
+revoke all on function public.admin_feedback_set(bigint, text, text) from public, anon, authenticated;
+grant execute on function public.admin_feedback_set(bigint, text, text) to authenticated;
+
+-- 보낸 사람: since 이후에 '확인함'·'처리함'이 된 내 피드백 (글 앞부분 40자 + 한 줄)
+create or replace function public.my_feedback_updates(since timestamptz)
+returns table (id bigint, status text, status_at timestamptz, excerpt text, reply text)
+language sql stable security definer set search_path = pg_catalog, public, pg_temp as $$
+  select f.id, f.status, f.status_at, left(btrim(f.message), 40), f.reply
+    from public.app_feedback f
+   where f.user_id = auth.uid() and auth.uid() is not null
+     and f.status in ('seen', 'done') and f.status_at is not null
+     and f.status_at > coalesce(since, now() - interval '14 days')
+   order by f.status_at desc
+   limit 10
+$$;
+revoke all on function public.my_feedback_updates(timestamptz) from public, anon, authenticated;
+grant execute on function public.my_feedback_updates(timestamptz) to authenticated;
