@@ -164,7 +164,7 @@ document.getElementById('resetPw').onclick = async (e) => {
   if(!email) return showToast('위에 가입한 이메일을 먼저 입력해 주세요');
   // 사람 확인 때문에 몇 초 걸릴 수 있어서, 누르자마자 '보내는 중'을 보여 줌 (2026-12-21 대표 요청)
   resetBusy = true; link.classList.add('busy'); link.setAttribute('aria-disabled', 'true');
-  rm.innerHTML = '<span class="spin" aria-hidden="true"></span>보내는 중이에요…';
+  rm.innerHTML = '<span class="spin" aria-hidden="true"></span>보내는 중이에요…<br>잠시만 기다려 주세요.';
   rm.classList.add('show'); rm.scrollIntoView({ block: 'nearest' });
   try {
     const captchaToken = await PPX.captchaToken();
