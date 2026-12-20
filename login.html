@@ -63,6 +63,11 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,system-u
 /* 재설정 메일 안내 (사라지지 않고 남음) */
 .reset-msg{display:none;margin-top:12px;padding:14px 8px;width:0;min-width:100%;border:1.5px solid #11675D;border-radius:12px;background:#E3F1EC;color:#0F4A44;font-size:13px;font-weight:700;line-height:1.6;text-align:center;word-break:keep-all}
 .reset-msg.show{display:block}
+.reset-msg .spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:rspin .8s linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+.links a:active{opacity:.5}
+.links a.busy{opacity:.45;pointer-events:none}
+body:has(.reset-msg.show) .fb-btn{display:none}   /* 앱 피드백 버튼이 안내를 가리지 않게 */
 html[data-theme="dark"] .reset-msg{background:#1E3B36;border-color:#3F8F84;color:#D5F0EA}
 
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(239,68,68,.9);color:#262B33;padding:12px 22px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;transition:.3s;z-index:999;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.5;word-break:keep-all;backdrop-filter:blur(10px)}
@@ -148,21 +153,28 @@ document.getElementById('loginPw').addEventListener('keydown', e => {
   if(e.key === 'Enter') btn.click();
 });
 
+let resetBusy = false;
 document.getElementById('resetPw').onclick = async (e) => {
   e.preventDefault();
+  if(resetBusy) return;   // 보내는 중에 또 눌러도 한 번만
   if(!PPX.ready) return showToast('준비 중이에요');
-  document.getElementById('resetMsg').classList.remove('show');
+  const rm = document.getElementById('resetMsg'), link = document.getElementById('resetPw');
+  rm.classList.remove('show');
   const email = document.getElementById('loginId').value.trim();
   if(!email) return showToast('위에 가입한 이메일을 먼저 입력해 주세요');
+  // 사람 확인 때문에 몇 초 걸릴 수 있어서, 누르자마자 '보내는 중'을 보여 줌 (2026-12-21 대표 요청)
+  resetBusy = true; link.classList.add('busy'); link.setAttribute('aria-disabled', 'true');
+  rm.innerHTML = '<span class="spin" aria-hidden="true"></span>보내는 중이에요…';
+  rm.classList.add('show'); rm.scrollIntoView({ block: 'nearest' });
   try {
     const captchaToken = await PPX.captchaToken();
     const { error } = await PPX.db.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('?')[0], captchaToken });
     if(error) throw error;
     // 가입 안 된 이메일이어도 서버는 성공으로 답함(가입 여부를 남이 알 수 없게) → '보냈어요'라고 단정하지 않음 (2026-12-21)
-    const rm = document.getElementById('resetMsg');
-    rm.innerHTML = '가입된 이메일이면 재설정 메일이 가요.<br>안 오면 주소와 스팸함을 확인해 주세요';
-    rm.classList.add('show'); rm.scrollIntoView({ block: 'nearest' });
-  } catch(err) { showToast(PPX.koError(err)); }
+    rm.innerHTML = '가입된 회원이시면 재설정 메일이 가요.<br>안 오면 주소와 스팸함을 확인해 주세요';
+    rm.scrollIntoView({ block: 'nearest' });
+  } catch(err) { rm.classList.remove('show'); showToast(PPX.koError(err)); }
+  finally { resetBusy = false; link.classList.remove('busy'); link.removeAttribute('aria-disabled'); }
 };
 
 // 비밀번호 재설정 메일의 링크로 돌아온 경우: 새 비밀번호 입력 화면으로 전환
