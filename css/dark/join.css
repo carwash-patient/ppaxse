@@ -15,7 +15,7 @@ html[data-theme=dark] .brand-name em{color:#E08A3C}
 html[data-theme=dark] .brand-sub{color:var(--muted)}
 html[data-theme=dark] .card{background:rgba(29,40,37,0.78);border:1px solid var(--line);box-shadow:0 32px 80px rgba(0,0,0,0.35)}
 html[data-theme=dark] .step-dot.done{background:#2D323C;color:#F2F1EC}
-html[data-theme=dark] .step-dot.active{background:var(--sky);color:#D9DCE3;box-shadow:0 0 0 3px rgba(0,0,0,0.35)}
+html[data-theme=dark] .step-dot.active{background:var(--sky);color:var(--deep);box-shadow:0 0 0 3px rgba(0,0,0,0.35)}
 html[data-theme=dark] .step-dot.todo{background:rgba(255,255,255,0.05);border:1px solid var(--line);color:rgba(217,220,227,0.5)}
 html[data-theme=dark] .step-line{background:rgba(255,255,255,0.05)}
 html[data-theme=dark] .step-line.done{background:#2D323C;color:#F2F1EC}
@@ -43,6 +43,8 @@ html[data-theme=dark] .agree-item input:checked ~ .agree-box{background:#11675D;
 html[data-theme=dark] .agree-item:has(input:checked){border-color:rgba(17,103,93,0.35);background:#18211F}
 html[data-theme=dark] .agree-text{color:rgba(217,220,227,0.75)}
 html[data-theme=dark] .agree-text b{color:var(--aqua)}
+html[data-theme=dark] .pw-msg{color:#DC7474}
+html[data-theme=dark][data-theme="dark"] .pw-msg{color:#FF9A9A}
 html[data-theme=dark] .btn{border:none}
 html[data-theme=dark] .btn-primary{background:#2D323C;color:#F2F1EC;box-shadow:0 12px 32px rgba(0,0,0,0.35)}
 html[data-theme=dark] .btn-back{background:rgba(255,255,255,0.038);border:1px solid rgba(255,255,255,0.08);color:rgba(217,220,227,0.7)}

@@ -32,7 +32,7 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,system-u
 .step-bar{display:flex;align-items:center;gap:0;margin-bottom:28px}
 .step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;transition:.3s}
 .step-dot.done{background:#262B33;color:#F2F1EC}
-.step-dot.active{background:var(--sky);color:#262B33;box-shadow:0 0 0 3px rgba(38,43,51,.075)}
+.step-dot.active{background:var(--sky);color:var(--deep);box-shadow:0 0 0 3px rgba(38,43,51,.075)}
 .step-dot.todo{background:rgba(38,43,51,.056);border:1px solid var(--line);color:rgba(38,43,51,.5)}
 .step-line{flex:1;height:2px;background:rgba(38,43,51,.056);margin:0 4px}
 .step-line.done{background:#262B33;color:#F2F1EC}
@@ -89,6 +89,11 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,system-u
 .agree-text{font-size:13px;color:rgba(38,43,51,.75)}
 .agree-text b{color:var(--aqua)}
 
+/* 비밀번호 안내 (입력 단계에서 바로) */
+.pw-msg{display:none;margin-top:8px;font-size:13px;font-weight:700;line-height:1.5;color:#C62828;word-break:keep-all}
+.pw-msg.show{display:block}
+html[data-theme="dark"] .pw-msg{color:#FF9A9A}
+
 /* 버튼 */
 .btn{width:100%;min-height:54px;border:none;border-radius:16px;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;letter-spacing:-.2px;margin-top:6px}
 .btn-primary{background:#262B33;color:#F2F1EC;box-shadow:0 12px 32px rgba(38,43,51,.105)}
@@ -107,7 +112,7 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,system-u
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #carMaker option{background:#FFFFFF;color:#262B33}
 </style>
-<script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/join.css?v=20261212a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261218b">
+<script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/join.css?v=20261221a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261218b">
 </head>
 <body>
 <div class="bg"></div>
@@ -156,8 +161,9 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,system-u
           <input type="password" id="userPw2" placeholder="동일하게 입력">
           <button class="pw-eye" onclick="togglePw('userPw2')">👁</button>
         </div>
+        <div class="pw-msg" id="pwMsg" role="alert"></div>
       </div>
-      <button class="btn btn-primary" onclick="goStep(1)">다음 단계 →</button>
+      <button class="btn btn-primary" id="nextBtn0" onclick="nextFromInfo()">다음 단계 →</button>
     </div>
 
     <!-- STEP 2: 차종 + 숙련도 -->
@@ -337,6 +343,52 @@ function goStep(n) {
   document.getElementById('sd'+curStep).classList.add('active');
 }
 
+// 흔하거나 유출된 비밀번호는 입력 단계에서 바로 알림 (2026-12-21 대표 요청: 동의까지 다 한 뒤에 거부되던 것)
+// 가입 서버와 같은 목록(Have I Been Pwned)으로 확인. 비밀번호는 보내지 않고, 암호로 바꾼 값의 앞 5글자만 보냄
+// 반환: true=흔한 비밀번호, false=괜찮음, null=확인 못 함(막지 않음 — 마지막에 가입 서버가 다시 확인)
+const WEAK_PW_MSG = '너무 흔하거나 유출된 적 있는 비밀번호예요. 다른 비밀번호로 바꿔 주세요';
+const pwChecked = new Map();
+async function isWeakPw(pw) {
+  if(pwChecked.has(pw)) return pwChecked.get(pw);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 4000);
+  try {
+    const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(pw));
+    const hex = [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const res = await fetch('https://api.pwnedpasswords.com/range/' + hex.slice(0, 5), { signal: ctl.signal, referrerPolicy: 'no-referrer', credentials: 'omit' });
+    if(!res.ok) return null;
+    const weak = (await res.text()).split('\n').some(l => l.startsWith(hex.slice(5) + ':'));
+    pwChecked.set(pw, weak);
+    return weak;
+  } catch(e) { return null; } finally { clearTimeout(timer); }
+}
+function showPwMsg(msg) {
+  const el = document.getElementById('pwMsg');
+  el.textContent = msg || ''; el.classList.toggle('show', !!msg);
+}
+// 비밀번호 두 칸이 똑같이 채워지면 바로 확인
+let pwTimer = 0;
+['userPw', 'userPw2'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+  showPwMsg(''); clearTimeout(pwTimer);
+  const pw = document.getElementById('userPw').value;
+  if(pw.length < 8 || pw !== document.getElementById('userPw2').value) return;
+  pwTimer = setTimeout(async () => {
+    const weak = await isWeakPw(pw);
+    if(weak && document.getElementById('userPw').value === pw && document.getElementById('userPw2').value === pw) showPwMsg(WEAK_PW_MSG);
+  }, 350);
+}));
+async function nextFromInfo() {
+  const b = document.getElementById('nextBtn0');
+  const pw = document.getElementById('userPw').value;
+  if(pw.length >= 8 && pw === document.getElementById('userPw2').value) {
+    b.disabled = true; b.textContent = '확인 중…';
+    const weak = await isWeakPw(pw);
+    b.disabled = false; b.textContent = '다음 단계 →';
+    if(weak) { showPwMsg(WEAK_PW_MSG); document.getElementById('userPw').focus(); return; }
+  }
+  goStep(1);
+}
+
 function selectSkill(el, val) {
   document.querySelectorAll('.skill-card').forEach(c => c.classList.remove('selected'));
   el.classList.add('selected');
@@ -443,6 +495,11 @@ async function doJoin() {
   } catch(e) {
     showToast(PPX.koError(e));
     btn.disabled = false; btn.textContent = '🫧 빡세 시작하기';
+    // 앞에서 확인하지 못해 여기서 거부되면, 비밀번호 칸으로 돌려보냄 (다른 입력은 그대로)
+    if(PPX.koError(e) === WEAK_PW_MSG) {
+      pwChecked.set(document.getElementById('userPw').value, true);
+      goStep(0); showPwMsg(WEAK_PW_MSG); document.getElementById('userPw').focus();
+    }
   }
 }
 
