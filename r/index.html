@@ -456,7 +456,8 @@ async function loadEvent() {
 (async () => {
   if(!PPX.ready) return;
   try { me = await PPX.me(); } catch(e) {}
-  if(me && me.nickname && nickAuto && !nickReserved(me.nickname)) $('nick').value = me.nickname;
+  // 회원이면 가입한 닉네임이 기본 (2026-12-21 대표 요청: 전에 쓰던 무작위 이름이 남아 있어도 회원 닉네임으로)
+  if(me && me.nickname && !nickReserved(me.nickname)) { nickMember = true; if(!nickTouched) $('nick').value = me.nickname; }
   loadEvent();
 })();
 
@@ -723,7 +724,7 @@ $('send').onclick = async () => {
         else if(hadPrev) ACT('view', 'prize:entry-cont w=' + ev.week);
       }
     }
-    try { if(nick) localStorage.setItem('ppxNick', nick); } catch(e) {}
+    try { if(nick && !nickMember) localStorage.setItem('ppxNick', nick); } catch(e) {}
     done(comment && !reportSent ? '한마디가 바로 올라갔어요! 💬' : '덕분에 세차장 지도가 한 칸 더 채워졌어요. 운영자가 확인한 뒤 반영할게요.', ev || { none: true });
   } catch(e) {
     toast(PPX.koError(e), true);
@@ -754,20 +755,20 @@ function nickReserved(n) {
   const k = String(n || '').normalize('NFKC').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
   return /(빡세|빡쎄|빡새|빡쌔|ppaxse|ppakse|운영자|운영진|운영팀|관리자|관리인|어드민|admin|공식)/.test(k);
 }
-let nickAuto = false;   // 아직 사람이 고르지 않은 자동 이름이면 true (회원이면 회원 닉네임으로 바꿔 줌)
+let nickTouched = false, nickMember = false;   // 이번 방문에서 직접 고쳤는지 / 회원 닉네임을 기본으로 쓰는 중인지
 (() => {
   let saved = null, auto = null;
   try { saved = localStorage.getItem('ppxNick'); auto = localStorage.getItem('ppxNickAuto'); } catch(e) {}
   if(saved) { $('nick').value = saved; return; }
   if(!auto) { auto = randomNick(); try { localStorage.setItem('ppxNickAuto', auto); } catch(e) {} }
-  $('nick').value = auto; nickAuto = true;
+  $('nick').value = auto;
 })();
 $('nickDice').onclick = () => {
   const n = randomNick($('nick').value.trim());
-  $('nick').value = n; nickAuto = false;
-  try { localStorage.setItem('ppxNick', n); } catch(e) {}
+  $('nick').value = n; nickTouched = true;
+  if(!nickMember) try { localStorage.setItem('ppxNick', n); } catch(e) {}
 };
-$('nick').addEventListener('input', () => { nickAuto = false; });
+$('nick').addEventListener('input', () => { nickTouched = true; });
 
 function done(text, ev) {
   if(FLOW) flowEnd();   // 결과 화면에서 주간 응모 안내 끝 (최종 결과 기록은 이미 남김)

@@ -134,6 +134,8 @@ textarea.af-input{height:74px;padding:11px 14px;resize:none;line-height:1.5}
 .af-near a{display:block;color:#262B33;font-weight:700;text-decoration:underline;cursor:pointer;margin-top:4px}
 .af-submit{width:100%;min-height:52px;border:none;border-radius:15px;background:#262B33;color:#F2F1EC;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;margin-top:4px}
 .af-submit:disabled{opacity:.6}
+/* 제보·추가 창이 열린 동안은 앱 피드백 버튼을 숨김 (보내기 버튼을 가려서, 2026-12-21) */
+body:has(#addPanel.open) .fb-btn{display:none}
 .af-note{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.6}
 .af-login{text-align:center;padding:10px 0 6px;font-size:14px;line-height:1.8;color:var(--muted)}
 .af-login .row{display:flex;gap:10px;margin-top:16px}
@@ -1812,13 +1814,15 @@ async function startReport(id) {
   const p = places.find(x => x.id === id);
   if(!p) return;
   // 원래 값(전화·시설 등)을 채워 두고 제보 창을 염 — 못 받으면 빈칸으로 덮어쓰지 않게 열지 않음
+  const meP = PPX.me().catch(() => null);
   try { await ensureFull(p); } catch(e) {}
   if(p._lite) return toast('세차장 정보를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요', true);
+  const memNick = memberNick(await meP);   // 회원이면 가입한 닉네임이 기본 (2026-12-21 대표 요청)
   reportPlaceId = id;
   reportPhoto = null;
   const i = p.info || {};
   Object.assign(reportForm, {
-    types: [...typesOf(p)], closed: false, memo: '', comment: '', nick: reportForm.nick || myNick(), visit: null,
+    types: [...typesOf(p)], closed: false, memo: '', comment: '', nick: memNick || (reportForm.member ? '' : reportForm.nick) || myNick(), member: !!memNick, visit: null,
     pay: [...(i.pay || [])], svc: [...(i.svc || [])],
     bays: i.bays ?? '', pw: i.pw ?? '', pm: i.pm ?? '', height: i.height ?? '',
     hours: p.hours || '', tel: p.tel || '', price: p.price || ''
@@ -1894,6 +1898,7 @@ function renderReportForm() {
       <div class="rf-cur" style="margin:0 0 6px">다른 분들께 바로 보여요. <b style="color:#9A4F12">10자 이상</b> 쓰시면 기프티콘 추첨에 응모돼요.</div>
       <textarea class="af-input" data-in="comment" id="rfComment" maxlength="200" placeholder="예: 수압 최고 💦 주말 오후엔 대기 조금 있어요">${esc(reportForm.comment)}</textarea>
       <div style="display:flex;gap:8px;margin-top:8px"><input class="af-input" data-in="nick" id="rfNick" maxlength="20" placeholder="닉네임" value="${esc(reportForm.nick)}" style="flex:1"><button type="button" class="af-type" id="rfDice" aria-label="다른 이름 뽑기" style="flex:0 0 auto">🎲</button></div>
+      ${reportForm.member ? '<div class="rf-cur" style="margin:6px 0 0">내 닉네임이에요. 이번 한마디만 다른 이름으로 바꿔 써도 돼요.</div>' : ''}
       ${PPX.ugcConsentHtml ? PPX.ugcConsentHtml('rfUgcOk', 'privacy.html#community') : ''}
     </div>
     <div class="af-field">
@@ -1938,7 +1943,7 @@ function renderReportForm() {
   document.getElementById('rfDice').onclick = () => {
     const el = document.getElementById('rfNick');
     el.value = randomNick(el.value.trim()); reportForm.nick = el.value;
-    try { localStorage.setItem('ppxNick', el.value); } catch(e) {}
+    if(!reportForm.member) try { localStorage.setItem('ppxNick', el.value); } catch(e) {}
   };
 }
 
@@ -2015,7 +2020,7 @@ async function submitReport() {
       p.check_count = (p.check_count || 0) + 1;   // '다녀왔어요'로 정보가 맞아요를 같이 남긴 경우도 DB에서는 한 번만 셈
       p.checked_at = new Date().toISOString();
       if(activeId === p.id) { const dc = document.getElementById('dpCheck'); if(dc) dc.innerHTML = `<b>✅ 최근 확인 ${daysAgo(p.checked_at)}</b><span>· 지금까지 ${p.check_count}번 확인됐어요</span>`; }
-      try { if(nick) localStorage.setItem('ppxNick', nick); } catch(e) {}
+      try { if(nick && !reportForm.member) localStorage.setItem('ppxNick', nick); } catch(e) {}   // 회원이 바꿔 쓴 이름은 이번 한마디에만
       let ev = null;
       try { ev = await PPX.enterEvent(cm.id); } catch(e) { ev = { err: PPX.koError(e) }; }
       msg += (msg ? ' ' : '') + '한마디가 올라갔어요 💬';
@@ -2074,6 +2079,11 @@ function randomNick(not) {
 function nickReserved(n) {
   const k = String(n || '').normalize('NFKC').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
   return /(빡세|빡쎄|빡새|빡쌔|ppaxse|ppakse|운영자|운영진|운영팀|관리자|관리인|어드민|admin|공식)/.test(k);
+}
+// 회원 닉네임 (쓸 수 없는 이름이면 빈 값 → 무작위 이름)
+function memberNick(me) {
+  const n = String((me && me.nickname) || '').trim();
+  return n && !nickReserved(n) ? n : '';
 }
 function myNick() {
   let saved = null, auto = null;
