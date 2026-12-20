@@ -60,6 +60,11 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,system-u
 .links a:hover{color:#262B33}
 .links span{color:rgba(38,43,51,.5)}
 
+/* 재설정 메일 안내 (사라지지 않고 남음) */
+.reset-msg{display:none;margin-top:12px;padding:14px 8px;width:0;min-width:100%;border:1.5px solid #11675D;border-radius:12px;background:#E3F1EC;color:#0F4A44;font-size:13px;font-weight:700;line-height:1.6;text-align:center;word-break:keep-all}
+.reset-msg.show{display:block}
+html[data-theme="dark"] .reset-msg{background:#1E3B36;border-color:#3F8F84;color:#D5F0EA}
+
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(239,68,68,.9);color:#262B33;padding:12px 22px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;transition:.3s;z-index:999;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.5;word-break:keep-all;backdrop-filter:blur(10px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -96,6 +101,7 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,system-u
     <div class="links">
       <a href="#" id="resetPw">비밀번호를 잊으셨나요?</a>
     </div>
+    <div class="reset-msg" id="resetMsg" role="status"></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -145,13 +151,17 @@ document.getElementById('loginPw').addEventListener('keydown', e => {
 document.getElementById('resetPw').onclick = async (e) => {
   e.preventDefault();
   if(!PPX.ready) return showToast('준비 중이에요');
+  document.getElementById('resetMsg').classList.remove('show');
   const email = document.getElementById('loginId').value.trim();
   if(!email) return showToast('위에 가입한 이메일을 먼저 입력해 주세요');
   try {
     const captchaToken = await PPX.captchaToken();
     const { error } = await PPX.db.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('?')[0], captchaToken });
     if(error) throw error;
-    showToast('비밀번호 재설정 메일을 보냈어요');
+    // 가입 안 된 이메일이어도 서버는 성공으로 답함(가입 여부를 남이 알 수 없게) → '보냈어요'라고 단정하지 않음 (2026-12-21)
+    const rm = document.getElementById('resetMsg');
+    rm.innerHTML = '가입된 이메일이면 재설정 메일이 가요.<br>안 오면 주소와 스팸함을 확인해 주세요';
+    rm.classList.add('show'); rm.scrollIntoView({ block: 'nearest' });
   } catch(err) { showToast(PPX.koError(err)); }
 };
 
