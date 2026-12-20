@@ -1,0 +1,52 @@
+{
+ "slug": "headlight-restoration-shop",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "headlight-restoration-shop-01.jpg",
+   "kind": "cover",
+   "head": "헤드라이트 복원 맡길 때 확인할 것 — 작업 범위·코팅 마무리 물어보기"
+  },
+  {
+   "file": "headlight-restoration-shop-02.jpg",
+   "kind": "section",
+   "head": "먼저, 복원으로 좋아지는 상태인지 보기"
+  },
+  {
+   "file": "headlight-restoration-shop-03.jpg",
+   "kind": "section",
+   "head": "헤드라이트복원비용이 업체마다 다른 이유"
+  },
+  {
+   "file": "headlight-restoration-shop-04.jpg",
+   "kind": "section",
+   "head": "맡기기 전에 물어볼 것"
+  },
+  {
+   "file": "headlight-restoration-shop-05.jpg",
+   "kind": "section",
+   "head": "코팅 마무리, 어떤 걸 고를까요?"
+  },
+  {
+   "file": "headlight-restoration-shop-06.jpg",
+   "kind": "section",
+   "head": "받은 날 확인할 것"
+  },
+  {
+   "file": "headlight-restoration-shop-07.jpg",
+   "kind": "section",
+   "head": "맡긴 뒤 평소 관리"
+  },
+  {
+   "file": "headlight-restoration-shop-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "headlight-restoration-shop-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
