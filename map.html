@@ -206,7 +206,7 @@ body:has(#addPanel.open) .fb-btn{display:none}
 
 /* MAP */
 #mapArea{position:fixed;top:110px;left:0;right:0;bottom:0}
-#naverMap{width:100%;height:100%}
+#naverMap{width:100%;height:100%;touch-action:none}
 /* 종류를 누르면 버튼 줄 바로 밑에 뜨는 '중요 포인트' 줄 (누를 수 없음, 정보 모이는 중) */
 .type-hint{position:absolute;top:10px;left:0;right:0;z-index:12;display:none;align-items:center;gap:8px;padding:7px 14px;background:rgba(242,241,236,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none}
 #mapArea.has-hint .type-hint{display:flex}
@@ -635,6 +635,10 @@ function initNaverMap() {
   if(typeof naver === 'undefined' || !naver.maps) { showFallback(); return; }
   const container = document.getElementById('naverMap');
   if(!container) return showFallback();
+
+  // 아이폰 사파리는 화면 확대 금지 설정(user-scalable=no)을 무시함 → 지도에서 두 손가락으로 벌리면 지도 대신 화면 전체가 커지거나 탭 모음이 열림
+  // 사파리 전용 확대 동작(gesture*)만 막음. 지도 자체 확대·축소는 네이버 지도가 터치로 처리하므로 그대로 됨
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); }, {passive:false}); });
 
   try {
     naverMap = new naver.maps.Map(container, {
