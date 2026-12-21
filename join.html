@@ -111,6 +111,11 @@ html[data-theme="dark"] .pw-msg{color:#FF9A9A}
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(239,68,68,.9);color:#262B33;padding:12px 22px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;transition:.3s;z-index:999;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.5;word-break:keep-all;backdrop-filter:blur(10px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #carMaker option{background:#FFFFFF;color:#262B33}
+/* 카카오 로그인 버튼 (2026-12-21) */
+.btn-kakao{width:100%;min-height:54px;border:none;border-radius:16px;background:#FEE500;color:rgba(0,0,0,.85);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;display:none;align-items:center;justify-content:center;gap:8px;margin-bottom:4px}
+.btn-kakao.on{display:flex}
+.btn-kakao:active{transform:scale(.98)}
+.btn-kakao svg{width:20px;height:20px;flex:none}
 </style>
 <script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/join.css?v=20261221a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261218b">
 </head>
@@ -139,6 +144,8 @@ html[data-theme="dark"] .pw-msg{color:#FF9A9A}
     <div class="step-panel active" id="step0">
       <div class="step-title">기본 정보 입력</div>
       <div class="step-sub">빡세에서 사용할 정보를 입력해주세요</div>
+      <button type="button" class="btn-kakao" id="kakaoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.53 2 10.88c0 2.8 1.86 5.27 4.66 6.66l-.95 3.48c-.08.3.26.54.52.37l4.15-2.74c.53.06 1.07.1 1.62.1 5.52 0 10-3.53 10-7.87S17.52 3 12 3z"/></svg>카카오로 3초 만에 시작하기</button>
+      <div class="divider" id="kakaoOr" style="display:none">또는 이메일로 가입</div>
 
       <div class="field">
         <label class="field-label">이메일<span>*</span></label>
@@ -317,7 +324,7 @@ html[data-theme="dark"] .pw-msg{color:#FF9A9A}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261216b"></script>
+<script src="js/ppx.js?v=20261221k"></script>
 <script src="js/feedback.js?v=20261218a" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script>
 let curStep = 0;
@@ -456,6 +463,16 @@ const nextPage = (() => {
   return /^(r\/(\?[\w=&%-]*)?|[\w-]+\.html(\?[\w=&%-]*)?)$/.test(n) ? n : 'map.html';
 })();
 { const a = document.querySelector('.login-link a'); if(a) a.href = 'login.html?next=' + encodeURIComponent(nextPage); }
+// 카카오로 시작하기 (2026-12-21): 카카오 → login.html 로 돌아와서 처음이면 가입 마무리 화면
+if(PPX.ready && PPX.socialOk()) {
+  const kb = document.getElementById('kakaoBtn');
+  kb.classList.add('on'); document.getElementById('kakaoOr').style.display = '';
+  kb.onclick = async () => {
+    kb.disabled = true;
+    try { await PPX.signInKakao(nextPage); }
+    catch(e) { kb.disabled = false; showToast(PPX.koError(e)); }
+  };
+}
 
 async function doJoin() {
   const required = document.querySelectorAll('.agreeItem');

@@ -282,9 +282,15 @@
       if (profileCache && profileCache.id === session.user.id) return profileCache;
       await finishClaim();
       const { data, error } = await db.from('profiles')
-        .select('id,nickname,skill,cars,role,home,avatar_car,avatar_color,car_model,car_models,marketing_email_at,marketing_email_off_at').eq('id', session.user.id).maybeSingle();
+        .select('id,nickname,skill,cars,role,home,avatar_car,avatar_color,car_model,car_models,marketing_email_at,marketing_email_off_at,agreed_at').eq('id', session.user.id).maybeSingle();
       if (error) throw error;
-      profileCache = data ? { ...data, email: session.user.email } : null;
+      profileCache = data ? { ...data, email: session.user.email, provider: (session.user.app_metadata || {}).provider || 'email' } : null;
+      // 2026-12-21 간편 로그인(카카오 등): 약관·만 14세 동의 전이면 '가입 마무리' 화면으로 먼저 보냄
+      if (profileCache && PPX.needsFinish(profileCache) && !/finish\.html$/.test(location.pathname)) {
+        const here = location.pathname.split('/').pop() || 'map.html';
+        location.replace('finish.html?next=' + encodeURIComponent(/^[\w-]+\.html$/.test(here) && here !== 'login.html' ? here : 'map.html'));
+        return null;
+      }
       syncLocalUser(profileCache, session.user.email);
       saveAvatar(profileCache);
       return profileCache;
@@ -341,6 +347,28 @@
         throw new Error('already registered');
       }
       if (!data.session) return { needsConfirm: true };
+      profileCache = null;
+      return PPX.me();
+    },
+
+    // ── 간편 로그인 (2026-12-21, 카카오) ──
+    // 이메일 가입이 아닌데 약관 동의 기록이 없으면 가입 마무리가 필요함
+    needsFinish(p) { return !!p && p.provider !== 'email' && p.provider !== 'anonymous' && !p.agreed_at; },
+    // 아이폰 앱 안에서는 애플 로그인이 들어갈 때까지 카카오 버튼을 숨김 (애플 심사 4.8)
+    socialOk() { return !/PpaxseApp-iOS/.test(navigator.userAgent || ''); },
+    // 카카오 화면으로 갔다가 login.html 로 돌아옴 → 처음이면 가입 마무리, 아니면 원래 보던 곳(next)
+    async signInKakao(next) {
+      if (!ready) throw new Error('로그인 기능을 준비 중이에요');
+      await prepareClaim();
+      const nx = next && /^(r\/(\?[\w=&%-]*)?|[\w-]+\.html(\?[\w=&%-]*)?)$/.test(next) ? '?next=' + encodeURIComponent(next) : '';
+      const back = location.origin + location.pathname.replace(/[^/]*$/, '') + 'login.html' + nx;
+      const { error } = await db.auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo: back } });
+      if (error) throw error;
+    },
+    // 가입 마무리 저장: 닉네임·만 14세·약관(필수), 혜택 메일·알게 된 경로(선택)
+    async finishSignup({ nickname, age14, marketing, src, note }) {
+      const { error } = await db.rpc('ppx_finish_signup', { nick: nickname, age14: !!age14, marketing: !!marketing, src: src || null, note: note || null, ref: myRef() });
+      if (error) throw error;
       profileCache = null;
       return PPX.me();
     },

@@ -72,6 +72,11 @@ html[data-theme="dark"] .reset-msg{background:#1E3B36;border-color:#3F8F84;color
 
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(239,68,68,.9);color:#262B33;padding:12px 22px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;transition:.3s;z-index:999;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.5;word-break:keep-all;backdrop-filter:blur(10px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 카카오 로그인 버튼 (2026-12-21, 카카오 디자인 안내: 노란 배경 #FEE500 + 검정 말풍선) */
+.btn-kakao{width:100%;min-height:54px;border:none;border-radius:16px;background:#FEE500;color:rgba(0,0,0,.85);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;display:none;align-items:center;justify-content:center;gap:8px}
+.btn-kakao.on{display:flex}
+.btn-kakao:active{transform:scale(.98)}
+.btn-kakao svg{width:20px;height:20px;flex:none}
 </style>
 <script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/login.css?v=20261212a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261218b">
 </head>
@@ -88,6 +93,8 @@ html[data-theme="dark"] .reset-msg{background:#1E3B36;border-color:#3F8F84;color
     <div class="brand-sub">세차 마니아들의 플랫폼</div>
   </div>
   <div class="card">
+    <button type="button" class="btn-kakao" id="kakaoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.53 2 10.88c0 2.8 1.86 5.27 4.66 6.66l-.95 3.48c-.08.3.26.54.52.37l4.15-2.74c.53.06 1.07.1 1.62.1 5.52 0 10-3.53 10-7.87S17.52 3 12 3z"/></svg>카카오로 시작하기</button>
+    <div class="divider" id="kakaoOr" style="display:none">또는 이메일로</div>
     <div class="field">
       <label>이메일</label>
       <input type="email" id="loginId" placeholder="example@email.com" autocomplete="email" inputmode="email">
@@ -113,7 +120,7 @@ html[data-theme="dark"] .reset-msg{background:#1E3B36;border-color:#3F8F84;color
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261216b"></script>
+<script src="js/ppx.js?v=20261221k"></script>
 <script src="js/feedback.js?v=20261218a" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script>
 // 로그인 후 돌아갈 페이지 (예: login.html?next=map.html)
@@ -201,6 +208,19 @@ if(PPX.ready) {
   PPX.db.auth.onAuthStateChange(ev => { if(ev === 'PASSWORD_RECOVERY') showRecovery(); });
   if(recovering) showRecovery();
 }
+
+// 카카오로 시작하기 (2026-12-21): 처음이면 돌아온 뒤 PPX.me()가 가입 마무리 화면으로 보냄
+if(PPX.ready && PPX.socialOk() && !recovering) {
+  const kb = document.getElementById('kakaoBtn');
+  kb.classList.add('on'); document.getElementById('kakaoOr').style.display = '';
+  kb.onclick = async () => {
+    kb.disabled = true;
+    try { await PPX.signInKakao(nextPage); }
+    catch(e) { kb.disabled = false; showToast(PPX.koError(e)); }
+  };
+}
+// 카카오 화면에서 '취소'하고 돌아온 경우
+if(/error=access_denied/.test(location.hash + location.search)) showToast('카카오 로그인을 취소했어요');
 
 // 이미 로그인했거나, 메일 인증 링크를 눌러 돌아온 경우 바로 이동
 (async () => {

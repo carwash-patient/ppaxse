@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F1EC">
+<title>가입 마무리 · 빡세</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<!-- 2026-12-21 간편 로그인(카카오)으로 처음 들어온 분: 약관·만 14세 동의와 닉네임을 한 번만 받음 -->
+<style>
+:root{--deep:#F2F1EC;--line:rgba(38,43,51,.12);--muted:rgba(38,43,51,.62)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;color:#262B33;background:var(--deep);overflow-x:hidden;display:flex;align-items:center;justify-content:center}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse 65% 45% at 10% 0%,rgba(181,201,95,.22),transparent 60%),radial-gradient(ellipse 50% 40% at 95% 100%,rgba(229,154,79,.12),transparent 60%),#F2F1EC}
+.page{position:relative;z-index:5;width:100%;max-width:420px;padding:24px 20px}
+.brand{text-align:center;margin-bottom:22px}
+.brand-name{font-family:'Black Han Sans',sans-serif;font-size:28px;letter-spacing:-.5px}
+.brand-name em{color:#E08A3C;font-style:normal}
+.card{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:28px;padding:28px 24px;box-shadow:0 40px 100px rgba(38,43,51,.225)}
+.title{font-size:20px;font-weight:900;letter-spacing:-.3px}
+.sub{font-size:13px;color:var(--muted);margin:6px 0 20px;line-height:1.6;word-break:keep-all}
+.kakao-ok{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#FEE500;color:rgba(0,0,0,.85);font-size:12px;font-weight:800;margin-bottom:12px}
+.kakao-ok svg{width:14px;height:14px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:7px}
+.field input[type=text]{width:100%;min-height:52px;border:1.5px solid rgba(38,43,51,.08);border-radius:14px;background:rgba(242,241,236,.65);color:#262B33;padding:0 16px;font-family:inherit;font-size:15px;outline:none}
+.field input[type=text]:focus{border-color:rgba(150,170,60,.7)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(38,43,51,.1);background:transparent;color:#262B33;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.chip.on{background:rgba(181,201,95,.25);border-color:#96AA3C}
+.agree{border:1px solid rgba(38,43,51,.08);border-radius:16px;padding:6px 14px;margin-top:4px}
+.agree label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:14px;line-height:1.5;cursor:pointer;word-break:keep-all}
+.agree label+label{border-top:1px solid rgba(38,43,51,.06)}
+.agree input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:#262B33}
+.agree a{color:inherit;text-decoration:underline}
+.agree .opt{color:var(--muted);font-weight:400}
+.info{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(38,43,51,.021);border:1px solid rgba(38,43,51,.056);font-size:12px;line-height:1.7;color:var(--muted)}
+.info b{color:#262B33}
+.btn{width:100%;min-height:54px;border:none;border-radius:16px;background:#262B33;color:#F2F1EC;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;margin-top:18px}
+.btn:disabled{opacity:.5}
+.quit{display:block;margin:16px auto 0;background:none;border:none;color:rgba(38,43,51,.5);font-family:inherit;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(239,68,68,.9);color:#262B33;padding:12px 22px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;transition:.3s;z-index:999;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.5;word-break:keep-all}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 어두운 화면 (2026-12-21 대표 지적: 경로 고르기 글씨가 안 보임) */
+html[data-theme=dark]{--deep:#161E1C;--line:rgba(255,255,255,.12);--muted:rgba(217,220,227,.68)}
+html[data-theme=dark],html[data-theme=dark] body{color:#D9DCE3;background:var(--deep)}
+html[data-theme=dark] .bg{background:#161E1C}
+html[data-theme=dark] .card{background:rgba(29,40,37,.86);box-shadow:0 40px 100px rgba(0,0,0,.45)}
+html[data-theme=dark] .field input[type=text]{border-color:rgba(255,255,255,.1);background:rgba(22,30,28,.6);color:#D9DCE3}
+html[data-theme=dark] .chip{color:#D9DCE3;border-color:rgba(255,255,255,.2)}
+html[data-theme=dark] .chip.on{background:rgba(198,220,117,.2);border-color:#C6DC75;color:#F2F5EA}
+html[data-theme=dark] .agree{border-color:rgba(255,255,255,.1)}
+html[data-theme=dark] .agree label+label{border-top-color:rgba(255,255,255,.08)}
+html[data-theme=dark] .agree input{accent-color:#C6DC75}
+html[data-theme=dark] .info{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+html[data-theme=dark] .info b{color:#D9DCE3}
+html[data-theme=dark] .btn{background:#C6DC75;color:#161E1C}
+html[data-theme=dark] .quit{color:rgba(217,220,227,.6)}
+html[data-theme=dark] .toast{color:#fff}
+</style>
+<script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/login.css?v=20261212a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c">
+</head>
+<body>
+<div class="bg"></div>
+<div class="page">
+  <div class="brand"><div class="brand-name">빡<em>세</em></div></div>
+  <div class="card" id="card" style="visibility:hidden">
+    <div class="kakao-ok" id="viaBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.53 2 10.88c0 2.8 1.86 5.27 4.66 6.66l-.95 3.48c-.08.3.26.54.52.37l4.15-2.74c.53.06 1.07.1 1.62.1 5.52 0 10-3.53 10-7.87S17.52 3 12 3z"/></svg>카카오 계정으로 확인됐어요</div>
+    <div class="title">가입 마무리</div>
+    <div class="sub">처음 한 번만 확인할게요. 닉네임은 나중에 내 정보에서 바꿀 수 있어요.</div>
+
+    <div class="field">
+      <label for="nick">닉네임</label>
+      <input type="text" id="nick" maxlength="20" placeholder="세차왕○○" autocomplete="nickname">
+    </div>
+
+    <div class="field">
+      <label>빡세를 어떻게 알게 되셨어요? <span style="font-weight:400">(선택)</span></label>
+      <div class="chips" id="src">
+        <button type="button" class="chip" data-s="cafe">네이버 카페</button>
+        <button type="button" class="chip" data-s="insta">인스타그램</button>
+        <button type="button" class="chip" data-s="youtube">유튜브</button>
+        <button type="button" class="chip" data-s="search">검색</button>
+        <button type="button" class="chip" data-s="friend">지인 추천</button>
+        <button type="button" class="chip" data-s="poster">포스터·QR</button>
+        <button type="button" class="chip" data-s="other">기타</button>
+      </div>
+      <input type="text" id="srcNote" maxlength="30" placeholder="어디서 알게 되셨어요?" aria-label="알게 된 곳 직접 쓰기" style="display:none;margin-top:8px">
+    </div>
+
+    <div class="agree">
+      <label><input type="checkbox" id="all"><b>전체 동의</b></label>
+      <label><input type="checkbox" class="req"><span><a href="privacy.html#terms" target="_blank">서비스 이용약관</a> 동의 <b>(필수)</b></span></label>
+      <label><input type="checkbox" class="req"><span><a href="privacy.html" target="_blank">개인정보 수집·이용</a> 동의 <b>(필수)</b></span></label>
+      <label><input type="checkbox" class="req"><span>만 14세 이상입니다 <b>(필수)</b></span></label>
+      <label><input type="checkbox" class="opt-c" id="mkt"><span>빡세의 혜택·이벤트 등 광고성 정보를 이메일로 받겠습니다 <span class="opt">(선택)</span></span></label>
+    </div>
+    <div class="info">
+      <b>카카오에서 받는 정보</b> 닉네임, 이메일 · 선택: 프로필 사진<br>
+      <b>쓰는 곳</b> 로그인·본인 확인, 문의 응대, 기프티콘 추첨 · 동의한 분께만 혜택·이벤트 소식 메일<br>
+      <b>보관</b> 탈퇴할 때까지 (마이페이지에서 언제든 탈퇴하면 바로 삭제)
+    </div>
+
+    <button class="btn" id="go">🫧 빡세 시작하기</button>
+    <button class="quit" id="quit" type="button">가입하지 않고 나가기</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261117"></script>
+<script src="js/ppx.js?v=20261221k"></script>
+<script>
+const nextPage = (() => {
+  const n = new URLSearchParams(location.search).get('next') || 'map.html';
+  return /^(r\/(\?[\w=&%-]*)?|[\w-]+\.html(\?[\w=&%-]*)?)$/.test(n) && !/^(login|join|finish)\.html/.test(n) ? n : 'map.html';
+})();
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(showToast.t); showToast.t = setTimeout(() => t.classList.remove('show'), Math.max(2800, String(msg).length * 90));
+}
+
+// 동의 체크: 전체 ↔ 하나씩
+const items = [...document.querySelectorAll('.req, .opt-c')], all = document.getElementById('all');
+all.onchange = () => items.forEach(c => c.checked = all.checked);
+items.forEach(c => c.onchange = () => { all.checked = items.every(x => x.checked); });
+
+// 알게 된 경로 (링크 꼬리표로 들어왔으면 미리 골라 둠)
+let src = '';
+{ const r = PPX.myRef ? PPX.myRef() : null, M = { cafe: 'cafe', insta: 'insta', youtube: 'youtube', qr: 'poster', poster: 'poster' }; if(r && M[r]) src = M[r]; }
+function renderSrc() {
+  document.querySelectorAll('#src .chip').forEach(c => c.classList.toggle('on', c.dataset.s === src));
+  document.getElementById('srcNote').style.display = src === 'other' ? 'block' : 'none';
+}
+document.querySelectorAll('#src .chip').forEach(c => c.onclick = () => { src = src === c.dataset.s ? '' : c.dataset.s; renderSrc(); });
+renderSrc();
+
+(async () => {
+  if(!PPX.ready) { location.replace('login.html'); return; }
+  let me = null;
+  try { me = await PPX.me(); } catch(e) {}
+  if(!me) { location.replace('login.html?next=' + encodeURIComponent(nextPage)); return; }
+  if(!PPX.needsFinish(me)) { location.replace(nextPage); return; }   // 이미 마무리했으면 바로 이동
+  if(me.provider !== 'kakao') document.getElementById('viaBadge').style.display = 'none';
+  document.getElementById('nick').value = me.nickname || '';
+  document.getElementById('card').style.visibility = '';
+})();
+
+document.getElementById('go').onclick = async () => {
+  const nick = document.getElementById('nick').value.trim();
+  if(!nick) { document.getElementById('nick').focus(); return showToast('닉네임을 입력해 주세요'); }
+  if(PPX.badText(nick)) return showToast('닉네임에 쓸 수 없는 말이 들어 있어요');
+  if(!document.querySelectorAll('.req').length || [...document.querySelectorAll('.req')].some(c => !c.checked)) return showToast('필수 항목에 모두 동의해 주세요');
+  const b = document.getElementById('go'); b.disabled = true; b.textContent = '저장 중…';
+  try {
+    await PPX.finishSignup({ nickname: nick, age14: true, marketing: document.getElementById('mkt').checked,
+      src, note: src === 'other' ? document.getElementById('srcNote').value.trim() : null });
+    location.replace(nextPage);
+  } catch(e) { b.disabled = false; b.textContent = '🫧 빡세 시작하기'; showToast(PPX.koError(e)); }
+};
+
+// 가입하지 않고 나가기: 방금 생긴 빡세 계정을 바로 지움
+document.getElementById('quit').onclick = async () => {
+  if(!await PPX.ask('가입하지 않고 나갈까요?\n빡세에 저장된 정보는 바로 지워요.', { ok: '나가기', cancel: '계속 가입하기' })) return;
+  try { await PPX.deleteAccount(); } catch(e) { try { await PPX.signOut(); } catch(x) {} }
+  location.replace('./');
+};
+</script>
+</body>
+</html>
