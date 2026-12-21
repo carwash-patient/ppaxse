@@ -354,8 +354,36 @@
     // ── 간편 로그인 (2026-12-21, 카카오) ──
     // 이메일 가입이 아닌데 약관 동의 기록이 없으면 가입 마무리가 필요함
     needsFinish(p) { return !!p && p.provider !== 'email' && p.provider !== 'anonymous' && !p.agreed_at; },
-    // 아이폰 앱 안에서는 애플 로그인이 들어갈 때까지 카카오 버튼을 숨김 (애플 심사 4.8)
-    socialOk() { return !/PpaxseApp-iOS/.test(navigator.userAgent || ''); },
+    // 아이폰 앱 안에서는 Apple 로그인 연결이 있는 새 앱(1.1~)에서만 간편 로그인 버튼을 보임 (애플 심사 4.8)
+    // 예전 앱(1.0)은 연결이 없어서 카카오 버튼도 숨김
+    socialOk() { return !/PpaxseApp-iOS/.test(navigator.userAgent || '') || PPX.appleOk(); },
+    // Apple로 계속하기: 아이폰 앱(1.1~) 안에서만 (2026-12-21)
+    appleOk() {
+      try { return /PpaxseApp-iOS/.test(navigator.userAgent || '') && !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ppxApple); }
+      catch (e) { return false; }
+    },
+    // 아이폰 기본 애플 로그인 창 → 받은 증표(token)로 Supabase 로그인. 끝나면 호출한 쪽이 다음 화면으로 이동
+    // (처음 온 분은 PPX.me()가 가입 마무리 화면으로 보냄)
+    async signInApple() {
+      if (!ready) throw new Error('로그인 기능을 준비 중이에요');
+      if (!PPX.appleOk()) throw new Error('아이폰 앱에서만 쓸 수 있어요');
+      const raw = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const hashed = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const r = await new Promise(resolve => {
+        const t = setTimeout(() => { window.__ppxAppleDone = null; resolve({ error: 'timeout' }); }, 300000);
+        window.__ppxAppleDone = res => { clearTimeout(t); window.__ppxAppleDone = null; resolve(res || { error: 'failed' }); };
+        window.webkit.messageHandlers.ppxApple.postMessage({ nonce: hashed });
+      });
+      if (r.error === 'canceled') throw new Error('애플 로그인을 취소했어요');
+      if (r.error || !r.token) throw new Error('애플 로그인에 실패했어요. 잠시 뒤 다시 시도해 주세요');
+      await prepareClaim();
+      const { error } = await db.auth.signInWithIdToken({ provider: 'apple', token: r.token, nonce: raw });
+      if (error) throw error;
+      // 애플은 이름을 처음 한 번만 줌 → 가입 마무리 화면 닉네임 칸에 미리 채우는 데만 씀
+      try { if (r.name) sessionStorage.setItem('ppxSocialName', String(r.name).slice(0, 20)); } catch (e) {}
+      profileCache = null;
+      return true;
+    },
     // 카카오 화면으로 갔다가 login.html 로 돌아옴 → 처음이면 가입 마무리, 아니면 원래 보던 곳(next)
     async signInKakao(next) {
       if (!ready) throw new Error('로그인 기능을 준비 중이에요');

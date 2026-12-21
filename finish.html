@@ -102,7 +102,7 @@ html[data-theme=dark] .toast{color:#fff}
       <label><input type="checkbox" class="opt-c" id="mkt"><span>빡세의 혜택·이벤트 등 광고성 정보를 이메일로 받겠습니다 <span class="opt">(선택)</span></span></label>
     </div>
     <div class="info">
-      <b>카카오에서 받는 정보</b> 닉네임, 이메일 · 선택: 프로필 사진<br>
+      <span id="viaInfo"><b>카카오에서 받는 정보</b> 닉네임, 이메일 · 선택: 프로필 사진</span><br>
       <b>쓰는 곳</b> 로그인·본인 확인, 문의 응대, 기프티콘 추첨 · 동의한 분께만 혜택·이벤트 소식 메일<br>
       <b>보관</b> 탈퇴할 때까지 (마이페이지에서 언제든 탈퇴하면 바로 삭제)
     </div>
@@ -115,7 +115,7 @@ html[data-theme=dark] .toast{color:#fff}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261221k"></script>
+<script src="js/ppx.js?v=20261221m"></script>
 <script>
 const nextPage = (() => {
   const n = new URLSearchParams(location.search).get('next') || 'map.html';
@@ -148,8 +148,19 @@ renderSrc();
   try { me = await PPX.me(); } catch(e) {}
   if(!me) { location.replace('login.html?next=' + encodeURIComponent(nextPage)); return; }
   if(!PPX.needsFinish(me)) { location.replace(nextPage); return; }   // 이미 마무리했으면 바로 이동
-  if(me.provider !== 'kakao') document.getElementById('viaBadge').style.display = 'none';
-  document.getElementById('nick').value = me.nickname || '';
+  // 어디로 들어왔는지 표시 (2026-12-21 Apple 추가)
+  if(me.provider === 'apple') {
+    const b = document.getElementById('viaBadge');
+    b.style.background = '#000'; b.style.color = '#fff';
+    b.lastChild.textContent = 'Apple 계정으로 확인됐어요';
+    b.querySelector('svg').style.display = 'none';
+    document.getElementById('viaInfo').innerHTML = '<b>Apple에서 받는 정보</b> 이메일(또는 애플이 만든 대신 받는 주소) · 처음 한 번: 이름';
+  } else if(me.provider !== 'kakao') document.getElementById('viaBadge').style.display = 'none';
+  // 닉네임: 애플이 준 이름 → 계정 닉네임. 애플 '이메일 가리기' 주소에서 만든 닉네임은 비워 둠
+  let nk = '';
+  try { nk = sessionStorage.getItem('ppxSocialName') || ''; } catch(e) {}
+  if(!nk && !(me.provider === 'apple' && /privaterelay/i.test(me.email || ''))) nk = me.nickname || '';
+  document.getElementById('nick').value = nk;
   document.getElementById('card').style.visibility = '';
 })();
 
@@ -162,6 +173,7 @@ document.getElementById('go').onclick = async () => {
   try {
     await PPX.finishSignup({ nickname: nick, age14: true, marketing: document.getElementById('mkt').checked,
       src, note: src === 'other' ? document.getElementById('srcNote').value.trim() : null });
+    try { sessionStorage.removeItem('ppxSocialName'); } catch(x) {}
     location.replace(nextPage);
   } catch(e) { b.disabled = false; b.textContent = '🫧 빡세 시작하기'; showToast(PPX.koError(e)); }
 };
