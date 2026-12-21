@@ -1,0 +1,57 @@
+{
+ "slug": "long-parked-car-wash",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "long-parked-car-wash-01.jpg",
+   "kind": "cover",
+   "head": "오래 세워 둔 차 첫 세차 — 장기 주차 뒤 먼지·새똥·낙엽 정리 순서"
+  },
+  {
+   "file": "long-parked-car-wash-02.jpg",
+   "kind": "section",
+   "head": "세차 전에 먼저 한 바퀴 둘러볼 것"
+  },
+  {
+   "file": "long-parked-car-wash-03.jpg",
+   "kind": "section",
+   "head": "장기 주차 뒤 첫 세차 순서"
+  },
+  {
+   "file": "long-parked-car-wash-04.jpg",
+   "kind": "section",
+   "head": "두껍게 쌓인 먼지, 털까요 씻을까요 — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "long-parked-car-wash-05.jpg",
+   "kind": "section",
+   "head": "낙엽·먼지가 숨어 있는 곳"
+  },
+  {
+   "file": "long-parked-car-wash-06.jpg",
+   "kind": "section",
+   "head": "첫 주행 전후에 함께 볼 것"
+  },
+  {
+   "file": "long-parked-car-wash-07.jpg",
+   "kind": "section",
+   "head": "실내도 한 번 — 환기와 매트"
+  },
+  {
+   "file": "long-parked-car-wash-08.jpg",
+   "kind": "section",
+   "head": "장기 주차 뒤 세차에서 피하면 좋은 것"
+  },
+  {
+   "file": "long-parked-car-wash-09.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "long-parked-car-wash-10.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
