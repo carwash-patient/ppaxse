@@ -2180,7 +2180,8 @@ function restoreView() {
 let addLinkDone = false;
 function addFromLink() { if(addLinkDone) return; addLinkDone = true; if(/[?&]add=1/.test(location.search)) setTimeout(startAddPlace, 300); }
 async function decideStart() {
-  try { return await decideStart0(); } finally { viewReady = true; addFromLink(); filterFromLink(); }   // 이후 지도가 멈출 때마다(idle) 저장
+  // 2026-12-22: 저장해 둔 목록으로 바로 열면 지도가 자리를 옮긴 신호(idle)가 안 와서 옛 자리(서울)의 핀만 남고 고른 지역이 비어 보였음 → 자리를 정한 뒤 한 번 더 그림
+  try { return await decideStart0(); } finally { viewReady = true; refreshArea(); setTimeout(refreshArea, 700); addFromLink(); filterFromLink(); }   // 이후 지도가 멈출 때마다(idle) 저장
 }
 // 가이드 글의 '셀프세차장 지도에서 찾기' 같은 버튼으로 왔으면(map.html?f=self) 그 종류 필터를 켠 채로 시작, 한 번만 (2026-12-14 시험)
 // 버튼을 직접 누른 게 아니라 이용 행동 기록의 '필터'로는 세지 않고 view 'map:link-filter 종류'로 따로 셈
