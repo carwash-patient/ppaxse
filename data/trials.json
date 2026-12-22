@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22 09:39",
- "built": "2026-12-22 09:39",
+ "updated": "2026-12-22 14:10",
+ "built": "2026-12-22 14:18",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -1711,6 +1711,29 @@
    "source": "디너의여왕 캠페인 페이지",
    "checked": "2026-12-22 09:39",
    "img": "data/trials-img/daol-incheon-20261222"
+  },
+  {
+   "id": "n09-kegane-2-20261222",
+   "brand": "케가네 (엔공구 N09)",
+   "account": "n09_korea",
+   "title": "케가네 2종 체험단 (하이브리드 V7·레더 클리너)",
+   "category": "세차용품",
+   "type": "배송형",
+   "item": "택 1 — 케가네 하이브리드 V7 500ml (광택 퀵 디테일러) / 케가네 레더 클리너 500ml (pH 중성 가죽 클리너)",
+   "start": "2026-12-22",
+   "end": "2026-12-29",
+   "announce": "2026-12-30",
+   "announce_how": "개별 DM",
+   "people": 18,
+   "channel": "인스타",
+   "mission": "인스타 피드 또는 릴스 1개 · 필수 해시태그 5개 이상 · 사용 전·후 비교 사진 또는 영상 1개 이상",
+   "how": "@n09_korea 팔로우 → 공고 게시물 좋아요 → 댓글로 원하는 제품과 참여 이유 남기기",
+   "condition": "제품별 9명씩 총 18명. 공개 계정으로 인스타에 후기 올릴 수 있는 분. 작성한 콘텐츠는 제품 상세페이지·업체 홍보 자료로 쓰일 수 있음",
+   "apply": "https://www.instagram.com/p/DhPNnaRyLEe/",
+   "post": "https://www.instagram.com/p/DhPNnaRyLEe/",
+   "source": "인스타그램 @n09_korea",
+   "checked": "2026-12-22 14:10",
+   "img": "data/trials-img/n09-kegane-2-20261222"
   }
  ]
 }
