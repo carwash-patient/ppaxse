@@ -210,6 +210,10 @@ body:has(#addPanel.open) .fb-btn{display:none}
 /* 종류를 누르면 버튼 줄 바로 밑에 뜨는 '중요 포인트' 줄 (누를 수 없음, 정보 모이는 중) */
 .type-hint{position:absolute;top:10px;left:0;right:0;z-index:12;display:none;align-items:center;gap:8px;padding:7px 14px;background:rgba(242,241,236,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none}
 #mapArea.has-hint .type-hint{display:flex}
+/* 고른 종류가 이 화면에 없을 때: 빈 지도로 두지 않고 다른 종류를 바로 볼 수 있게 */
+.type-empty{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:12;width:max-content;max-width:calc(100% - 48px);padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:#FFFFFF;color:#262B33;font:inherit;font-size:14px;font-weight:700;line-height:1.55;text-align:center;word-break:keep-all;cursor:pointer;box-shadow:0 8px 22px rgba(38,43,51,.18)}
+.type-empty b{display:block;margin-top:6px;color:#11675D;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.type-empty[hidden],.picking .type-empty{display:none}
 .type-hint .th-soon{flex-shrink:0;font-size:10.5px;font-weight:900;letter-spacing:.3px;padding:2px 8px;border-radius:6px;border:1px dashed rgba(229,154,79,.275);color:#9A4F12;background:rgba(229,154,79,.04)}
 .type-hint .th-list{color:rgba(38,43,51,.5);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 #mapArea.has-hint .add-btn,#mapArea.has-hint .research-btn,#mapArea.has-hint .start-hint,#mapArea.has-hint .pick-search,#mapArea.has-hint .pick-banner{top:48px}
@@ -453,7 +457,7 @@ body:has(#addPanel.open) .fb-btn{display:none}
 .nav-item-label{white-space:nowrap}
 .nav-item.nav-home{color:#0F4A44}.nav-item.nav-home .nav-item-label{font-weight:800}   /* 홈 칸은 늘 진한 채운 집 (12/10 대표) */
 </style><link rel="stylesheet" href="css/teal-light.css?v=s4">
-<script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/map.css?v=20261214r"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261218b">
+<script src="js/theme.js?v=20261218a"></script><link rel="stylesheet" href="css/dark/map.css?v=20261222t"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261218b">
 <style>
 /* 2026-12-18 대표 승인: 지도 화면 구세대 먹색(#262B33)·웜그레이(#EBE9E3) → 빡세 청록 팔레트 (빡시 시안, 단 핀은 청록 몸통+종류 색 점) */
 .search-input{background:#FFFFFF;border:1.5px solid #C9D7D3;color:#15332B}
@@ -491,12 +495,12 @@ html[data-theme=dark] .locate-btn{color:#6FDCCD}
 
 <div class="filters" id="filterBar">
   <button class="region-btn" id="regionBtn" type="button"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#pin"/></svg> <span id="regionLabel">지역 선택</span> ▾</button>
-  <div class="chip on" data-f="all">전체</div>
   <div class="chip" data-f="self"><i class="cd" style="background:#3E7BD6"></i>셀프세차</div>
   <div class="chip" data-f="hand"><i class="cd" style="background:#E59A4F"></i>손세차</div>
   <div class="chip" data-f="detail"><i class="cd" style="background:#8E6CC8"></i>디테일링</div>
   <div class="chip" data-f="notouch"><i class="cd" style="background:#9DB43F"></i>노터치</div>
   <div class="chip" data-f="auto"><i class="cd" style="background:#6B7078"></i>자동세차</div>
+  <div class="chip" data-f="all">전체</div>
 </div>
 
 <div id="mapArea">
@@ -510,6 +514,7 @@ html[data-theme=dark] .locate-btn{color:#6FDCCD}
       <span style="display:inline-block;margin-top:8px">아래 <b>목록</b>으로도 세차장을 찾을 수 있어요.</span>
     </div>
   </div>
+  <button class="type-empty" id="typeEmpty" type="button" data-track="map-type-empty" hidden></button>
   <div class="type-hint" id="typeHint" aria-hidden="true"><span class="th-soon">📝 정보 모으는 중</span><span class="th-list" id="typeHintList"></span></div>
   <button class="research-btn" id="researchBtn" onclick="researchArea()">🔄 이 지역 재검색</button>
   <div class="locate-btn" id="locateBtn" role="button" aria-label="내 위치로 이동"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#locate"/></svg></div>
@@ -604,6 +609,11 @@ const skillLabel={beginner:'🌱세린이',mid:'💨중수',pro:'✨고수',mani
 const facilityKeys=['foam','under','indoor','h24'];
 // 필터: 종류는 여러 개 골라 '또는'(하나라도 되는 곳), 시설은 여러 개 골라 '그리고'(모두 되는 곳)
 const selTypes = new Set(), selFac = new Set();
+// 2026-12-22 대표 결정: 종류는 하나만 고름(다시 누르면 처음 화면). 아무것도 안 고른 처음 화면은 셀프·손세차·디테일링·노터치·종류 확인 중만, '전체'를 누르면 주유소 자동세차까지
+// 마지막에 고른 종류는 이 휴대폰에 기억해 다음에 그대로 켜 줌. 이름으로 찾을 때는 숨긴 곳도 나옴
+let showAll = false;
+const BASE_TYPES = new Set(['self', 'hand', 'detail', 'notouch', 'wash']), TYPE_KEEP = 'ppxMapType';
+try { const k = localStorage.getItem(TYPE_KEEP); if(k === 'all') showAll = true; else if(/^(self|hand|detail|notouch|auto)$/.test(k || '')) selTypes.add(k); } catch(e) {}
 // 세차장의 종류 전부 (대표 종류가 맨 앞)
 const typesOf = p => (p.types && p.types.length) ? p.types : [p.type];
 const typeNames = p => typesOf(p).map(t => typeLabel[t] || t);
@@ -813,28 +823,32 @@ function updateMarkerSelected(id) { renderNaverMarkers(); }
 function syncChips() {
   document.querySelectorAll('.chip').forEach(c => {
     const f = c.dataset.f;
-    c.classList.toggle('on', f === 'all' ? !selTypes.size && !selFac.size : selTypes.has(f) || selFac.has(f));
+    const on = f === 'all' ? showAll : selTypes.has(f) || selFac.has(f);
+    c.classList.toggle('on', on); c.setAttribute('aria-pressed', on);
   });
 }
 // 종류별 중요 포인트 (아직 정보가 모이는 중이라 '준비 중'으로 흐리게만 보여 줌, 누를 수 없음)
 const TYPE_HINT = { self: ['24시간', '개인 용품', '실내 베이'], hand: ['예약 필수', '실내 청소'], detail: ['시트 탈거', '예약 필요'],
   auto: ['주유 할인', '마무리 직원'], notouch: ['드라잉 공간', '24시간'] };
-let hintType = null;   // 마지막으로 켠 종류
+let hintType = [...selTypes][0] || null;   // 마지막으로 켠 종류
 function updateTypeHint() {
   if(hintType && !selTypes.has(hintType)) hintType = [...selTypes].pop() || null;
   const list = hintType && TYPE_HINT[hintType];
   document.getElementById('typeHintList').textContent = list ? list.join(' · ') : '';
   document.getElementById('mapArea').classList.toggle('has-hint', !!list);
 }
+function pickType(f) {
+  const was = f === 'all' ? showAll : selTypes.has(f);
+  selTypes.clear(); selFac.clear(); showAll = false;
+  if(!was) { if(f === 'all') showAll = true; else { selTypes.add(f); hintType = f; } }
+}
 document.querySelectorAll('.chip').forEach(chip => {
+  chip.setAttribute('role', 'button'); chip.tabIndex = 0;
+  chip.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.onclick(); } };
   chip.onclick = () => {
     const f = chip.dataset.f;
-    if(f === 'all') { selTypes.clear(); selFac.clear(); }
-    else {
-      const set = typeLabel[f] ? selTypes : selFac;
-      set.has(f) ? set.delete(f) : set.add(f);
-      if(set === selTypes && set.has(f)) hintType = f;
-    }
+    pickType(f);
+    try { const k = showAll ? 'all' : [...selTypes][0]; k ? localStorage.setItem(TYPE_KEEP, k) : localStorage.removeItem(TYPE_KEEP); } catch(e) {}
     syncChips();
     updateTypeHint();
     closeDetail();
@@ -943,9 +957,20 @@ function searchQuery(){ return document.getElementById('searchInput').value.trim
 function filteredPlaces() {
   const q = searchQuery();
   let list = q ? places.filter(p => p.name.includes(q) || p.addr.includes(q) || p.region.includes(q)) : areaPlaces;
-  if(selTypes.size) list = list.filter(p => typesOf(p).some(t => selTypes.has(t)));
+  if(selTypes.size) { const one = list.filter(p => typesOf(p).some(t => selTypes.has(t))); list = q && !one.length ? list : one; }   // 이름으로 찾았는데 고른 종류에 없으면 종류와 상관없이 보여 줌
+  else if(!showAll && !q) list = list.filter(p => typesOf(p).some(t => BASE_TYPES.has(t)));
   if(selFac.size)   list = list.filter(p => [...selFac].every(k => k === 'talk' ? p.comment_count > 0 : p[k] === true));
   return list;
+}
+
+// 고른 종류(또는 처음 화면 종류)가 하나라도 보일 때까지 지도를 한 단계씩 넓힘 (가운데는 그대로)
+const typeShown = p => { const t = typesOf(p); return selTypes.size ? t.some(x => selTypes.has(x)) : showAll || t.some(x => BASE_TYPES.has(x)); };
+function widenMap() {
+  const b = naverMap.getBounds(), c = naverMap.getCenter(), z0 = naverMap.getZoom();
+  const hLat = (b.getNE().lat() - b.getSW().lat()) / 2, hLng = (b.getNE().lng() - b.getSW().lng()) / 2, list = places.filter(typeShown);
+  let z = z0, k = 1;
+  do { z--; k *= 2; } while(z > 7 && !list.some(p => Math.abs(p.lat - c.lat()) < hLat * k * .75 && Math.abs(p.lng - c.lng()) < hLng * k * .8));   // 가장자리에 걸쳐 버튼에 가리지 않게 조금 안쪽 기준
+  naverMap.setZoom(Math.max(z, 6), true);
 }
 
 function sortedPlaces(list) {
@@ -991,6 +1016,12 @@ function renderList() {
   else if(fp.length > MAX_LIST) html += `<div class="list-note">가까운 ${MAX_LIST}곳만 보여드려요.<br>지도를 확대하면 더 정확하게 볼 수 있어요.</div>`;
   document.getElementById('placeList').innerHTML = html;
   updateListToggle();
+  const te = document.getElementById('typeEmpty'), one = [...selTypes][0];
+  te.hidden = !(viewReady && naverMap && places.length && !q && !activeId && !fp.length);
+  if(!te.hidden) {
+    te.innerHTML = `현재 보이는 지도에는<br>${one ? typeLabel[one] + (one === 'detail' ? '이' : '가') : '세차장이'} 없어요.<b>범위 넓히기</b>`;
+    te.onclick = widenMap;
+  }
 }
 
 // ══════════════════════════════════════════════════
@@ -2190,9 +2221,7 @@ function filterFromLink() {
   if(filterLinkDone) return; filterLinkDone = true;
   let f = ''; try { f = new URLSearchParams(location.search).get('f') || ''; } catch(e) { return; }
   if(!/^(self|hand|notouch|auto|detail)$/.test(f) || selTypes.has(f)) return;
-  const chip = document.querySelector('.chip[data-f="' + f + '"]');
-  if(!chip || !chip.onclick) return;
-  chip.onclick();
+  pickType(f); syncChips(); updateTypeHint(); refreshArea();   // 링크로 켠 종류는 기억하지 않음
   if(window.PPXAct) PPXAct.log('view', 'map:link-filter ' + f);
 }
 async function decideStart0() {
@@ -2257,6 +2286,7 @@ async function ensureFull(p) {
   return p;
 }
 
+syncChips(); updateTypeHint();
 renderList();
 window.addEventListener('load', () => {
   initNaverMap();

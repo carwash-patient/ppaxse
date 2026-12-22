@@ -300,4 +300,5 @@ html[data-theme=dark] .nav-item.active .nav-item-icon,html[data-theme=dark] nav.
 /* 네이버 지도 그림을 어둡게 (12/10 대표). 네이버 공식 어두운 지도는 지금 열쇠로 '서비스 오류'라, 지도 그림 조각에만 색 뒤집기.
    세차장 표시·글자 상자는 그림 조각이 아니라 그대로 */
 html[data-theme=dark] #naverMap img[src*="pstatic.net/styles"]{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.8) saturate(.75)}
-
+html[data-theme=dark] .type-empty{border:1px solid var(--line);background:#1D2825;color:#D9DCE3;box-shadow:0 8px 22px rgba(0,0,0,0.35)}
+html[data-theme=dark] .type-empty b{color:#74DCD0}
