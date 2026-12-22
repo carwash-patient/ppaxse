@@ -1,0 +1,52 @@
+{
+ "slug": "wheel-well-cleaning",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "wheel-well-cleaning-01.jpg",
+   "kind": "cover",
+   "head": "휠하우스(바퀴 안쪽 펜더) 닦는 법 — 흙·제설제가 쌓이는 곳"
+  },
+  {
+   "file": "wheel-well-cleaning-02.jpg",
+   "kind": "section",
+   "head": "휠하우스 안쪽은 어떻게 생겼을까요?"
+  },
+  {
+   "file": "wheel-well-cleaning-03.jpg",
+   "kind": "section",
+   "head": "휠하우스 청소, 언제 하면 좋을까요?"
+  },
+  {
+   "file": "wheel-well-cleaning-04.jpg",
+   "kind": "section",
+   "head": "휠하우스 세차 순서"
+  },
+  {
+   "file": "wheel-well-cleaning-05.jpg",
+   "kind": "section",
+   "head": "펜더 안쪽 세척할 때 조심할 곳"
+  },
+  {
+   "file": "wheel-well-cleaning-06.jpg",
+   "kind": "section",
+   "head": "휠하우스 청소, 보호제까지 발라야 할까요? — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "wheel-well-cleaning-07.jpg",
+   "kind": "section",
+   "head": "자주 하는 실수"
+  },
+  {
+   "file": "wheel-well-cleaning-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "wheel-well-cleaning-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
