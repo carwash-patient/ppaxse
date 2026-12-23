@@ -186,14 +186,14 @@ html[data-theme=dark] .pg-t,html[data-theme=dark] .section-title,html[data-theme
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261218b"></script>
+<script src="js/ppx.js?v=20261224a"></script>
 <script src="js/feedback.js?v=20261218a" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script>setTimeout(() => { if(window.PPX && PPX.thanks) PPX.thanks(); }, 1500);</script>
 <script src="js/ev.js?v=20261215a"></script>
 <script src="js/ret.js?v=20261215c"></script>
 <script>
 const escHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const skillLabel={beginner:'🌱 세린이',mid:'💨 폼건은 기본이죠',pro:'✨ 디테일링 직접 함',maniac:'🫧 3시간은 기본 아닌가?'};
+const skillLabel={beginner:'🌱 세린이',mid:'💨 폼건은 기본이죠',bucket:'🪣 버킷은 필수죠',pro:'✨ 디테일링 직접 함',maniac:'🫧 3시간은 기본 아닌가?'};
 const carLabel={sedan:'🚗 세단',suv:'🚙 SUV',sports:'🏎️ 스포츠',ev:'⚡ 전기차',coupe:'🚘 쿠페',truck:'🛻 트럭',van:'🚐 밴',other:'🚔 기타'};
 
 const repState = {pending:'확인 대기', applied:'반영됨', dismissed:'반영 안 함'};

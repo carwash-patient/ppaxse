@@ -423,7 +423,7 @@
         if (!n) throw new Error('닉네임을 입력해 주세요');
         row.nickname = n;
       }
-      if (['beginner', 'mid', 'pro', 'maniac'].includes(skill)) row.skill = skill;
+      if (['beginner', 'mid', 'bucket', 'pro', 'maniac'].includes(skill)) row.skill = skill;
       if (Array.isArray(garage)) {
         const g = garage.filter(x => x && x.t).slice(0, 8);
         row.cars = g.map(x => x.t);

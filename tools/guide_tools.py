@@ -84,11 +84,13 @@ def check_links():
     by = {p['slug']: p for p in ps}
     bad = 0
     for p in ps:
+        u = re.search(r'<!--\s*updated:\s*(\d{4}-\d{2}-\d{2})', p['raw'])
+        seen = max(p['date'], u.group(1)) if u else p['date']  # 고친 글은 고친 날(updated) 기준
         for s in sorted(set(re.findall(r'href="\.\./([a-z0-9-]+)/"', p['raw']))):
             t = by.get(s)
             if not t:
                 print(f'없는 글로 링크: {os.path.basename(p["file"])} → {s}'); bad += 1
-            elif t['date'] > p['date']:
+            elif t['date'] > seen:
                 print(f'공개 전 글로 링크: {os.path.basename(p["file"])} ({p["date"]}) → {s} ({t["date"]} 공개)'); bad += 1
     print('링크 문제 없음' if not bad else f'링크 문제 {bad}건')
     return bad
