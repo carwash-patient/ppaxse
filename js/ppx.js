@@ -288,7 +288,9 @@
       // 2026-12-21 간편 로그인(카카오 등): 약관·만 14세 동의 전이면 '가입 마무리' 화면으로 먼저 보냄
       if (profileCache && PPX.needsFinish(profileCache) && !/finish\.html$/.test(location.pathname)) {
         const here = location.pathname.split('/').pop() || 'map.html';
-        location.replace('finish.html?next=' + encodeURIComponent(/^[\w-]+\.html$/.test(here) && here !== 'login.html' ? here : 'map.html'));
+        // 로그인·가입 화면으로 돌아온 경우에는 그 화면이 들고 있던 next(원래 보던 곳)를 이어서 넘김 (2026-12-23, 지도로 가던 것 고침)
+        const nx = /^(login|join)\.html$/.test(here) ? new URLSearchParams(location.search).get('next') || '' : here;
+        location.replace('finish.html?next=' + encodeURIComponent(/^(r\/(\?[\w=&%-]*)?|[\w-]+\.html(\?[\w=&%-]*)?)$/.test(nx) ? nx : 'map.html'));
         return null;
       }
       syncLocalUser(profileCache, session.user.email);
