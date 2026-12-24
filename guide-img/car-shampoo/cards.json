@@ -1,0 +1,57 @@
+{
+ "slug": "car-shampoo",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "car-shampoo-01.jpg",
+   "kind": "cover",
+   "head": "카샴푸 쓰는 법 — 희석·거품·헹굼, 미트에 묻히는 양까지"
+  },
+  {
+   "file": "car-shampoo-02.jpg",
+   "kind": "section",
+   "head": "카샴푸가 하는 일 — 닦는 것보다 '미끄럽게'"
+  },
+  {
+   "file": "car-shampoo-03.jpg",
+   "kind": "section",
+   "head": "세차 샴푸 고를 때 확인할 것 — 중성인지, 차량용인지"
+  },
+  {
+   "file": "car-shampoo-04.jpg",
+   "kind": "section",
+   "head": "카샴푸 희석하는 순서 — 양은 설명서대로"
+  },
+  {
+   "file": "car-shampoo-05.jpg",
+   "kind": "section",
+   "head": "미트에 묻히는 양 — 물이 뚝뚝 떨어질 만큼"
+  },
+  {
+   "file": "car-shampoo-06.jpg",
+   "kind": "section",
+   "head": "헹굼과 마무리 — 마르기 전에, 위에서 아래로"
+  },
+  {
+   "file": "car-shampoo-07.jpg",
+   "kind": "section",
+   "head": "카샴푸 쓸 때 자주 하는 실수"
+  },
+  {
+   "file": "car-shampoo-08.jpg",
+   "kind": "section",
+   "head": "셀프세차장 폼 vs 개인 카샴푸 — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "car-shampoo-09.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "car-shampoo-10.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
