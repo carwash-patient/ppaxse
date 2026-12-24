@@ -211,7 +211,10 @@ body:has(#addPanel.open) .fb-btn{display:none}
 .type-hint{position:absolute;top:10px;left:0;right:0;z-index:12;display:none;align-items:center;gap:8px;padding:7px 14px;background:rgba(242,241,236,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none}
 #mapArea.has-hint .type-hint{display:flex}
 /* 고른 종류가 이 화면에 없을 때: 빈 지도로 두지 않고 다른 종류를 바로 볼 수 있게 */
-.type-empty{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:12;width:max-content;max-width:calc(100% - 48px);padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:#FFFFFF;color:#262B33;font:inherit;font-size:14px;font-weight:700;line-height:1.55;text-align:center;word-break:keep-all;cursor:pointer;box-shadow:0 8px 22px rgba(38,43,51,.18)}
+.type-empty{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:12;width:max-content;max-width:calc(100% - 48px);border-radius:16px;border:1px solid var(--line);background:#FFFFFF;color:#262B33;box-shadow:0 8px 22px rgba(38,43,51,.18)}
+.type-empty button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.type-empty .te-go{display:block;padding:14px 46px;font-size:14px;font-weight:700;line-height:1.55;text-align:center;word-break:keep-all}
+.type-empty .te-x{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;font-size:20px;line-height:1}
 .type-empty b{display:block;margin-top:6px;color:#11675D;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .type-empty[hidden],.picking .type-empty{display:none}
 .type-hint .th-soon{flex-shrink:0;font-size:10.5px;font-weight:900;letter-spacing:.3px;padding:2px 8px;border-radius:6px;border:1px dashed rgba(229,154,79,.275);color:#9A4F12;background:rgba(229,154,79,.04)}
@@ -514,7 +517,7 @@ html[data-theme=dark] .locate-btn{color:#6FDCCD}
       <span style="display:inline-block;margin-top:8px">아래 <b>목록</b>으로도 세차장을 찾을 수 있어요.</span>
     </div>
   </div>
-  <button class="type-empty" id="typeEmpty" type="button" data-track="map-type-empty" hidden></button>
+  <div class="type-empty" id="typeEmpty" hidden><button class="te-go" id="typeEmptyGo" type="button" data-track="map-type-empty"></button><button class="te-x" id="typeEmptyX" type="button" aria-label="안내 닫기">×</button></div>
   <div class="type-hint" id="typeHint" aria-hidden="true"><span class="th-soon">📝 정보 모으는 중</span><span class="th-list" id="typeHintList"></span></div>
   <button class="research-btn" id="researchBtn" onclick="researchArea()">🔄 이 지역 재검색</button>
   <div class="locate-btn" id="locateBtn" role="button" aria-label="내 위치로 이동"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#locate"/></svg></div>
@@ -1016,12 +1019,9 @@ function renderList() {
   else if(fp.length > MAX_LIST) html += `<div class="list-note">가까운 ${MAX_LIST}곳만 보여드려요.<br>지도를 확대하면 더 정확하게 볼 수 있어요.</div>`;
   document.getElementById('placeList').innerHTML = html;
   updateListToggle();
-  const te = document.getElementById('typeEmpty'), one = [...selTypes][0];
-  te.hidden = !(viewReady && naverMap && places.length && !q && !activeId && !fp.length);
-  if(!te.hidden) {
-    te.innerHTML = `현재 보이는 지도에는<br>${one ? typeLabel[one] + (one === 'detail' ? '이' : '가') : '세차장이'} 없어요.<b>범위 넓히기</b>`;
-    te.onclick = widenMap;
-  }
+  const one = [...selTypes][0];
+  showTypeEmpty(!!(viewReady && naverMap && places.length && !q && !activeId && !fp.length), one || '',
+    `현재 보이는 지도에는<br>${one ? typeLabel[one] + (one === 'detail' ? '이' : '가') : '세차장이'} 없어요.<b>범위 넓히기</b>`);
 }
 
 // ══════════════════════════════════════════════════
@@ -1039,6 +1039,24 @@ const groupsFor = PPX.groupsFor || (() => new Set(['all','self','auto','hand']))
 const fieldVal = PPX.fieldVal || ((p, f) => p[f.k] ?? null);
 const CORE = ['foam','under','indoor','h24'];   // 셀프세차장에서 모르더라도 항상 보여줄 항목
 const YESNO = { foam:['가능','불가'], under:['가능','불가'], myitem:['가능','불가'], reserve:['필요','필요 없음'], h24:['운영','미운영'] };
+
+// '세차장이 없어요' 안내: 3초 뒤 저절로 사라짐. 빈 곳에서 지도를 더 움직여도 다시 안 뜨고,
+// X로 닫으면 종류를 바꾸기 전까지 안 뜸
+let teOn = false, teType = null, teClosed = false, teTimer = 0;
+function showTypeEmpty(empty, type, html) {
+  const te = document.getElementById('typeEmpty');
+  if(type !== teType) { teType = type; teClosed = false; teOn = false; }
+  if(!empty) { teOn = false; clearTimeout(teTimer); te.hidden = true; return; }
+  if(teOn || teClosed) return;
+  teOn = true;
+  const go = document.getElementById('typeEmptyGo');
+  go.innerHTML = html;
+  go.onclick = widenMap;
+  document.getElementById('typeEmptyX').onclick = () => { teClosed = true; clearTimeout(teTimer); te.hidden = true; };
+  te.hidden = false;
+  clearTimeout(teTimer);
+  teTimer = setTimeout(() => { te.hidden = true; }, 3000);
+}
 
 function specVal(v, yes, no) {
   if(v===true)  return `<div class="spec-val y">✅ ${yes}</div>`;
