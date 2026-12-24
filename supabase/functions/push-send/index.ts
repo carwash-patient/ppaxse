@@ -1,16 +1,19 @@
 // 세차번개 알림 보내기 (2026-12-22 Claude). DB가 새 알림이 생길 때 부름(x-push-secret 확인). 브라우저에서 부르는 곳이 아님
 // web = 크롬 등 브라우저(Web Push). android = 안드로이드 앱(구글 FCM, 2026-12-24). ios = 아이폰 앱(애플 APNs, 2026-12-24)
 import { createClient } from "npm:@supabase/supabase-js@2";
-import webpush from "npm:web-push@3.6.7";
+const webpush = async () => (await import("npm:web-push@3.6.7")).default;   // 브라우저 알림이 있을 때만 불러옴 (잠들었다 깨어날 때 빨라지게, 2026-12-25)
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const same = (a: string, b: string) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
 // ── 구글 FCM ── 열쇠(FCM_SA: 서비스 계정 JSON)는 대표가 Supabase 화면에서 직접 넣음. 코드·저장소에 적지 않음
 const b64u = (x: Uint8Array | string) => btoa(typeof x === "string" ? x : String.fromCharCode(...x)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-let tok = { v: "", until: 0 };
-async function fcmToken(sa: any) {
-  if (tok.v && Date.now() < tok.until) return tok.v;
+let tok = { v: "", until: 0 }, tokJob: Promise<string> | null = null;
+function fcmToken(sa: any): Promise<string> {   // 여러 알림이 한꺼번에 와도 한 번만 받음
+  if (tok.v && Date.now() < tok.until) return Promise.resolve(tok.v);
+  return tokJob ??= newToken(sa).finally(() => { tokJob = null; });
+}
+async function newToken(sa: any) {
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
   const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
@@ -57,12 +60,19 @@ async function apnsSend(k: any, token: string, j: any, ring: boolean): Promise<"
   return res.status === 429 || res.status >= 500 ? "retry" : "bad";
 }
 
+let conf: any = null;   // 설정은 한 번 읽어 두고 씀. 확인값이 다르면 다시 읽어 봄
+const readConf = async () => (await db.from("push_config").select("hook_secret,vapid_public,vapid_private").eq("id", 1).single()).data;
+
 Deno.serve(async (req) => {
-  const { data: c, error } = await db.from("push_config").select("hook_secret,vapid_public,vapid_private").eq("id", 1).single();
-  if (error || !c) return new Response("no config", { status: 503 });
-  if (!same(req.headers.get("x-push-secret") ?? "", c.hook_secret)) return new Response("no", { status: 401 });
+  const key = req.headers.get("x-push-secret") ?? "";
+  if (!conf || !same(key, conf.hook_secret)) conf = await readConf();
+  const c = conf;
+  if (!c) return new Response("no config", { status: 503 });
+  if (!same(key, c.hook_secret)) return new Response("no", { status: 401 });
+  let sa: any = null; try { sa = JSON.parse(Deno.env.get("FCM_SA") ?? "null"); } catch (_) { console.error("FCM_SA 형식이 잘못됨"); }
+  if (sa) fcmToken(sa).catch(() => {});   // 보낼 글을 읽는 동안 미리 받아 둠
   if (!c.vapid_private) {   // 처음 한 번: 서명 열쇠를 만들어 DB에만 저장
-    const k = webpush.generateVAPIDKeys();
+    const k = (await webpush()).generateVAPIDKeys();
     await db.from("push_config").update({ vapid_public: k.publicKey, vapid_private: k.privateKey }).eq("id", 1).is("vapid_private", null);
     const again = await db.from("push_config").select("vapid_public,vapid_private").eq("id", 1).single();
     c.vapid_public = again.data!.vapid_public; c.vapid_private = again.data!.vapid_private;
@@ -71,14 +81,13 @@ Deno.serve(async (req) => {
   if (e2) return new Response("claim failed", { status: 500 });
   if (!jobs?.length) return Response.json({ sent: 0 });
   const { data: subs } = await db.from("push_subs").select("id,user_id,kind,token,p256dh,auth,addr,seeing_meet,seeing_at").in("user_id", [...new Set(jobs.map((j: any) => j.user_id))]);
-  let sa: any = null; try { sa = JSON.parse(Deno.env.get("FCM_SA") ?? "null"); } catch (_) { console.error("FCM_SA 형식이 잘못됨"); }
   const e = (n: string) => (Deno.env.get(n) ?? "").trim(), ak = e("APNS_KEY") && e("APNS_KEY_ID") && e("APNS_TEAM_ID") ? { key: e("APNS_KEY"), kid: e("APNS_KEY_ID"), team: e("APNS_TEAM_ID") } : null;
   let sent = 0, dead = 0, failed = 0;
   await Promise.all(jobs.map(async (j: any) => {
     let retry = false, ok = false;
     await Promise.all((subs ?? []).filter((s: any) => s.user_id === j.user_id && s.kind === "web").map(async (s: any) => {
       try {
-        const r = webpush.generateRequestDetails({ endpoint: s.token, keys: { p256dh: s.p256dh, auth: s.auth } },
+        const r = (await webpush()).generateRequestDetails({ endpoint: s.token, keys: { p256dh: s.p256dh, auth: s.auth } },
           JSON.stringify({ type: j.type, meet: j.meet_id, title: j.title, body: j.body }),
           { vapidDetails: { subject: "https://ppaxse.com", publicKey: c.vapid_public!, privateKey: c.vapid_private! }, TTL: j.type === "remind" ? 3600 : 21600, urgency: "high", contentEncoding: "aes128gcm" });
         const res = await fetch(r.endpoint, { method: r.method, headers: r.headers as any, body: r.body as any, redirect: "error" });
@@ -102,7 +111,7 @@ Deno.serve(async (req) => {
     await Promise.all((subs ?? []).filter((s: any) => s.user_id === j.user_id && s.kind === "ios").map(async (s: any) => {
       if (!ak) { failed++; console.error("APNS 열쇠 없음"); return; }
       try {
-        // 20초 안에 이어진 새 글은 소리 없이. 물어보기에 실패하면 소리 냄
+        // 10초 안에 이어진 새 글은 소리 없이. 물어보기에 실패하면 소리 냄
         const ring = j.type !== "msg" || (await db.rpc("push_ring", { p_id: s.id, m: j.meet_id })).data !== false;
         const r = await apnsSend(ak, s.token, j, ring);
         if (r === "ok") { sent++; ok = true; }

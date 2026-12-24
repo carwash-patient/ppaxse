@@ -80,12 +80,20 @@
   // 안드로이드 앱: 앱을 다시 깔면 알림 주소가 죽는데 이 화면은 예전에 켠 것만 기억함 → 서버에 물어보고, 끊겼으면 다시 켜 달라고 안내 (2026-12-25)
   let onLost = null, checked = 0, checking = false;
   const alive = async d => { const { data, error } = await P.db.rpc('push_alive', { p_token: d }); return error ? null : data; };
+  // 앱을 새로 열 때 한 번은 서버가 구글에 직접 물어봄 (다시 깐 것을 첫 알림을 놓치기 전에 알 수 있게). 그 뒤에는 서버 기록만 봄
+  async function deep(d) {
+    try { if (sessionStorage.getItem('ppxPushChk')) return alive(d); } catch (e) {}
+    const r = await limit(P.db.functions.invoke('push-check', { body: { token: d } }).then(x => x.error ? null : x.data && x.data.alive, () => null), 10000, null);
+    if (typeof r !== 'boolean') return alive(d);
+    try { sessionStorage.setItem('ppxPushChk', '1'); } catch (e) {}
+    return r;
+  }
   async function check() {
     const v = jget(DEV), was = get(); if (checking || ios || !native() || !v || (was !== '1' && was !== 'lost')) return;
     checking = true; checked = Date.now();
     try {
-      let ok = await alive(v.d);
-      if (ok === false) { await new Promise(r => setTimeout(r, 7000)); ok = await alive(v.d); }   // 앱이 방금 켜지며 새 주소를 알리는 중일 수 있음
+      let ok = await deep(v.d);
+      if (ok === false) { await new Promise(r => setTimeout(r, 3000)); ok = await alive(v.d); }   // 앱이 방금 켜지며 새 주소를 알리는 중일 수 있음
       const cur = jget(DEV);
       if (ok === null || get() !== was || !cur || cur.d !== v.d) return;   // 확인 못 함, 또는 그 사이 끄거나 다시 켬
       if (ok) { if (was === 'lost') { put('1'); seen(); } } else { put('lost'); if (onLost) onLost(); }
@@ -126,10 +134,18 @@
     settings: room => ios ? iosOn('settings', room, 6e5) : callApp(room, 'settings'),
     seeing(m) { if (look === m) return; look = m; if (m) seen(); else { clearInterval(tick); tell(null); } },
     supported,
-    asked: () => get() !== null,
     on: () => webOn() || (native() && get() === '1' && !!jget(DEV)),
     blocked: () => !native() && web && Notification.permission === 'denied',
-    skip: () => put('0'),
+    lost: () => get() === 'lost',
+    // 앱을 처음 열 때 휴대폰 허용을 이미 한 사람은 방에 들어오면 바로 켬 (허용 창을 띄우지 않고 물어보기만 함). 이 기기에서 켜거나 끈 적이 있으면 건드리지 않음
+    // 안드로이드 앱 버전 6, 아이폰 앱은 'token' 답을 줄 수 있는 1.2부터
+    async auto(room) {
+      if (get() !== null) return false;
+      try {
+        const r = ios ? await iosOn('token', null, 8000) : appV() >= 6 ? await callApp(room, 'check') : 'skip';
+        return r === 'on';
+      } catch (e) { return false; }
+    },
     // 버튼을 누른 자리에서 바로 불러야 휴대폰 허용 창이 뜸. 결과: 'on' 켬 / 'no' 허용 안 함 / 'wait' 휴대폰이 답을 안 줌 / 'fail' 등록 실패
     // 허용 창이 안 뜨거나 못 보고 지나치면 답이 끝내 안 올 수 있어 8초만 기다림. 그 뒤에라도 허용하면 켜고 late() 를 부름
     async enable(late, room) {

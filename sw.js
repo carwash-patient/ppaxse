@@ -29,10 +29,10 @@ self.addEventListener('push', e => {
       })));
       if(seen.includes(true)) return;
     }
-    // 같은 방의 새 글은 한 칸에 모으고, 20초 안에 이어진 글은 소리 없이 갱신
+    // 같은 방의 새 글은 한 칸에 모으고, 10초 안에 이어진 글은 소리 없이 갱신
     const tag = 'meet-' + d.meet + (d.type === 'msg' ? '' : '-' + d.type);
     const old = (await self.registration.getNotifications({ tag }))[0], od = (old && old.data) || {};
-    const n = d.type === 'msg' ? (od.n || 0) + 1 : 1, now = Date.now(), quiet = !!old && now - (od.rung || 0) < 20000;
+    const n = d.type === 'msg' ? (od.n || 0) + 1 : 1, now = Date.now(), quiet = !!old && now - (od.rung || 0) < 10000;
     await self.registration.showNotification(d.title || '빡세', {
       body: (n > 1 ? '새 글 ' + n + '개\n' : '') + (d.body || ''), tag, renotify: !quiet, silent: quiet,
       icon: '/icons/icon-192.png', badge: '/icons/push-badge.png', lang: 'ko',

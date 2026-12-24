@@ -285,7 +285,7 @@
     if (!pick.length) { try { home = await P.getHome() || ''; } catch (e) {} if (all.includes(home)) pick = [home]; }   // 지도에서 정한 기본 지역이 있으면 미리 골라 둠
     const bg = document.createElement('div'); bg.className = 'sheet-bg';
     bg.innerHTML = `<div class="sheet ar" role="dialog" aria-modal="true" aria-label="동네 번개 알림"><h2>동네 번개 알림</h2>
-      <p>고른 동네에 번개가 열리면 알려 드려요. 하루에 5개까지만 보내고, 밤 10시부터 아침 8시까지는 모아 두었다가 아침에 보내요.</p>
+      <p>고른 동네에 번개가 열리면 알려 드려요. 하루에 5개까지만 보내고, 밤 12시부터 아침 6시까지는 모아 두었다가 아침에 보내요.</p>
       <div class="chips" id="aPick"></div>
       <div class="row2"><select class="inp" id="aSd" aria-label="시·도"><option value="">시·도</option>${sds.map(s => `<option>${esc(s)}</option>`).join('')}</select><select class="inp" id="aGu" aria-label="시·군·구" disabled><option value="">시·군·구</option></select></div>
       <div class="err" id="aErr" role="alert"></div>
@@ -541,12 +541,12 @@
           p_place: where.id || null, p_spot_name: where.id ? null : where.name, p_spot_addr: where.id ? null : where.addr,
           p_lat: where.id ? null : where.lat, p_lng: where.id ? null : where.lng,
           p_title: title, p_body: body, p_start: s.toISOString(), p_cap: c, p_nick: nick });
-        history.replaceState(null, '', '#m=' + id); await route(); askPush();
+        history.replaceState(null, '', '#m=' + id); await route();
       } catch (x) { err.textContent = errText(x); go.disabled = false; }
     };
   }
 
-  // ── 알림 (js/push.js) ── 처음 참여하거나 열 때 한 번만 묻고, 거절해도 그대로 쓸 수 있음. 나중에는 ⋯ 에서 켜고 끔
+  // ── 알림 (js/push.js) ── 방에 들어올 때 꺼져 있으면 종을 짚어 알려 줌(2026-12-25). 안 켜도 그대로 쓸 수 있음. 나중에는 ⋯ 에서 켜고 끔
   const PU = window.PPXPush;
   const PUSH_HOW = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? '주소창 왼쪽의 자물쇠(또는 설정) 모양을 누르고 알림을 허용으로 바꿔 주세요.\n\n바꾼 뒤에는 이 화면을 새로 고쳐 주세요. 그래도 안 되면 Windows 설정 → 시스템 → 알림에서 쓰는 브라우저가 켜져 있는지 봐 주세요.'
     : '휴대폰 설정 → 애플리케이션 → 빡세 → 알림을 켜 주세요.\n인터넷 앱으로 보고 있다면 빡세 대신 그 앱(삼성 인터넷, 크롬)을 골라 주세요.\n\n바꾼 뒤에는 앱을 완전히 닫았다가 다시 열어 주세요.';
@@ -569,7 +569,7 @@
   if (PU) PU.onBack = async r => { const id = room && room.id; await pushed(r, id); drawBell(); drawArea(); };   // 앱을 다녀오며 화면이 새로 열린 경우
   // 앱을 다시 깔아 알림이 끊긴 휴대폰: 꺼짐으로 보여 주고 다시 켤지 물음 (나중에 = 끔)
   if (PU) PU.onLost = async () => {
-    drawBell(); drawArea();
+    drawBell(); drawArea(); tipOff();
     if (asking) return;
     asking = true;
     try {
@@ -586,17 +586,27 @@
     }
     catch (e) { toast('알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.'); return false; }
   }
-  // 휴대폰에서 참여한 방을 PC로 처음 열 때도 한 번 물음 (기기마다 한 번, 2026-12-24)
-  const isPC = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   let asking = false;
-  async function askPush() {
-    if (asking || !PU || !PU.supported || PU.asked()) return;
-    asking = true;
-    try {
-    const ok = await P.ask((isPC ? '이 컴퓨터에서도 번개 소식을 알림으로 받을까요? 브라우저가 켜져 있을 때 와요.' : '이 번개 소식을 알림으로 받을까요?') + '\n\n• 대화방에 새 글이 올라올 때\n• 번개가 취소되거나 약속이 바뀔 때\n• 모이기 2시간 전', { ok: '알림 받기', cancel: '나중에' });
-    if (ok) await pushOn(); else PU.skip();
-    drawBell();
-    } finally { asking = false; }
+  // 방에 들어왔는데 이 기기의 알림이 꺼져 있으면 종을 짚어 알려 줌 (2026-12-25 대표 요청, 전에 있던 '알림을 받을까요?' 창 대신)
+  // 방마다 처음 한 번은 화면을 어둡게 하고 종만 밝게, 그다음부터는 종 아래에 3초만. 이 방 알림만 일부러 끈 사람에게는 안 보임
+  const tipOff = () => { const o = document.getElementById('bTip'); if (o) o.remove(); };
+  async function bellTip() {
+    const id = room && room.id;
+    if (!id || !room.d.joined || room.d.readonly || !PU || !PU.supported || PU.on() || PU.lost() || asking) return;
+    if (await PU.auto(id)) { drawBell(); return; }   // 앱을 처음 열 때 이미 허용한 사람: 묻지 않고 바로 켬
+    if (!room || room.id !== id || PU.on() || asking || $bell.hidden || document.querySelector('.sheet-bg,.modal-bg.on')) return;
+    tipOff();
+    let seen = []; try { seen = JSON.parse(localStorage.getItem('ppxBellTip')) || []; } catch (e) {}
+    const first = !seen.includes(id), r = $bell.getBoundingClientRect(), o = document.createElement('div');
+    if (first) try { localStorage.setItem('ppxBellTip', JSON.stringify([...seen, id].slice(-50))); } catch (e) {}
+    o.id = 'bTip'; o.className = first ? 'btip dim' : 'btip';
+    o.innerHTML = `${first ? `<button type="button" class="ring" aria-label="알림 켜기" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px">${IC.bellOff}</button>` : ''}
+      <div class="say" role="status" style="top:${r.bottom + 10}px;right:${Math.max(10, innerWidth - r.right - 6)}px"><b>알림이 꺼져 있어요</b>${first ? '<span>종을 누르면 새 글이 올 때 알려 드려요.</span><button type="button" class="later">나중에</button>' : ''}</div>`;
+    document.body.appendChild(o);
+    if (!first) { setTimeout(() => o.remove(), 3000); return; }
+    o.onclick = e => { o.remove(); if (e.target.closest('.ring')) $bell.onclick(); };
+    o.onkeydown = e => { if (e.key === 'Escape') o.remove(); };
+    o.querySelector('.ring').focus({ preventScroll: true });
   }
 
   // 대화방 맨 위 종: 이 방 새 글 알림을 한 번에 켜고 끔 (카카오톡 채팅방 알림 끄기처럼). 취소·약속 변경·2시간 전은 그대로 옴
@@ -622,7 +632,7 @@
   // ── 방 ──
   function leaveRoom() {
     if (headIO) { headIO.disconnect(); headIO = null; }
-    document.body.classList.remove('nfold');
+    document.body.classList.remove('nfold'); tipOff();
     const dw = document.getElementById('dw'); if (dw) dw.remove();
     document.documentElement.classList.remove('dw-open');
     if (room && room.ch) { try { P.db.removeChannel(room.ch); } catch (e) {} }
@@ -635,13 +645,14 @@
     topbar('room', '세차번개'); window.scrollTo(0, 0);
     $c.innerHTML = '<div class="empty">불러오는 중…</div>';
     let d;
+    const pre = me ? firstQ(id) : null;   // 방 정보를 기다리는 동안 대화도 같이 부름
     try { d = await call('meet_detail', { m: id }); }
     catch (e) { $c.innerHTML = `<div class="empty">${esc(errText(e))}</div><a class="btn ghost" style="margin-top:12px" href="#">목록으로</a>`; return; }
-    room = { id, d, msgs: [], urls: {}, seen: new Set(), last: 0, more: false, edit: null };
+    room = { id, d, msgs: [], pend: [], urls: {}, seen: new Set(), last: 0, more: false, edit: null };
     $tt.textContent = d.title; $more.hidden = !!d.guest;
-    if (d.joined) await loadFirst();
+    if (d.joined) await loadFirst(pre);
     drawRoom(true);
-    if (d.joined) { subscribe(); checkEdits().then(() => { if (room && room.id === id && !room.d.readonly) askPush(); }); if (PU && PU.supported) { PU.clear(id); PU.seeing(id); } }
+    if (d.joined) { subscribe(); checkEdits().then(() => { if (room && room.id === id) bellTip(); }); if (PU && PU.supported) { PU.clear(id); PU.seeing(id); } }
   }
   async function refreshDetail() {
     if (!room) return;
@@ -651,10 +662,11 @@
   }
   // 대화 불러오기 (2026-12-24): 처음에는 최근 200개만, 위로 올리면 200개씩 더. 글이 몇천 개여도 최근 대화가 바로 보임
   const PAGE = 200;
-  const msgQ = () => P.db.from('meet_messages').select('id,mno,kind,body,photo,created_at').eq('meet_id', room.id);
-  async function loadFirst() {
+  const msgQ = id => P.db.from('meet_messages').select('id,mno,kind,body,photo,created_at').eq('meet_id', id || room.id);
+  const firstQ = id => Promise.all([msgQ(id).order('id', { ascending: false }).limit(PAGE), msgQ(id).eq('kind', 'edit').order('id', { ascending: false }).limit(1)]);
+  async function loadFirst(pre) {
     const r = room;
-    const [a, b] = await Promise.all([msgQ().order('id', { ascending: false }).limit(PAGE), msgQ().eq('kind', 'edit').order('id', { ascending: false }).limit(1)]);
+    const [a, b] = await (pre || firstQ(r.id));
     if (room !== r) return;
     if (a.error) { toast(errText(a.error)); return; }
     addMsgs(a.data); r.more = a.data.length === PAGE;
@@ -692,11 +704,51 @@
   }
   function addMsgs(list) {
     let n = 0;
-    (list || []).forEach(m => { if (room.seen.has(m.id)) return; room.seen.add(m.id); room.msgs.push(m); n++; if (m.kind === 'edit' && (!room.edit || m.id > room.edit.id)) room.edit = m; });
+    (list || []).forEach(m => { if (room.seen.has(m.id)) return; room.seen.add(m.id); room.msgs.push(m); n++; unpend(room, m); if (m.kind === 'edit' && (!room.edit || m.id > room.edit.id)) room.edit = m; });
     if (n) room.msgs.sort((a, b) => a.id - b.id);
     return n;
   }
   const addMsg = m => !!room && addMsgs([m]) > 0;
+  // ── 보내자마자 보이기 (2026-12-25) ── 서버 답(0.5초쯤)을 기다리지 않고 내 글을 먼저 그림. room.pend = 아직 서버에 저장됐는지 모르는 내 글
+  // 서버에 저장된 글이 돌아오면 그 자리에서 바뀜. 답을 못 받았어도 실제로는 저장됐을 수 있어, 다시 보내기 전에 새 글을 먼저 확인함(두 번 올라가지 않게)
+  function unpend(r, m) {
+    if (m.mno !== r.d.my_mno || m.kind !== 'text') return;
+    const i = r.pend.findIndex(p => m.id > p.after && (p.photo ? p.photo === m.photo : !m.photo && p.body === m.body));
+    if (i < 0) return;
+    const p = r.pend.splice(i, 1)[0]; if (p.url && m.photo) r.urls[m.photo] = r.urls[m.photo] || p.url;
+  }
+  const lastId = r => r.msgs.length ? r.msgs[r.msgs.length - 1].id : 0;
+  function post(body, photo) {   // photo: {url 미리보기, up() 올리고 이름 돌려줌}
+    const p = { body, url: photo && photo.url, up: photo && photo.up, at: new Date().toISOString(), after: lastId(room), st: 'go' };
+    room.pend.push(p); drawChat(true); deliver(room, p);
+  }
+  async function deliver(r, p) {
+    const sh = () => { if (room === r) drawChat(false); };
+    p.st = 'go'; sh();
+    try {
+      if (p.up && !p.photo) { const name = await p.up(); r.urls[name] = p.url; p.photo = name; }
+      // 글은 차례대로, 서버 규칙(1초에 하나)에 맞춰 보냄
+      const job = r.line = (r.line || Promise.resolve()).then(async () => {
+        const wait = 1000 - (Date.now() - (r.sentAt || 0)); if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
+        if (!r.pend.includes(p)) return 0;
+        try { return await call('meet_send', { m: r.id, p_body: p.body, p_photo: p.photo || null }, 15000); } finally { r.sentAt = Date.now(); }
+      }).then(v => ({ v }), e => ({ e }));
+      const { v, e } = await job; if (e) throw e;
+      if (v && room === r && !r.seen.has(v)) addMsgs([{ id: v, mno: r.d.my_mno, kind: 'text', body: p.body, photo: p.photo || null, created_at: p.at }]);
+      const i = r.pend.indexOf(p); if (i >= 0) r.pend.splice(i, 1);
+      sh();
+    } catch (e) {
+      if (room !== r) return toast('보내지 못한 글이 있어요. 방에 들어가 확인해 주세요.');
+      if (!r.pend.includes(p)) return;
+      const t = document.getElementById('tMsg');
+      if (e && e.code === 'P0001' && !p.up && t && !t.value) {   // 욕설·끝난 번개처럼 서버가 받지 않은 글: 고칠 수 있게 입력칸으로 돌려줌
+        r.pend.splice(r.pend.indexOf(p), 1); t.value = p.body; t.oninput(); toast(errText(e)); return sh();
+      }
+      p.st = 'no'; sh();
+      if (p.up || (e && e.code)) toast(p.up && /row-level|security|Unauthorized|403/i.test((e && e.message) || '') ? '사진을 올릴 수 없어요. 하루 100장, 한 장 15MB까지 보낼 수 있어요.' : errText(e));
+    }
+  }
+  async function resend(p) { const r = room; p.st = 'go'; drawChat(false); await loadNew(); if (room !== r) return; if (r.pend.includes(p)) deliver(r, p); else drawChat(false); }
   async function signPhotos(list) {
     const r = room, need = (list || r.msgs).filter(m => m.photo && !r.urls[m.photo]).map(m => m.photo);
     if (!need.length) return;
@@ -710,9 +762,11 @@
         if (m.photo) await signPhotos();
         if (m.kind !== 'text') { await refreshDetail(); checkEdits(); } else drawChat(true);
       })
-      .subscribe();
-    // 실시간 연결이 끊겼을 때를 대비해 30초마다, 화면으로 돌아올 때 한 번 더 확인
-    room.poll = setInterval(catchUp, 30000);
+      // 실시간 연결이 준비되기 전에 온 글은 놓치므로, 준비됐다는 답(처음·다시 이어질 때)이 오면 바로 한 번 확인 (2026-12-25, 전에는 최대 30초 늦었음)
+      .on('system', {}, p => { if (p && p.status === 'ok') catchUp(); })
+      .subscribe(st => { if (st === 'SUBSCRIBED') catchUp(); });
+    // 실시간 연결이 끊겼을 때를 대비해 15초마다, 화면으로 돌아올 때 한 번 더 확인
+    room.poll = setInterval(catchUp, 15000);
   }
   async function catchUp() {
     if (!room || !room.d.joined) return;
@@ -899,9 +953,15 @@
       const bub = `<div class="bub${m.photo && !m.body ? ' ph' : ''}" data-id="${m.id}">${ph}${m.body ? (ph ? '<div style="padding:6px 8px 4px">' + esc(m.body) + '</div>' : esc(m.body)) : ''}</div>`;
       html += `<div class="msg${mine ? ' my' : ''}">${mine ? '' : `<div>${avatar(who.car, who.color, 30)}</div>`}<div>${mine ? '' : `<div class="who">${esc(who.nick)}</div>`}${bub}</div><div class="tm">${hm(m.created_at)}</div></div>`;
     });
+    room.pend.forEach((p, i) => {
+      const ph = p.url ? `<img src="${esc(p.url)}" alt="보내는 사진">` : '';
+      html += `<div class="msg my pend"><div><div class="bub${ph ? ' ph' : ''}">${ph}${esc(p.body)}</div></div><div class="tm">${p.st === 'no' ? `<span class="re"><button type="button" data-re="${i}">다시 보내기</button><button type="button" data-rm="${i}">지우기</button></span>` : `<span class="wt" role="img" aria-label="보내는 중"></span>`}</div></div>`;
+    });
     box.innerHTML = html || `<div class="sys">${room.d.readonly ? '남은 대화가 없어요. 모임 정보는 위 칸을 눌러 볼 수 있어요.' : '첫 인사를 남겨 보세요.'}</div>`;
     const co = document.getElementById('cOld'); if (co) co.onclick = loadOlder;
-    box.querySelectorAll('.bub').forEach(b => b.onclick = () => {
+    box.querySelectorAll('[data-re]').forEach(b => { const p = room.pend[+b.dataset.re]; b.onclick = () => resend(p); });
+    box.querySelectorAll('[data-rm]').forEach(b => { const p = room.pend[+b.dataset.rm]; b.onclick = () => { const i = room.pend.indexOf(p); if (i >= 0) room.pend.splice(i, 1); drawChat(false); }; });
+    box.querySelectorAll('.bub[data-id]').forEach(b => b.onclick = () => {
       const m = room.msgs.find(x => x.id === +b.dataset.id);
       if (m && m.photo && room.urls[m.photo]) viewPhoto(room.urls[m.photo], m.mno !== room.d.my_mno ? m.id : null); else msgMenu(+b.dataset.id);
     });
@@ -932,7 +992,7 @@
           edit: { label: '이 번개에서 쓸 닉네임', value: myNick(), max: 20,
             submit: async v => { const b = nickBad(v); if (b) return b; try { await call('meet_join', { m: rid, p_nick: v }, 12000); return ''; } catch (e) { return errText(e); } } } })) === false) return;
         bj.disabled = true;
-        try { const id = rid; sessionStorage.setItem('ppxMeetJoined', String(id)); leaveRoom(); await showRoom(id); askPush(); }
+        try { const id = rid; sessionStorage.setItem('ppxMeetJoined', String(id)); leaveRoom(); await showRoom(id); }
         catch (e) { toast(errText(e)); bj.disabled = false; }
       };
       return;
@@ -957,10 +1017,7 @@
         const ok = await P.ask('전화번호나 계좌번호처럼 보이는 내용이 있어요.\n모르는 사람에게 연락처·계좌를 알려 주면 위험할 수 있어요. 그래도 보낼까요?', { ok: '보내기' });
         if (!ok) return;
       }
-      bs.disabled = true;
-      try { await call('meet_send', { m: room.id, p_body: v, p_photo: null }); t.value = ''; fit(); await catchUp(); }
-      catch (e) { toast(errText(e)); }
-      bs.disabled = false; (document.getElementById('tMsg') || t).focus();
+      t.value = ''; fit(); t.focus(); post(v);
     };
     bs.onmousedown = e => e.preventDefault();   // 보내기 버튼을 눌러도 입력창에서 커서가 빠지지 않게
     bs.onclick = send;
@@ -968,18 +1025,17 @@
     document.getElementById('bPh').onclick = () => fp.click();
     fp.onchange = async () => {
       const f = fp.files && fp.files[0]; fp.value = ''; if (!f) return;
-      try {
-        toast('사진을 올리는 중…');
+      const rid = room.id, up = async () => {
         const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
         const raw = EXT[f.type] && f.size <= 15 * 1024 * 1024;   // 원본 그대로
         const blob = raw ? f : await shrink(f);                     // 아이폰 HEIC·아주 큰 사진만 JPEG로
         const type = raw ? f.type : 'image/jpeg';
-        const name = `${room.id}/${me.id}/${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}.${EXT[type]}`;
-        const up = await P.db.storage.from('meet-photos').upload(name, blob, { contentType: type, upsert: false });
-        if (up.error) throw up.error;
-        await call('meet_send', { m: room.id, p_body: '', p_photo: name });
-        await catchUp();
-      } catch (e) { toast(/row-level|security|Unauthorized|403/i.test((e && e.message) || '') ? '사진을 올릴 수 없어요. 하루 100장, 한 장 15MB까지 보낼 수 있어요.' : errText(e)); }
+        const name = `${rid}/${me.id}/${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}.${EXT[type]}`;
+        const u = await P.db.storage.from('meet-photos').upload(name, blob, { contentType: type, upsert: false });
+        if (u.error) throw u.error;
+        return name;
+      };
+      post('', { url: URL.createObjectURL(f), up });
     };
   }
   // 원본으로 못 올리는 사진(HEIC 등·15MB 넘는 사진)만: 긴 쪽 4096px JPEG로 바꿈
@@ -1122,7 +1178,7 @@
       if (!PU || !PU.supported) { box.innerHTML = '<div class="dw-t">알림</div><div class="dw-none">이 화면에서는 휴대폰 알림을 받을 수 없어요.</div>'; return; }
       const on = PU.on();
       const muted = on ? await call('meet_muted', { m: id }).catch(() => false) : false;
-      box.innerHTML = '<div class="dw-t">알림</div>' + line('알림 받기', '취소·약속 변경·모이기 2시간 전', on, 'dev') + (on ? line('새 글 알림', '이 방에서만 켜고 꺼요. 연달아 온 글은 20초에 한 번만 울리고 조용히 쌓여요', !muted, 'mute') : '');
+      box.innerHTML = '<div class="dw-t">알림</div>' + line('알림 받기', '취소·약속 변경·모이기 2시간 전', on, 'dev') + (on ? line('새 글 알림', '이 방에서만 켜고 꺼요. 연달아 온 글은 10초에 한 번만 울리고 조용히 쌓여요', !muted, 'mute') : '');
       box.querySelectorAll('.sw-row').forEach(b => b.onclick = async () => {
         b.disabled = true;
         try {

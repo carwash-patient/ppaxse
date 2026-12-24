@@ -107,6 +107,12 @@ html,body{min-height:100%;font-family:'Pretendard Variable',Pretendard,system-ui
 .state.closed,.state.dismissed{background:rgba(38,43,51,.056);color:rgba(38,43,51,.6)}
 .state.applied{background:rgba(16,185,129,.15);color:#2E7D4F}
 .f select.f-fac{height:40px}
+.fseg{display:flex;flex:1;min-width:130px;border:1.5px solid rgba(38,43,51,.18);border-radius:11px;overflow:hidden;background:#FFFFFF}
+.fseg select[hidden]{display:none!important}
+.fseg button{flex:1;min-width:0;min-height:44px;padding:0;border:none;background:transparent;color:rgba(38,43,51,.72);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.fseg button+button{border-left:1px solid rgba(38,43,51,.12)}
+.fseg button[aria-pressed=true]{background:#CFE9E4;color:#1B2A28}
+.fseg button:focus-visible{outline:2px solid #1F6F65;outline-offset:-2px}
 .tchips{display:flex;flex-wrap:wrap;gap:6px}
 .tchips label{display:flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;border:1.5px solid rgba(38,43,51,.096);background:rgba(38,43,51,.028);font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
 .tchips input{width:16px;height:16px;accent-color:#262B33}
@@ -609,11 +615,18 @@ function nearbyOf(loc, selfId) {
   return approved.filter(p => p.id !== selfId).map(p => ({p, d: distM(loc, p)})).filter(x => x.d < 300).sort((a,b) => a.d-b.d);
 }
 
-function facSelect(k, v, where) {
-  return `<select class="f-fac" ${where === 'info' ? 'data-info-fac' : 'data-fac'}="${k}">
-    <option value="null" ${v==null?'selected':''}>모름</option>
-    <option value="true" ${v===true?'selected':''}>있음</option>
-    <option value="false" ${v===false?'selected':''}>없음</option></select>`;
+// 모름·있음·없음: 휴대폰 선택 창에는 어떤 항목인지 안 나와서, 이름 바로 아래 버튼으로 고름 (2026-12-25 대표 요청). 값은 숨긴 select 에 그대로 담아 저장 방식은 같음
+const FAC3 = [['null','모름'],['true','있음'],['false','없음']];
+const fac3 = (cls, attr, v, name) => `<span class="fseg" role="group"${name ? ` aria-label="${esc(name)}"` : ''}><select class="${cls}" ${attr} hidden>${FAC3.map(([x, l]) => `<option value="${x}" ${String(v ?? null) === x ? 'selected' : ''}>${l}</option>`).join('')}</select>${FAC3.map(([x, l]) => `<button type="button" data-fv="${x}" aria-pressed="${String(v ?? null) === x}">${l}</button>`).join('')}</span>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.fseg button'); if(!b) return;
+  const s = b.parentElement.querySelector('select'); if(s.value === b.dataset.fv) return;
+  s.value = b.dataset.fv;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));
+});
+function facSelect(k, v, where, name) {
+  return fac3('f-fac', `${where === 'info' ? 'data-info-fac' : 'data-fac'}="${k}"`, v, name);
 }
 
 function cardPending(it) {
@@ -642,10 +655,7 @@ function cardPending(it) {
 const SEL_TYPES = ['self', 'hand', 'notouch', 'auto', 'detail'];
 const typesEd = ts => `<div class="tchips">${[...new Set([...SEL_TYPES, ...ts.filter(t => typeLabel[t])])].map(t =>
   `<label><input type="checkbox" data-sv-type="${t}" ${ts.includes(t) ? 'checked' : ''}>${esc(typeLabel[t])}</label>`).join('')}</div>`;
-const facEd = (attr, v) => `<select class="ded" ${attr}>
-  <option value="null" ${v == null ? 'selected' : ''}>모름</option>
-  <option value="true" ${v === true ? 'selected' : ''}>있음</option>
-  <option value="false" ${v === false ? 'selected' : ''}>없음</option></select>`;
+const facEd = (attr, v) => fac3('ded', attr, v);
 const isInfoBool = k => FIELDS.some(f => f.k === k && !f.col);
 function infoEd(k, v) {
   if(k === 'pay' || k === 'svc') {
@@ -679,8 +689,7 @@ function reportMore(p, sg) {
   let keep = null;
   try { keep = new Set(PPX.fieldsFor(ts).map(f => f && f.k)); } catch(e) {}
   const fac = FIELDS.filter(f => (!keep || !keep.size || keep.has(f.k)) && !(f.k in sg) && !((sg.info || {})[f.k] !== undefined))
-    .map(f => `<div class="f"><label>${esc(f.l)}</label><select class="f-fac" data-m-fac="${f.k}" data-col="${f.col ? 1 : ''}">
-      ${[['null','모름'],['true','있음'],['false','없음']].map(([v, l]) => { const cur = fieldVal(p, f); return `<option value="${v}" ${String(cur ?? null) === v ? 'selected' : ''}>${l}</option>`; }).join('')}</select></div>`).join('');
+    .map(f => `<div class="f"><label>${esc(f.l)}</label>${fac3('f-fac', `data-m-fac="${f.k}" data-col="${f.col ? 1 : ''}"`, fieldVal(p, f), f.l)}</div>`).join('');
   return `<div class="rmore" hidden>
     <div class="rmore-t">이용자가 보내지 않은 칸이에요. 지금 값이 들어 있고, 바꾼 칸만 '반영'할 때 같이 저장돼요.</div>
     ${txt}${fac ? `<div class="f-row">${fac}</div>` : ''}</div>`;
@@ -1469,7 +1478,7 @@ function cardEdit(it) {
         <div class="f"><label>전화번호</label><input data-k="tel" value="${esc(it.tel||'')}" maxlength="30"></div>
         <div class="f"><label>운영시간</label><input data-k="hours" value="${esc(it.hours||'')}" placeholder="예: 06:00~23:00" maxlength="60"></div>
       </div>
-      <div class="f-row">${FIELDS.map(f => `<div class="f" data-fk="${f.k}"><label>${esc(f.l)}</label>${facSelect(f.k, fieldVal(it, f), f.col ? '' : 'info')}</div>`).join('')}</div>
+      <div class="f-row">${FIELDS.map(f => `<div class="f" data-fk="${f.k}"><label>${esc(f.l)}</label>${facSelect(f.k, fieldVal(it, f), f.col ? '' : 'info', f.l)}</div>`).join('')}</div>
       <button type="button" class="mini ed-more" style="margin:-2px 0 12px"></button>
       <div class="f-row">
         <div class="f" data-grp="self"><label>세차 칸 수</label><input data-info-in="bays" value="${esc((it.info||{}).bays ?? '')}" inputmode="numeric" maxlength="2"></div>

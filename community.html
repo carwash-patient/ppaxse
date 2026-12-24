@@ -103,6 +103,20 @@ textarea.inp{resize:vertical;min-height:84px;line-height:1.6}
 .msg.my .bub{background:#0F4A44;color:#fff;border-color:transparent;border-radius:16px 16px 4px 16px}
 .msg img{display:block;width:min(220px,60vw);height:auto;min-height:80px;max-height:280px;object-fit:cover;border-radius:12px;margin-top:2px;background:rgba(38,43,51,.06)}
 .msg .bub.ph{padding:4px}
+.msg .wt{display:block;width:9px;height:9px;border:1.5px solid rgba(38,43,51,.28);border-top-color:rgba(38,43,51,.62);border-radius:50%;animation:wt 1s linear infinite}
+@keyframes wt{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.msg .wt{animation:none}}
+.msg .re{display:flex;gap:4px}
+.msg .re button{border:1px solid var(--line);background:#FFFFFF;color:#B3261E;border-radius:9px;min-height:36px;padding:0 9px;font:700 12px/1 inherit;font-family:inherit;cursor:pointer}
+.btip{position:fixed;inset:0;z-index:850;pointer-events:none}
+.btip.dim{pointer-events:auto}
+.btip .ring{position:absolute;border:none;border-radius:50%;background:#FFFFFF;color:#0F4A44;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 0 4px #7CC9BC,0 0 0 200vmax rgba(15,20,24,.66)}
+.btip .ring:focus{outline:none}
+.btip .ring .ic{width:23px;height:23px}
+.btip .say{position:absolute;max-width:min(270px,calc(100vw - 20px));background:#FFFFFF;color:#262B33;border-radius:14px;padding:12px 14px;box-shadow:0 6px 22px rgba(15,20,24,.22);font-size:13.5px;line-height:1.5}
+.btip .say b{display:block;font-size:15px}
+.btip .say span{display:block;margin-top:2px}
+.btip .say .later{display:block;margin:6px 0 -4px auto;border:none;background:none;color:#0F4A44;font-family:inherit;font-size:13.5px;font-weight:700;min-height:40px;padding:0 6px;cursor:pointer}
 .sys{align-self:center;font-size:12px;color:rgba(38,43,51,.62);background:rgba(38,43,51,.06);border-radius:999px;padding:4px 12px;text-align:center}
 .day{align-self:center;font-size:11.5px;color:rgba(38,43,51,.62);margin:6px 0}
 .hidden-msg{font-size:12.5px;color:rgba(38,43,51,.62);font-style:italic}
@@ -292,7 +306,7 @@ body.nfold2 .content{padding-top:182px}
 .mp-card .kd{display:inline-block;font-size:12px;font-weight:700;color:#0F4A44;background:#EAF2EE;border-radius:6px;padding:2px 7px;vertical-align:2px}
 body.room #ppxThemeBtn{display:none}
 </style><link rel="stylesheet" href="css/teal-light.css?v=s3">
-<script src="js/theme.js?v=20261223a"></script><link rel="stylesheet" href="css/dark/community.css?v=20261224q"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261223a">
+<script src="js/theme.js?v=20261223a"></script><link rel="stylesheet" href="css/dark/community.css?v=20261225a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261223a">
 </head>
 <body>
 <div class="topbar"><div class="topbar-inner">
@@ -312,7 +326,7 @@ body.room #ppxThemeBtn{display:none}
 <script src="js/config.js?v=20261117"></script>
 <script src="js/ppx.js?v=20261224p"></script>
 <script src="js/backexit.js?v=20261208b" defer></script>
-<script src="js/push.js?v=20261225a"></script>
-<script src="js/meet.js?v=20261227j"></script>
+<script src="js/push.js?v=20261225c"></script>
+<script src="js/meet.js?v=20261227l"></script>
 </body>
 </html>
