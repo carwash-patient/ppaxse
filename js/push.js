@@ -1,6 +1,6 @@
 // 휴대폰 알림 켜기·끄기 (2026-12-22 Claude) — 지금은 세차번개에서만 씀. 안드로이드 앱·크롬용(Web Push)
 // 안드로이드 앱 버전 5부터는 앱이 직접 받음(구글 FCM, 2026-12-24): 화면이 앱을 부르고 → 앱이 허용을 받아 → 기기 번호를 주소 # 뒤로 돌려줌
-// 아이폰 앱은 다음 단계에서 앱이 기기 토큰을 넘겨주면 kind 'ios' 로 같은 push_save 를 부름
+// 아이폰 앱 1.2부터도 앱이 직접 받음(애플 APNs): 앱 연결(ppxPush)로 물어보고 기기 번호를 받아 kind 'ios' 로 저장
 (function () {
   const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const P = window.PPX, KEY = 'ppxPush';   // '1' 켬 / '0' 이 기기에서 끔 / 없음 = 아직 안 물어봄
@@ -37,7 +37,24 @@
     if (location.hash !== raw && new URL(e.oldURL).hash === location.hash) e.stopImmediatePropagation();   // 보던 방으로 돌아온 것 → 다시 그리지 않음 (쓰던 글이 지워지지 않게)
   });
   const appV = () => { try { return +sessionStorage.getItem('ppxAppV') || 0; } catch (e) { return 0; } };
-  const native = () => appV() >= 5;
+  // ── 아이폰 앱 ── (연결이 없는 1.1 이하에서는 지금처럼 종이 안 보임)
+  const ios = (() => { try { return /PpaxseApp-iOS/.test(navigator.userAgent) && window.webkit.messageHandlers.ppxPush || null; } catch (e) { return null; } })();
+  const jobs = {}; let seq = 0;
+  window.__ppxPushDone = o => { const f = o && jobs[o.id]; if (f) f(o); };
+  const askIos = (act, room, ms) => new Promise(ok => {
+    const id = ++seq, t = setTimeout(() => done({ r: 'wait' }), ms), done = o => { clearTimeout(t); delete jobs[id]; ok(o); };
+    jobs[id] = done; ios.postMessage({ act, id, room: room ? String(room) : '' });
+  });
+  async function iosOn(act, room, ms) {   // 'on' 이면 서버에 저장까지 끝난 것
+    const o = await askIos(act, room, ms);
+    if (o.r !== 'on') return o.r;
+    const old = jget(DEV), { error } = await P.db.rpc('push_save', { p_kind: 'ios', p_token: o.t });
+    if (error) return 'fail';
+    if (old && old.d !== o.t) P.db.rpc('push_off', { p_token: old.d }).then(() => {}, () => {});   // 애플이 번호를 바꾼 경우 옛 번호 정리
+    jput(DEV, { d: o.t }); put('1'); seen();
+    return 'on';
+  }
+  const native = () => !!ios || appV() >= 5;
   function callApp(room, act) {
     const n = b64u(crypto.getRandomValues(new Uint8Array(24))); jput(ASK, { n, t: Date.now() });
     const c = window.PPX_CONFIG.app || {}, a = document.createElement('a');
@@ -55,8 +72,8 @@
   }
   // 지금 보고 있는 방을 서버에 알려 그 방 새 글은 울리지 않게 함 (앱이 받는 알림은 화면을 볼 수 없어서)
   let look = null, tick = 0;
-  const tell = m => { const v = jget(DEV); if (v && get() === '1' && native()) P.db.rpc('push_seeing', { p_token: v.d, m }).then(() => {}, () => {}); };
-  function seen() { clearInterval(tick); if (look && !document.hidden) { tell(look); tick = setInterval(() => tell(look), 25000); } }
+  const tell = m => { if (ios) return ios.postMessage({ act: 'seeing', id: 0, room: m ? String(m) : '' }); const v = jget(DEV); if (v && get() === '1' && native()) P.db.rpc('push_seeing', { p_token: v.d, m }).then(() => {}, () => {}); };
+  function seen() { clearInterval(tick); if (look && !document.hidden) { tell(look); if (!ios) tick = setInterval(() => tell(look), 25000); } }
   document.addEventListener('visibilitychange', () => { if (!look) return; if (document.hidden) { clearInterval(tick); tell(null); } else seen(); });
 
   const web = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -88,7 +105,7 @@
   window.PPXPush = {
     native,
     set onBack(f) { onBack = f; if (early) { early.then(f); early = null; } },   // 앱을 다녀오며 화면이 새로 열린 경우의 답
-    settings: room => callApp(room, 'settings'),
+    settings: room => ios ? iosOn('settings', room, 6e5) : callApp(room, 'settings'),
     seeing(m) { if (look === m) return; look = m; if (m) seen(); else { clearInterval(tick); tell(null); } },
     supported,
     asked: () => get() !== null,
@@ -98,6 +115,7 @@
     // 버튼을 누른 자리에서 바로 불러야 휴대폰 허용 창이 뜸. 결과: 'on' 켬 / 'no' 허용 안 함 / 'wait' 휴대폰이 답을 안 줌 / 'fail' 등록 실패
     // 허용 창이 안 뜨거나 못 보고 지나치면 답이 끝내 안 올 수 있어 8초만 기다림. 그 뒤에라도 허용하면 켜고 late() 를 부름
     async enable(late, room) {
+      if (ios) { const r = await iosOn('enable', room, 9e4); if (r !== 'on') put('0'); return r; }
       if (native()) return callApp(room);
       // 이미 허용된 기기는 다시 묻지 않음 (삼성 인터넷은 묻는 것 자체가 멈춤)
       const asked = Notification.permission === 'granted' ? Promise.resolve('granted') : Promise.resolve(Notification.requestPermission());
@@ -115,10 +133,11 @@
     // 켜 둔 기기: 화면을 열 때 주소를 다시 맞춤 (주소가 바뀌거나 다른 계정으로 로그인한 경우)
     async sync() {
       if (!this.on()) return;
+      if (ios) { if (await iosOn('token', null, 2e4).catch(() => 'fail') === 'no') { put('0'); await drop().catch(() => {}); } return; }   // 설정에서 꺼 둔 경우 끔으로 맞춤
       const v = native() && jget(DEV);
       try { if (v) { await P.db.rpc('push_save', { p_kind: 'android', p_token: v.d, p_p256dh: v.f }); seen(); } else await subscribe(); } catch (e) {}
     },
-    async clear(id) { try { const reg = await navigator.serviceWorker.getRegistration('/'); (await reg.getNotifications()).forEach(n => { if (n.data && n.data.hash === '#m=' + id) n.close(); }); } catch (e) {} },
+    async clear(id) { if (ios) return ios.postMessage({ act: 'clear', id: 0, room: String(id) }); try { const reg = await navigator.serviceWorker.getRegistration('/'); (await reg.getNotifications()).forEach(n => { if (n.data && n.data.hash === '#m=' + id) n.close(); }); } catch (e) {} },
     drop
   };
 })();

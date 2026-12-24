@@ -1,5 +1,5 @@
 // 세차번개 알림 보내기 (2026-12-22 Claude). DB가 새 알림이 생길 때 부름(x-push-secret 확인). 브라우저에서 부르는 곳이 아님
-// web = 크롬 등 브라우저(Web Push). android = 안드로이드 앱(구글 FCM, 2026-12-24). ios = 아이폰 앱(APNs)은 다음 단계에서 이 파일에 붙임
+// web = 크롬 등 브라우저(Web Push). android = 안드로이드 앱(구글 FCM, 2026-12-24). ios = 아이폰 앱(애플 APNs, 2026-12-24)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
@@ -33,6 +33,30 @@ async function fcmSend(sa: any, addr: string, j: any): Promise<"ok" | "dead" | "
   return res.status === 401 || res.status === 429 || res.status >= 500 ? "retry" : "bad";
 }
 
+// ── 애플 APNs ── 열쇠(APNS_KEY: .p8 파일 내용, APNS_KEY_ID, APNS_TEAM_ID)는 대표가 Supabase 화면에서 직접 넣음
+let atok = { v: "", at: 0 };
+async function apnsToken(k: any) {   // 애플 규칙: 20분보다 자주 새로 만들지 않고, 60분을 넘기지 않음
+  if (atok.v && Date.now() - atok.at < 45 * 60000) return atok.v;
+  const der = Uint8Array.from(atob(k.key.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const head = b64u(JSON.stringify({ alg: "ES256", kid: k.kid })) + "." + b64u(JSON.stringify({ iss: k.team, iat: Math.floor(Date.now() / 1000) }));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(head)));
+  atok = { v: head + "." + b64u(sig), at: Date.now() };
+  return atok.v;
+}
+async function apnsSend(k: any, token: string, j: any, ring: boolean): Promise<"ok" | "dead" | "retry" | "bad"> {
+  const res = await fetch("https://api.push.apple.com/3/device/" + token, {
+    method: "POST",
+    headers: { authorization: "bearer " + await apnsToken(k), "apns-topic": "com.ppaxse.app", "apns-push-type": "alert", "apns-priority": "10",
+      "apns-expiration": String(Math.floor(Date.now() / 1000) + (j.type === "remind" ? 3600 : 21600)) },
+    body: JSON.stringify({ aps: { alert: { title: j.title, body: j.body }, "thread-id": "meet-" + j.meet_id, ...(ring ? { sound: "default" } : {}) }, type: j.type, meet: String(j.meet_id) }) });
+  if (res.ok) { await res.body?.cancel(); return "ok"; }
+  const why = ((await res.text()).match(/"reason":\s*"(\w+)"/) ?? [])[1] ?? ""; console.error("apns", res.status, why);
+  if (res.status === 410) return "dead";                                   // 앱을 지웠거나 번호가 바뀜
+  if (why === "ExpiredProviderToken") { atok = { v: "", at: 0 }; return "retry"; }
+  return res.status === 429 || res.status >= 500 ? "retry" : "bad";
+}
+
 Deno.serve(async (req) => {
   const { data: c, error } = await db.from("push_config").select("hook_secret,vapid_public,vapid_private").eq("id", 1).single();
   if (error || !c) return new Response("no config", { status: 503 });
@@ -48,6 +72,7 @@ Deno.serve(async (req) => {
   if (!jobs?.length) return Response.json({ sent: 0 });
   const { data: subs } = await db.from("push_subs").select("id,user_id,kind,token,p256dh,auth,addr,seeing_meet,seeing_at").in("user_id", [...new Set(jobs.map((j: any) => j.user_id))]);
   let sa: any = null; try { sa = JSON.parse(Deno.env.get("FCM_SA") ?? "null"); } catch (_) { console.error("FCM_SA 형식이 잘못됨"); }
+  const e = (n: string) => (Deno.env.get(n) ?? "").trim(), ak = e("APNS_KEY") && e("APNS_KEY_ID") && e("APNS_TEAM_ID") ? { key: e("APNS_KEY"), kid: e("APNS_KEY_ID"), team: e("APNS_TEAM_ID") } : null;
   let sent = 0, dead = 0, failed = 0;
   await Promise.all(jobs.map(async (j: any) => {
     let retry = false, ok = false;
@@ -73,6 +98,17 @@ Deno.serve(async (req) => {
         else if (r === "dead") { dead++; await db.from("push_subs").update({ addr: null }).eq("id", s.id).eq("addr", s.addr); }
         else { failed++; if (r === "retry") retry = true; }
       } catch (e) { failed++; retry = true; console.error("fcm error", (e as Error).message); }
+    }));
+    await Promise.all((subs ?? []).filter((s: any) => s.user_id === j.user_id && s.kind === "ios").map(async (s: any) => {
+      if (!ak) { failed++; console.error("APNS 열쇠 없음"); return; }
+      try {
+        // 20초 안에 이어진 새 글은 소리 없이. 물어보기에 실패하면 소리 냄
+        const ring = j.type !== "msg" || (await db.rpc("push_ring", { p_id: s.id, m: j.meet_id })).data !== false;
+        const r = await apnsSend(ak, s.token, j, ring);
+        if (r === "ok") { sent++; ok = true; }
+        else if (r === "dead") { dead++; await db.from("push_subs").delete().eq("id", s.id); }
+        else { failed++; if (r === "retry") retry = true; }
+      } catch (err) { failed++; retry = true; console.error("apns error", (err as Error).message); }
     }));
     // 한 기기라도 갔으면 다시 보내지 않음(같은 알림이 두 번 울리지 않게). 보낸 내용은 바로 지움
     if (ok || !retry) await db.from("push_outbox").delete().eq("id", j.id);
