@@ -1,10 +1,37 @@
 // 세차번개 알림 보내기 (2026-12-22 Claude). DB가 새 알림이 생길 때 부름(x-push-secret 확인). 브라우저에서 부르는 곳이 아님
-// web = 안드로이드 앱·크롬(Web Push). ios = 아이폰 앱(APNs)은 다음 단계에서 이 파일에 붙임
+// web = 크롬 등 브라우저(Web Push). android = 안드로이드 앱(구글 FCM, 2026-12-24). ios = 아이폰 앱(APNs)은 다음 단계에서 이 파일에 붙임
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const same = (a: string, b: string) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+
+// ── 구글 FCM ── 열쇠(FCM_SA: 서비스 계정 JSON)는 대표가 Supabase 화면에서 직접 넣음. 코드·저장소에 적지 않음
+const b64u = (x: Uint8Array | string) => btoa(typeof x === "string" ? x : String.fromCharCode(...x)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+let tok = { v: "", until: 0 };
+async function fcmToken(sa: any) {
+  if (tok.v && Date.now() < tok.until) return tok.v;
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(head)));
+  const res = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: head + "." + b64u(sig) }) });
+  if (!res.ok) { await res.body?.cancel(); throw new Error("fcm token " + res.status); }
+  const j = await res.json(); tok = { v: j.access_token, until: Date.now() + (j.expires_in - 300) * 1000 };
+  return tok.v;
+}
+// 결과: ok 보냄 / dead 주소가 죽음 / retry 잠시 뒤 다시 / bad 다시 해도 안 됨
+async function fcmSend(sa: any, addr: string, j: any): Promise<"ok" | "dead" | "retry" | "bad"> {
+  const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+    method: "POST", headers: { Authorization: "Bearer " + await fcmToken(sa), "Content-Type": "application/json" },
+    body: JSON.stringify({ message: { fid: addr, data: { type: j.type, meet: String(j.meet_id), title: j.title, body: j.body }, android: { priority: "HIGH", ttl: j.type === "remind" ? "3600s" : "21600s" } } }) });
+  if (res.ok) { await res.body?.cancel(); return "ok"; }
+  const t = await res.text(); console.error("fcm", res.status, (t.match(/"errorCode":\s*"(\w+)"/) ?? [])[1] ?? "");
+  if (res.status === 404 && t.includes("UNREGISTERED")) return "dead";
+  if (res.status === 401) tok = { v: "", until: 0 };
+  return res.status === 401 || res.status === 429 || res.status >= 500 ? "retry" : "bad";
+}
 
 Deno.serve(async (req) => {
   const { data: c, error } = await db.from("push_config").select("hook_secret,vapid_public,vapid_private").eq("id", 1).single();
@@ -19,7 +46,8 @@ Deno.serve(async (req) => {
   const { data: jobs, error: e2 } = await db.rpc("push_claim");
   if (e2) return new Response("claim failed", { status: 500 });
   if (!jobs?.length) return Response.json({ sent: 0 });
-  const { data: subs } = await db.from("push_subs").select("id,user_id,kind,token,p256dh,auth").in("user_id", [...new Set(jobs.map((j: any) => j.user_id))]);
+  const { data: subs } = await db.from("push_subs").select("id,user_id,kind,token,p256dh,auth,addr,seeing_meet,seeing_at").in("user_id", [...new Set(jobs.map((j: any) => j.user_id))]);
+  let sa: any = null; try { sa = JSON.parse(Deno.env.get("FCM_SA") ?? "null"); } catch (_) { console.error("FCM_SA 형식이 잘못됨"); }
   let sent = 0, dead = 0, failed = 0;
   await Promise.all(jobs.map(async (j: any) => {
     let retry = false, ok = false;
@@ -34,6 +62,17 @@ Deno.serve(async (req) => {
         else if (res.status === 404 || res.status === 410) { dead++; await db.from("push_subs").delete().eq("id", s.id); }
         else { failed++; if (res.status === 429 || res.status >= 500) retry = true; console.error("push", res.status); }
       } catch (e) { failed++; retry = true; console.error("push error", (e as Error).message); }
+    }));
+    await Promise.all((subs ?? []).filter((s: any) => s.user_id === j.user_id && s.kind === "android" && s.addr).map(async (s: any) => {
+      if (j.type === "msg" && s.seeing_meet === j.meet_id && Date.now() - Date.parse(s.seeing_at) < 45000) { ok = true; return; }   // 그 방을 보고 있는 기기
+      if (!sa) { failed++; console.error("FCM_SA 없음"); return; }
+      try {
+        const r = await fcmSend(sa, s.addr, j);
+        if (r === "ok") { sent++; ok = true; }
+        // 줄은 남기고 주소만 비움 → 앱이 다음에 켜질 때 새 주소를 채움(push_app_move)
+        else if (r === "dead") { dead++; await db.from("push_subs").update({ addr: null }).eq("id", s.id).eq("addr", s.addr); }
+        else { failed++; if (r === "retry") retry = true; }
+      } catch (e) { failed++; retry = true; console.error("fcm error", (e as Error).message); }
     }));
     // 한 기기라도 갔으면 다시 보내지 않음(같은 알림이 두 번 울리지 않게). 보낸 내용은 바로 지움
     if (ok || !retry) await db.from("push_outbox").delete().eq("id", j.id);

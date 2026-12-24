@@ -5,6 +5,11 @@
 //   3) js/ppx.js
 (function () {
   const cfg = window.PPX_CONFIG || {};
+  // 안드로이드 앱(버전 5부터)이 첫 주소에 붙이는 ?app=버전 → 이 창 동안 기억하고 주소에서는 지움. js/push.js 가 앱이 직접 받는 알림을 쓸지 정함
+  try {
+    const u = new URL(location.href), v = u.searchParams.get('app');
+    if (/^\d{1,6}$/.test(v || '')) { sessionStorage.setItem('ppxAppV', v); u.searchParams.delete('app'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+  } catch (e) {}
   const ready = !!(cfg.url && cfg.key && window.supabase && window.supabase.createClient);
   const db = ready ? window.supabase.createClient(cfg.url, cfg.key) : null;
 
@@ -429,6 +434,7 @@
         const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration('/'), sub = reg && reg.pushManager && await reg.pushManager.getSubscription();
         if (sub) { await db.rpc('push_off', { p_token: sub.endpoint }); await sub.unsubscribe(); }
       } catch (e) {}
+      try { const v = JSON.parse(localStorage.getItem('ppxPushDev')); if (v) await db.rpc('push_off', { p_token: v.d }); } catch (e) {}   // 안드로이드 앱이 직접 받는 알림 (js/push.js)
       if (ready) await db.auth.signOut();
       profileCache = null;
       syncLocalUser(null);

@@ -39,9 +39,9 @@
   }
   const dayLabel = t => { const d = kd(t); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${WK[d.getUTCDay()]}요일`; };
 
-  function toast(msg) {
+  function toast(msg, ms) {
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-    document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms || 2600);
   }
   const errText = e => {
     const m = (e && (e.message || String(e))) || '';
@@ -477,15 +477,28 @@
   // ── 알림 (js/push.js) ── 처음 참여하거나 열 때 한 번만 묻고, 거절해도 그대로 쓸 수 있음. 나중에는 ⋯ 에서 켜고 끔
   const PU = window.PPXPush;
   const PUSH_HOW = '휴대폰 설정 → 애플리케이션 → 빡세 → 알림을 켜 주세요.\n인터넷 앱으로 보고 있다면 빡세 대신 그 앱(삼성 인터넷, 크롬)을 골라 주세요.\n\n바꾼 뒤에는 앱을 완전히 닫았다가 다시 열어 주세요.';
+  // 알림 켜기 결과를 이용자에게 알림. true = 켜짐
+  async function pushed(r, id) {
+    if (r === 'on') { toast('알림을 켰어요. 글이 연달아 오면 한 번만 울리고 조용히 쌓여요.', 3600); return true; }
+    if (r === 'fail') { toast('알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.'); return false; }
+    if (PU.native()) {
+      if (r === 'no') { if (await P.ask('휴대폰 설정에서 빡세 알림이 꺼져 있어요.\n설정을 열어 알림을 켜고 돌아와 주세요.', { title: '알림이 꺼져 있어요', ok: '설정 열기', cancel: '나중에' })) { const v = await PU.settings(id); if (v !== 'no') return pushed(v, id); } }
+      else toast('알림을 켜지 않았어요. 종을 누르면 다시 켤 수 있어요.');
+      return false;
+    }
+    // 삼성 인터넷(31 확인)으로 열린 앱은 휴대폰 알림이 켜져 있어도 허용 창이 안 뜨고 답도 안 옴 → 앱 버전 5부터는 앱이 직접 받음
+    if (r === 'wait' && /SamsungBrowser/i.test(navigator.userAgent)) await P.ask('삼성 인터넷으로 열린 화면에서는 아직 알림을 켤 수 없어요. 대화는 그대로 할 수 있어요.\n\n빡세 앱 새 버전에서는 바로 켤 수 있게 준비하고 있어요. 나오면 앱을 업데이트해 주세요.', { title: '알림은 조금만 기다려 주세요', cancel: false });
+    else if (r === 'wait') await P.ask('휴대폰에서 답이 없어요. 허용 창이 보이면 \'허용\'을 눌러 주세요.\n\n창이 안 보이면 ' + PUSH_HOW, { title: '알림을 아직 못 켰어요', cancel: false });
+    else if (PU.blocked()) await P.ask(PUSH_HOW, { title: '알림이 막혀 있어요', cancel: false });
+    else toast('알림을 켜지 않았어요. 종을 누르면 다시 켤 수 있어요.');
+    return false;
+  }
+  if (PU) PU.onBack = async r => { const id = room && room.id; await pushed(r, id); drawBell(); };   // 앱을 다녀오며 화면이 새로 열린 경우
   async function pushOn(late) {
     if (PU.blocked()) { await P.ask(PUSH_HOW, { title: '알림이 막혀 있어요', cancel: false }); return false; }
     try {
-      const r = await PU.enable(() => { toast('알림을 켰어요.'); if (late) late(); else drawBell(); });
-      if (r === 'on') { toast('알림을 켰어요.'); return true; }
-      if (r === 'wait') await P.ask('휴대폰에서 답이 없어요. 허용 창이 보이면 \'허용\'을 눌러 주세요.\n\n창이 안 보이면 ' + PUSH_HOW, { title: '알림을 아직 못 켰어요', cancel: false });
-      else if (PU.blocked()) await P.ask(PUSH_HOW, { title: '알림이 막혀 있어요', cancel: false });
-      else toast('알림을 켜지 않았어요. 종을 누르면 다시 켤 수 있어요.');
-      return false;
+      const id = room && room.id;
+      return await pushed(await PU.enable(() => { toast('알림을 켰어요.'); if (late) late(); else drawBell(); }, id), id);
     }
     catch (e) { toast('알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.'); return false; }
   }
@@ -524,6 +537,7 @@
     document.documentElement.classList.remove('dw-open');
     if (room && room.ch) { try { P.db.removeChannel(room.ch); } catch (e) {} }
     if (room && room.poll) clearInterval(room.poll);
+    if (room && PU) PU.seeing(null);
     room = null;
     const bar = document.getElementById('bar'); if (bar) bar.remove();
   }
@@ -537,7 +551,7 @@
     $tt.textContent = d.title; $more.hidden = !!d.guest;
     if (d.joined) await loadMsgs();
     drawRoom(true);
-    if (d.joined) { subscribe(); checkEdits(); if (PU && PU.supported) PU.clear(id); }
+    if (d.joined) { subscribe(); checkEdits(); if (PU && PU.supported) { PU.clear(id); PU.seeing(id); } }
   }
   async function refreshDetail() {
     if (!room) return;
@@ -955,7 +969,7 @@
       if (!PU || !PU.supported) { box.innerHTML = '<div class="dw-t">알림</div><div class="dw-none">이 화면에서는 휴대폰 알림을 받을 수 없어요.</div>'; return; }
       const on = PU.on();
       const muted = on ? await call('meet_muted', { m: id }).catch(() => false) : false;
-      box.innerHTML = '<div class="dw-t">알림</div>' + line('알림 받기', '취소·약속 변경·모이기 2시간 전', on, 'dev') + (on ? line('새 글 알림', '이 방에서만 켜고 꺼요', !muted, 'mute') : '');
+      box.innerHTML = '<div class="dw-t">알림</div>' + line('알림 받기', '취소·약속 변경·모이기 2시간 전', on, 'dev') + (on ? line('새 글 알림', '이 방에서만 켜고 꺼요. 연달아 온 글은 20초에 한 번만 울리고 조용히 쌓여요', !muted, 'mute') : '');
       box.querySelectorAll('.sw-row').forEach(b => b.onclick = async () => {
         b.disabled = true;
         try {

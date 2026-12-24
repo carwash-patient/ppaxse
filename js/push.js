@@ -1,12 +1,67 @@
 // 휴대폰 알림 켜기·끄기 (2026-12-22 Claude) — 지금은 세차번개에서만 씀. 안드로이드 앱·크롬용(Web Push)
+// 안드로이드 앱 버전 5부터는 앱이 직접 받음(구글 FCM, 2026-12-24): 화면이 앱을 부르고 → 앱이 허용을 받아 → 기기 번호를 주소 # 뒤로 돌려줌
 // 아이폰 앱은 다음 단계에서 앱이 기기 토큰을 넘겨주면 kind 'ios' 로 같은 push_save 를 부름
 (function () {
+  const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const P = window.PPX, KEY = 'ppxPush';   // '1' 켬 / '0' 이 기기에서 끔 / 없음 = 아직 안 물어봄
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const put = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
-  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  // ── 앱이 직접 받는 알림 ──
+  const jget = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const jput = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const DEV = 'ppxPushDev', ASK = 'ppxPushAsk';   // DEV: 이 휴대폰 {d 기기 번호, f 구글 주소} / ASK: 앱을 부를 때 만든 확인값 {n, t}
+  let waiter = null, onBack = null, early = null;
+  // 앱에서 돌아온 주소 읽기: #m=방&app=버전 (앱이 열림), #r=on|no|fail&n=확인값&m=방&d=…&f=…&app=버전 (알림 켜기 답)
+  function takeBack() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has('app') && !h.has('r')) return;
+    if (/^\d{1,6}$/.test(h.get('app') || '')) try { sessionStorage.setItem('ppxAppV', h.get('app')); } catch (e) {}
+    const m = h.get('m'); history.replaceState(history.state, '', location.pathname + location.search + (/^\d{1,18}$/.test(m || '') ? '#m=' + m : ''));
+    if (!h.has('r')) return;
+    const a = jget(ASK);
+    if (!a || !a.n || a.n !== h.get('n') || Date.now() - a.t > 6e5) return;   // 이 화면이 방금 부른 답만 받음
+    jput(ASK, null);
+    const done = (async () => {
+      if (h.get('r') !== 'on') { put('0'); return h.get('r') === 'no' ? 'no' : 'fail'; }
+      const v = { d: h.get('d') || '', f: h.get('f') || '' };
+      const { error } = await P.db.rpc('push_save', { p_kind: 'android', p_token: v.d, p_p256dh: v.f, p_auth: 'new' });
+      if (error) return 'fail';
+      jput(DEV, v); put('1'); seen();
+      dropWeb().catch(() => {});   // 브라우저 알림도 켜져 있었으면 끔 (두 번 울리지 않게)
+      return 'on';
+    })().catch(() => 'fail');
+    if (waiter) waiter(done); else if (onBack) done.then(onBack); else early = done;
+  }
+  takeBack(); addEventListener('hashchange', e => {   // meet.js 보다 먼저 듣고 주소를 정리함
+    const raw = location.hash; takeBack();
+    if (location.hash !== raw && new URL(e.oldURL).hash === location.hash) e.stopImmediatePropagation();   // 보던 방으로 돌아온 것 → 다시 그리지 않음 (쓰던 글이 지워지지 않게)
+  });
+  const appV = () => { try { return +sessionStorage.getItem('ppxAppV') || 0; } catch (e) { return 0; } };
+  const native = () => appV() >= 5;
+  function callApp(room, act) {
+    const n = b64u(crypto.getRandomValues(new Uint8Array(24))); jput(ASK, { n, t: Date.now() });
+    const c = window.PPX_CONFIG.app || {}, a = document.createElement('a');
+    // 앱 이름(package)을 못 박아, 다른 앱이 끼어들어 답하지 못하게 함
+    a.href = 'intent://push?n=' + n + (room ? '&m=' + room : '') + (act ? '&act=' + act : '') + '#Intent;scheme=' + (c.scheme || 'ppaxse') + ';package=' + (c.id || 'com.ppaxse.app') + ';end';
+    a.click();
+    return new Promise(ok => {
+      let gone = false, t;
+      const end = v => { clearTimeout(t); waiter = null; removeEventListener('blur', out); removeEventListener('focus', back); document.removeEventListener('visibilitychange', vis); ok(v); };
+      const out = () => { gone = true; clearTimeout(t); }, back = () => { clearTimeout(t); t = setTimeout(() => end('wait'), 2500); };
+      const vis = () => document.hidden ? out() : back();
+      waiter = end; addEventListener('blur', out); addEventListener('focus', back); document.addEventListener('visibilitychange', vis);
+      t = setTimeout(() => { if (!gone) end('wait'); }, 4000);
+    });
+  }
+  // 지금 보고 있는 방을 서버에 알려 그 방 새 글은 울리지 않게 함 (앱이 받는 알림은 화면을 볼 수 없어서)
+  let look = null, tick = 0;
+  const tell = m => { const v = jget(DEV); if (v && get() === '1' && native()) P.db.rpc('push_seeing', { p_token: v.d, m }).then(() => {}, () => {}); };
+  function seen() { clearInterval(tick); if (look && !document.hidden) { tell(look); tick = setInterval(() => tell(look), 25000); } }
+  document.addEventListener('visibilitychange', () => { if (!look) return; if (document.hidden) { clearInterval(tick); tell(null); } else seen(); });
+
+  const web = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const supported = web || native();
   const bytes = b64 => { const s = atob((b64 + '==='.slice((b64.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
-  const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const limit = (job, ms, v) => { let t; return Promise.race([job, new Promise(ok => { t = setTimeout(() => ok(v), ms); })]).finally(() => clearTimeout(t)); };
   async function subscribe() {
     await navigator.serviceWorker.register('/sw.js');
@@ -21,20 +76,31 @@
     if (r.error) throw r.error;
   }
   async function drop() {   // 이 기기 주소를 서버와 휴대폰에서 지움
-    if (!supported) return;
+    const v = jget(DEV); if (v) await P.db.rpc('push_off', { p_token: v.d });
+    await dropWeb();
+  }
+  async function dropWeb() {
+    if (!web) return;
     const reg = await navigator.serviceWorker.getRegistration('/'); const sub = reg && await reg.pushManager.getSubscription();
     if (sub) { try { await P.db.rpc('push_off', { p_token: sub.endpoint }); } catch (e) {} await sub.unsubscribe(); }
   }
+  const webOn = () => web && Notification.permission === 'granted' && get() === '1';
   window.PPXPush = {
+    native,
+    set onBack(f) { onBack = f; if (early) { early.then(f); early = null; } },   // 앱을 다녀오며 화면이 새로 열린 경우의 답
+    settings: room => callApp(room, 'settings'),
+    seeing(m) { if (look === m) return; look = m; if (m) seen(); else { clearInterval(tick); tell(null); } },
     supported,
     asked: () => get() !== null,
-    on: () => supported && Notification.permission === 'granted' && get() === '1',
-    blocked: () => supported && Notification.permission === 'denied',
+    on: () => webOn() || (native() && get() === '1' && !!jget(DEV)),
+    blocked: () => !native() && web && Notification.permission === 'denied',
     skip: () => put('0'),
-    // 버튼을 누른 자리에서 바로 불러야 휴대폰 허용 창이 뜸. 결과: 'on' 켬 / 'no' 허용 안 함 / 'wait' 휴대폰이 답을 안 줌
+    // 버튼을 누른 자리에서 바로 불러야 휴대폰 허용 창이 뜸. 결과: 'on' 켬 / 'no' 허용 안 함 / 'wait' 휴대폰이 답을 안 줌 / 'fail' 등록 실패
     // 허용 창이 안 뜨거나 못 보고 지나치면 답이 끝내 안 올 수 있어 8초만 기다림. 그 뒤에라도 허용하면 켜고 late() 를 부름
-    async enable(late) {
-      const asked = Promise.resolve(Notification.requestPermission());
+    async enable(late, room) {
+      if (native()) return callApp(room);
+      // 이미 허용된 기기는 다시 묻지 않음 (삼성 인터넷은 묻는 것 자체가 멈춤)
+      const asked = Notification.permission === 'granted' ? Promise.resolve('granted') : Promise.resolve(Notification.requestPermission());
       const p = await limit(asked, 8000, 'wait');
       if (p === 'wait') {
         put('0');
@@ -47,7 +113,11 @@
     },
     async disable() { put('0'); await drop(); },
     // 켜 둔 기기: 화면을 열 때 주소를 다시 맞춤 (주소가 바뀌거나 다른 계정으로 로그인한 경우)
-    async sync() { if (this.on()) try { await subscribe(); } catch (e) {} },
+    async sync() {
+      if (!this.on()) return;
+      const v = native() && jget(DEV);
+      try { if (v) { await P.db.rpc('push_save', { p_kind: 'android', p_token: v.d, p_p256dh: v.f }); seen(); } else await subscribe(); } catch (e) {}
+    },
     async clear(id) { try { const reg = await navigator.serviceWorker.getRegistration('/'); (await reg.getNotifications()).forEach(n => { if (n.data && n.data.hash === '#m=' + id) n.close(); }); } catch (e) {} },
     drop
   };
