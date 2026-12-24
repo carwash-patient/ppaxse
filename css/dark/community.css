@@ -285,3 +285,6 @@ html[data-theme=dark] .lk{color:rgba(217,220,227,0.62)}
 html[data-theme=dark] .lk-t{color:#D9DCE3}
 html[data-theme=dark] .lockf{border:1px solid var(--line);background:#1D2825}
 html[data-theme=dark] .sheet.es>.h{color:rgba(217,220,227,0.68)}
+html[data-theme=dark] .applink{border:1px solid var(--line);background:#1D2825;color:#D9DCE3}
+html[data-theme=dark] .applink .al-go{border:none;background:#18766B;color:#FFFFFF}
+html[data-theme=dark] .applink .al-x{border:none;background:none;color:rgba(217,220,227,0.62)}

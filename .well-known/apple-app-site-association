@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["7N9C9A39QN.com.ppaxse.app"],
+        "components": [
+          { "/": "/community.html", "#": "m=*", "comment": "세차번개 초대 링크만 앱으로" },
+          { "/": "/community", "#": "m=*" }
+        ]
+      }
+    ]
+  }
+}

@@ -820,7 +820,8 @@
     const myM = (d.members || []).find(x => x.me);
     const seats = d.cap ? `${n}/${d.cap}명` : `${n}명`;
     const folded = d.joined && localStorage.getItem('ppxMeetFold:' + room.id) !== '0';   // 대화방은 접힌 한 줄이 기본, 펼쳐 둔 사람만 펼침
-    let html = `<div class="nbar" id="nBar" hidden><div class="nb"><div class="l1"><button type="button" id="nOpen" aria-label="모임 정보 펼치기">${IC.pin}<span class="tx"><span class="w1">${d.locked ? LOCK : ''}<b>${esc(whenText(d.starts_at))}</b> · ${seats}</span><span class="pn">${esc(pl.name || '약속 장소')}</span></span>${IC.chev}</button>${pl.lat ? '<button type="button" id="nNav">길찾기</button>' : ''}</div>
+    const AL = window.PPX_APPLINK;
+    let html = `${!d.joined && AL ? AL.html() : ''}<div class="nbar" id="nBar" hidden><div class="nb"><div class="l1"><button type="button" id="nOpen" aria-label="모임 정보 펼치기">${IC.pin}<span class="tx"><span class="w1">${d.locked ? LOCK : ''}<b>${esc(whenText(d.starts_at))}</b> · ${seats}</span><span class="pn">${esc(pl.name || '약속 장소')}</span></span>${IC.chev}</button>${pl.lat ? '<button type="button" id="nNav">길찾기</button>' : ''}</div>
         ${d.notice ? `<div class="l2">${IC.mega}<span><b>공지</b> ${esc(d.notice)}</span></div>` : ''}</div></div>
       <div class="room-head" id="rHead"${folded ? ' hidden' : ''}>
       ${d.joined ? `<button type="button" class="fold" id="nFold" aria-label="모임 정보 접기">접기 ${IC.chev}</button>` : ''}
@@ -832,7 +833,7 @@
     else html += `<div class="notice fm"${d.guest && !d.readonly && !d.locked ? '' : ' style="text-align:center"'}>${d.kicked ? '방장이 내보낸 번개라 다시 들어갈 수 없어요.' : d.readonly ? '끝났거나 취소된 번개예요.' : late(d) ? '약속 시간이 2시간 지나서 새로 참여할 수 없어요.' : d.locked ? `<b class="lk-t">${IC.lock}비밀방이에요</b>초대받은 비밀번호를 넣으면 들어갈 수 있어요.<br>장소와 소개는 들어간 뒤에 보여요.${d.guest ? '<br>회원만 들어갈 수 있고, 가입은 무료예요.' : ''}` : d.guest ? '<ul class="pt"><li>가입은 무료이고, 가입하면 이 번개로 돌아와요.</li><li>방장 승인 없이 바로 참여해요.</li><li>로그인하지 않은 사람에게는 닉네임이 안 보여요.</li><li>알림을 켜면 약속 2시간 전에 알려 드려요.</li></ul>' : '참여하면 대화방에서 미리 이야기할 수 있어요.<br>알림을 켜면 약속 2시간 전에 알려 드려요.'}</div>`;
     if (!d.joined && (d.members || []).length) html = html.replace('<div class="notice fm"', () => `<div class="who-card"><div class="dw-t">함께하는 사람 <span class="mut">${n}명</span></div><div class="who-row">${d.members.map(x => `<div>${avatar(x.car, x.color, 40)}<span>${esc(x.nick)}</span>${x.host ? '<em>방장</em>' : ''}</div>`).join('')}</div></div><div class="notice fm"`);
     if (!d.joined && !d.kicked) html += '<button type="button" class="rep-link" id="bRep">이 번개 신고하기</button>';
-    $c.innerHTML = html;
+    $c.innerHTML = html; if (AL) AL.bind($c, room.id);
     const br = document.getElementById('bRep'); if (br) br.onclick = () => reportMeet();
     const bd = document.getElementById('bDepart');
     if (bd) bd.onclick = () => act('meet_status', { m: room.id, what: 'depart' }, bd);
