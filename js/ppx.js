@@ -261,7 +261,7 @@
       let ed = null, edErr = null;
       if (o.edit) {
         const lb = document.createElement('label'); lb.style.cssText = 'display:block;margin-top:16px;font-size:13.5px;font-weight:800'; lb.textContent = o.edit.label; box.appendChild(lb);
-        ed = field(document.createElement('input')); ed.id = 'askEdit'; ed.style.marginTop = '6px'; ed.style.fontSize = '16px'; ed.maxLength = o.edit.max || 20; ed.value = o.edit.value || ''; ed.placeholder = o.edit.label; ed.autocomplete = 'off'; lb.htmlFor = 'askEdit';
+        ed = field(document.createElement('input')); ed.id = 'askEdit'; ed.style.marginTop = '6px'; ed.style.fontSize = '16px'; ed.maxLength = o.edit.max || 20; ed.value = o.edit.value || ''; ed.placeholder = o.edit.label; ed.autocomplete = 'off'; lb.htmlFor = 'askEdit'; if (o.edit.num) { ed.inputMode = 'numeric'; ed.placeholder = '0000'; }
         if (o.edit.hint) { const h = document.createElement('div'); h.id = 'askHint'; h.style.cssText = dk('font-size:12.5px;line-height:1.5;margin-top:6px;color:rgba(38,43,51,.72);word-break:keep-all'); h.textContent = o.edit.hint; box.appendChild(h); }
         edErr = document.createElement('div'); edErr.id = 'askErr'; edErr.setAttribute('role', 'alert'); edErr.style.cssText = dk('font-size:13px;font-weight:700;line-height:1.5;color:#C82828;word-break:keep-all'); box.appendChild(edErr);
         ed.setAttribute('aria-describedby', 'askHint askErr'); ed.oninput = () => { edErr.textContent = ''; };

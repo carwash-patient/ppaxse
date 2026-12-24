@@ -250,12 +250,13 @@
   // 약속 시간이 지나면 '진행 중', 2시간이 지나면 새로 참여할 수 없음 (서버 meet_join 도 같은 규칙, 2026-12-24)
   const started = x => new Date(x.starts_at) <= Date.now(), late = x => new Date(x.starts_at) <= Date.now() - 2 * 3600e3;
   const seatText = x => x.cap ? `${x.n}/${x.cap}명 · ${x.cap - x.n}자리 남음` : `${x.n}명 · 제한 없음`;
+  const LOCK = `<i class="lk" role="img" aria-label="비밀방">${IC.lock}</i>`;   // 비밀방 표시: 제목 앞 작은 자물쇠
   function row(x, off) {
     const full = x.cap && x.n >= x.cap, live = !off && started(x), out = live && late(x) && !x.joined && !x.mine, soon = !off && !live && new Date(x.starts_at) - Date.now() < 3 * 3600e3;
     const tag = off ? `<span class="tag off">${off}</span>` : x.mine ? '<span class="tag host">내 번개</span>' : x.joined ? '<span class="tag me">참여 중</span>' : '', on = live ? '<span class="tag on">진행 중</span>' : '';
     const pn = (x.place && x.place.name) || x.place_name || '', rg = regionOf(x.place);
     return `<a class="row${(full || out) && !x.joined && !x.mine ? ' isfull' : ''}" href="#m=${x.id}">
-      <div class="r1"><span class="tt">${on}${tag}${esc(x.title)}</span>${x.host_nick ? `<span class="hn">${esc(x.host_nick)}</span>` : ''}</div>
+      <div class="r1"><span class="tt">${on}${tag}${x.locked ? LOCK : ''}${esc(x.title)}</span>${x.host_nick ? `<span class="hn">${esc(x.host_nick)}</span>` : ''}</div>
       <div class="r2"><span class="wh"><span class="${soon ? 'soon' : ''}">${esc(whenText(x.starts_at))}</span>${pn ? ` · ${esc(pn)}` : ''}</span></div>${off ? '' : `
       <div class="r3"><span>${esc(rg)}</span><span class="${full || out ? 'full' : 'st'}">${out ? `${x.n}명 · 참여 마감` : full ? `${x.n}/${x.cap}명 · 자리 없음` : seatText(x)}</span></div>`}</a>`;
   }
@@ -468,6 +469,25 @@
     });
   }
 
+  // 정원 고르기 (열기·바꾸기 화면에서 같이 씀). min = 지금 있는 사람 수
+  const capHtml = c => `<div class="cnt"><button type="button" id="capM" aria-label="한 명 줄이기">−</button><input class="inp" id="fCap" type="number" inputmode="numeric" min="2" max="99" value="${c || ''}"${c ? '' : ' disabled'}><button type="button" id="capP" aria-label="한 명 늘리기">+</button>
+        <label class="nolim"><input type="checkbox" id="fNoCap"${c ? '' : ' checked'}> 제한 없음</label></div>`;
+  function capBind(root, min, hint, change) {
+    const q = i => root.querySelector('#' + i), cap = q('fCap'), no = q('fNoCap'), set = v => { cap.value = v; if (change) change(); };
+    const sync = () => { cap.disabled = q('capM').disabled = q('capP').disabled = no.checked; q('capH').textContent = no.checked ? '시간 되는 사람 누구나 들어올 수 있어요.' : hint; };
+    q('capM').onclick = () => set(Math.max(min, (+cap.value || min) - 1));
+    q('capP').onclick = () => set(Math.min(99, (+cap.value || 1) + 1));
+    cap.oninput = () => { if (change) change(); };
+    no.onchange = () => { sync(); set(no.checked ? '' : Math.max(4, min)); };
+    sync();
+    return () => no.checked ? null : parseInt(cap.value, 10) || 0;
+  }
+  const capBad = (c, min) => c === null ? '' : c < min ? (min > 2 ? `지금 ${min}명이 있어서 ${min}명보다 적게는 줄일 수 없어요.` : '정원을 2명 이상으로 정하거나 \'제한 없음\'을 골라 주세요.') : c > 99 ? '정원은 99명까지 정할 수 있어요. 더 많으면 \'제한 없음\'을 골라 주세요.' : '';
+  // 비밀방 비밀번호: 숫자 4자리
+  const pinBad = v => !/^\d{4}$/.test(v) ? '비밀번호를 숫자 4자리로 적어 주세요.' : /^(\d)\1{3}$/.test(v) || v === '1234' || v === '4321' ? '1234나 0000처럼 쉬운 번호는 쓸 수 없어요.' : '';
+  const PIN_IN = 'class="inp pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"';
+  const digits = el => { el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 4); }); };
+
   // ── 번개 열기 ──
   async function showNew(placeId) {
     topbar('new', '세차번개 열기'); window.scrollTo(0, 0);
@@ -486,19 +506,16 @@
       <div class="fld"><label class="l">약속 장소</label><div id="placeBox"></div></div>
       <div class="fld"><label class="l" for="fTitle">제목</label><input class="inp" id="fTitle" maxlength="40" placeholder="예) 퇴근하고 셀프세차 같이 해요"><div class="h">2~40글자</div></div>
       <div class="fld"><label class="l">약속 날짜·시간</label><div class="row2"><select class="inp" id="fDay" aria-label="날짜">${opt(days, today)}</select><select class="inp" id="fStart" aria-label="약속 시간">${opt(times, defStart)}</select></div><div class="h">오늘부터 1개월 뒤까지 열 수 있어요.</div></div>
-      <div class="fld"><label class="l" for="fCap">정원 (나 포함)</label><div class="cnt"><button type="button" id="capM" aria-label="한 명 줄이기">−</button><input class="inp" id="fCap" type="number" inputmode="numeric" min="2" max="99" value="4"><button type="button" id="capP" aria-label="한 명 늘리기">+</button>
-        <label class="nolim"><input type="checkbox" id="fNoCap"> 제한 없음</label></div><div class="h" id="capH">2명부터, 방장이 정해요.</div></div>
+      <div class="fld"><label class="l" for="fCap">정원 (나 포함)</label>${capHtml(4)}<div class="h" id="capH"></div></div>
+      <div class="fld lockf"><button type="button" class="sw-row" role="switch" aria-checked="false" id="fLock"><span><b>비밀방으로 열기</b><small>비밀번호를 아는 사람만 들어올 수 있어요</small></span><i class="sw"></i></button>
+        <div id="fPinBox" hidden><label class="l" for="fPin">비밀번호 (숫자 4자리)</label><input ${PIN_IN} id="fPin"><div class="h">목록에는 제목·시간·동네·인원만 보여요. 장소 이름과 소개는 들어온 사람만 볼 수 있어요.</div></div></div>
       <div class="fld"><label class="l" for="fBody">소개 <span class="mut">(선택)</span></label><textarea class="inp" id="fBody" maxlength="300" placeholder="예) 철분제거 같이 해요. 초보 환영, 개인 용품 챙겨 오세요."></textarea></div>
       <div class="fld"><label class="l" for="fNick">이 번개에서 쓸 닉네임</label><input class="inp" id="fNick" maxlength="20" autocomplete="off" value="${esc(myNick())}"></div>
       <button class="btn teal" type="button" id="fGo">번개 열기</button><div class="err" id="fErr"></div>`;
     const startSel = document.getElementById('fStart');
-    const cap = document.getElementById('fCap'), noCap = document.getElementById('fNoCap'), capM = document.getElementById('capM'), capP = document.getElementById('capP');
-    capM.onclick = () => { cap.value = Math.max(2, (+cap.value || 2) - 1); };
-    capP.onclick = () => { cap.value = Math.min(99, (+cap.value || 1) + 1); };
-    noCap.onchange = () => {
-      const on = noCap.checked; cap.disabled = capM.disabled = capP.disabled = on; cap.value = on ? '' : '4';
-      document.getElementById('capH').textContent = on ? '시간 되는 사람 누구나 들어올 수 있어요.' : '2명부터, 방장이 정해요.';
-    };
+    const getCap = capBind($c, 2, '2명부터, 방장이 정해요.');
+    const lk = document.getElementById('fLock'), pin = document.getElementById('fPin'); let lock = false; digits(pin);
+    lk.onclick = () => { lock = !lock; lk.setAttribute('aria-checked', String(lock)); document.getElementById('fPinBox').hidden = !lock; if (lock) pin.focus(); };
     const box = document.getElementById('placeBox');
     const openMap = async q => { const r = await mapSheet({ mode: 'pick', current: where, query: q }); if (r) { where = r.place || r.spot; drawPlace(); } };
     const drawPlace = () => {
@@ -525,23 +542,24 @@
     document.getElementById('fGo').onclick = async () => {
       const err = document.getElementById('fErr'), go = document.getElementById('fGo'); err.textContent = '';
       const title = document.getElementById('fTitle').value.trim(), body = document.getElementById('fBody').value.trim();
-      const day = document.getElementById('fDay').value, c = noCap.checked ? null : parseInt(cap.value, 10);
+      const day = document.getElementById('fDay').value, c = getCap();
       if (!where) return (err.textContent = '약속 장소를 정해 주세요.');
       if (title.length < 2) return (err.textContent = '제목을 2글자 이상 적어 주세요.');
-      if (!noCap.checked && !(c >= 2)) return (err.textContent = '정원을 2명 이상으로 정하거나 \'제한 없음\'을 골라 주세요.');
-      if (c > 99) return (err.textContent = '정원은 99명까지 정할 수 있어요. 더 많으면 \'제한 없음\'을 골라 주세요.');
+      if (capBad(c, 2)) return (err.textContent = capBad(c, 2));
+      if (lock && pinBad(pin.value)) return (err.textContent = pinBad(pin.value));
       const nick = document.getElementById('fNick').value.replace(/\s+/g, ' ').trim(), nb = nickBad(nick);
       if (nb) return (err.textContent = nb);
       const s = new Date(`${day}T${startSel.value}:00+09:00`);
       if (s.getTime() < Date.now() - 5 * 60e3) return (err.textContent = '약속 시간이 이미 지났어요. 시간을 다시 골라 주세요.');
-      if (!(await P.ask('번개를 열기 전에 확인해 주세요.\n\n• 번개는 하루에 3개까지만 열 수 있어요.\n• 제목·소개·장소·시간은 회원이 아닌 사람도 볼 수 있어요. 닉네임과 대화는 안 보여요.\n• 정보를 잘못 입력하고 열어도, 날짜·시간·장소는 대화방에서 바꿀 수 있어요.\n• 대화 내용과 사진은 약속 시간으로부터 12시간 뒤 모두 사라져요. (예: 토요일 오전 10시에 모이면 → 토요일 밤 10시에 사라져요)\n• 모르는 사람에게는 연락처·계좌번호를 알려 주지 마세요. 돈을 먼저 보내 달라는 말은 사기일 수 있어요.\n• 욕설·광고·사기는 신고되면 이용이 막힐 수 있어요.', { ok: '확인' }))) return;
+      if (!(await P.ask('번개를 열기 전에 확인해 주세요.\n\n• 번개는 하루에 3개까지만 열 수 있어요.\n' + (lock ? '• 제목·시간·동네는 회원이 아닌 사람도 볼 수 있어요. 장소와 소개, 대화는 안 보여요.\n• 비밀방은 나중에 공개방으로 바꿀 수 없어요.' : '• 제목·소개·장소·시간은 회원이 아닌 사람도 볼 수 있어요. 닉네임과 대화는 안 보여요.') + '\n• 정보를 잘못 입력하고 열어도, 날짜·시간·장소·정원은 대화방에서 바꿀 수 있어요.\n• 대화 내용과 사진은 약속 시간으로부터 12시간 뒤 모두 사라져요. (예: 토요일 오전 10시에 모이면 → 토요일 밤 10시에 사라져요)\n• 모르는 사람에게는 연락처·계좌번호를 알려 주지 마세요. 돈을 먼저 보내 달라는 말은 사기일 수 있어요.\n• 욕설·광고·사기는 신고되면 이용이 막힐 수 있어요.', { ok: '확인' }))) return;
       go.disabled = true;
       try {
-        const id = await call('meet_create', {
+        const id = await call(lock ? 'meet_create_locked' : 'meet_create', {
           p_place: where.id || null, p_spot_name: where.id ? null : where.name, p_spot_addr: where.id ? null : where.addr,
           p_lat: where.id ? null : where.lat, p_lng: where.id ? null : where.lng,
-          p_title: title, p_body: body, p_start: s.toISOString(), p_cap: c, p_nick: nick });
+          p_title: title, p_body: body, p_start: s.toISOString(), p_cap: c, p_nick: nick, ...(lock ? { p_pin: pin.value } : {}) });
         history.replaceState(null, '', '#m=' + id); await route();
+        if (lock && room && room.id === id) invite();
       } catch (x) { err.textContent = errText(x); go.disabled = false; }
     };
   }
@@ -794,7 +812,7 @@
       <a href="https://map.kakao.com/link/to/${nm},${pl.lat},${pl.lng}" target="_blank" rel="noopener">카카오맵</a>
       <a href="tmap://route?goalname=${nm}&goalx=${pl.lng}&goaly=${pl.lat}">티맵</a></div>`;
   }
-  const cntOf = d => d.guest ? d.n : (d.members || []).length;   // 비회원에게는 인원 수만 옴
+  const cntOf = d => d.guest || (d.locked && !(d.members || []).length) ? d.n : (d.members || []).length;   // 비회원·비밀방 밖에서는 인원 수만 옴
   function drawRoom(scroll) {
     const d = room.d, pl = d.place || {};
     const n = cntOf(d);
@@ -802,16 +820,16 @@
     const myM = (d.members || []).find(x => x.me);
     const seats = d.cap ? `${n}/${d.cap}명` : `${n}명`;
     const folded = d.joined && localStorage.getItem('ppxMeetFold:' + room.id) !== '0';   // 대화방은 접힌 한 줄이 기본, 펼쳐 둔 사람만 펼침
-    let html = `<div class="nbar" id="nBar" hidden><div class="nb"><div class="l1"><button type="button" id="nOpen" aria-label="모임 정보 펼치기">${IC.pin}<span class="tx"><span class="w1"><b>${esc(whenText(d.starts_at))}</b> · ${seats}</span><span class="pn">${esc(pl.name || '약속 장소')}</span></span>${IC.chev}</button>${pl.lat ? '<button type="button" id="nNav">길찾기</button>' : ''}</div>
+    let html = `<div class="nbar" id="nBar" hidden><div class="nb"><div class="l1"><button type="button" id="nOpen" aria-label="모임 정보 펼치기">${IC.pin}<span class="tx"><span class="w1">${d.locked ? LOCK : ''}<b>${esc(whenText(d.starts_at))}</b> · ${seats}</span><span class="pn">${esc(pl.name || '약속 장소')}</span></span>${IC.chev}</button>${pl.lat ? '<button type="button" id="nNav">길찾기</button>' : ''}</div>
         ${d.notice ? `<div class="l2">${IC.mega}<span><b>공지</b> ${esc(d.notice)}</span></div>` : ''}</div></div>
       <div class="room-head" id="rHead"${folded ? ' hidden' : ''}>
       ${d.joined ? `<button type="button" class="fold" id="nFold" aria-label="모임 정보 접기">접기 ${IC.chev}</button>` : ''}
-      ${infoHtml(d, state, 'rMap', !d.joined)}${d.mine && !d.readonly ? '<button type="button" class="btn ghost edit-btn" id="bEdit">날짜·시간·장소 바꾸기</button>' : ''}</div>`;
+      ${infoHtml(d, state, 'rMap', !d.joined)}${d.mine && !d.readonly ? '<button type="button" class="btn ghost edit-btn" id="bEdit">날짜·시간·장소·정원 바꾸기</button>' : ''}</div>`;
     if (d.joined && !d.readonly && myM && ymd(Date.now()) === ymd(d.starts_at)) {
       html += `<div class="go-row"><button class="btn ghost" type="button" id="bDepart"${myM.depart ? ' disabled' : ''}>${myM.depart ? '출발했어요 ✓' : '출발했어요'}</button></div>`;
     }
     if (d.joined) html += `<div class="chat" id="chat"></div>`;
-    else html += `<div class="notice fm"${d.guest && !d.readonly ? '' : ' style="text-align:center"'}>${d.kicked ? '방장이 내보낸 번개라 다시 들어갈 수 없어요.' : d.readonly ? '끝났거나 취소된 번개예요.' : late(d) ? '약속 시간이 2시간 지나서 새로 참여할 수 없어요.' : d.guest ? '<ul class="pt"><li>가입은 무료이고, 가입하면 이 번개로 돌아와요.</li><li>방장 승인 없이 바로 참여해요.</li><li>로그인하지 않은 사람에게는 닉네임이 안 보여요.</li><li>알림을 켜면 약속 2시간 전에 알려 드려요.</li></ul>' : '참여하면 대화방에서 미리 이야기할 수 있어요.<br>알림을 켜면 약속 2시간 전에 알려 드려요.'}</div>`;
+    else html += `<div class="notice fm"${d.guest && !d.readonly && !d.locked ? '' : ' style="text-align:center"'}>${d.kicked ? '방장이 내보낸 번개라 다시 들어갈 수 없어요.' : d.readonly ? '끝났거나 취소된 번개예요.' : late(d) ? '약속 시간이 2시간 지나서 새로 참여할 수 없어요.' : d.locked ? `<b class="lk-t">${IC.lock}비밀방이에요</b>초대받은 비밀번호를 넣으면 들어갈 수 있어요.<br>장소와 소개는 들어간 뒤에 보여요.${d.guest ? '<br>회원만 들어갈 수 있고, 가입은 무료예요.' : ''}` : d.guest ? '<ul class="pt"><li>가입은 무료이고, 가입하면 이 번개로 돌아와요.</li><li>방장 승인 없이 바로 참여해요.</li><li>로그인하지 않은 사람에게는 닉네임이 안 보여요.</li><li>알림을 켜면 약속 2시간 전에 알려 드려요.</li></ul>' : '참여하면 대화방에서 미리 이야기할 수 있어요.<br>알림을 켜면 약속 2시간 전에 알려 드려요.'}</div>`;
     if (!d.joined && (d.members || []).length) html = html.replace('<div class="notice fm"', () => `<div class="who-card"><div class="dw-t">함께하는 사람 <span class="mut">${n}명</span></div><div class="who-row">${d.members.map(x => `<div>${avatar(x.car, x.color, 40)}<span>${esc(x.nick)}</span>${x.host ? '<em>방장</em>' : ''}</div>`).join('')}</div></div><div class="notice fm"`);
     if (!d.joined && !d.kicked) html += '<button type="button" class="rep-link" id="bRep">이 번개 신고하기</button>';
     $c.innerHTML = html;
@@ -825,8 +843,8 @@
   }
   function infoHtml(d, state, mapId = 'rMap', pre = false) {   // pre: 참여 전 (길찾기 버튼 대신 지도 위에 글자)
     const pl = d.place || {}, n = cntOf(d);
-    return `<div class="t">${state || ''}${esc(d.title)}</div>
-      <div class="meta"><span>${IC.pin}${esc(pl.name || '')}${pl.id ? '' : ' <em class="mut">(빡세 지도에 없는 곳)</em>'}</span><span>${IC.clock}${esc(whenText(d.starts_at))}</span><span>${IC.users}${d.cap ? `${n}/${d.cap}명` : `${n}명 · 제한 없음`}</span></div>
+    return `<div class="t">${state || ''}${d.locked ? LOCK : ''}${esc(d.title)}</div>
+      <div class="meta"><span>${IC.pin}${esc(pl.name || regionOf(pl) || '')}${pl.id || !pl.name ? '' : ' <em class="mut">(빡세 지도에 없는 곳)</em>'}</span><span>${IC.clock}${esc(whenText(d.starts_at))}</span><span>${IC.users}${d.cap ? `${n}/${d.cap}명` : `${n}명 · 제한 없음`}</span></div>
       ${d.body ? `<div class="bd">${esc(d.body)}</div>` : ''}
       ${pl.lat ? `<div class="rmap" id="${mapId}" role="button" tabindex="0" aria-label="지도·길찾기 보기"></div>${pre ? `<button type="button" class="rmap-go" data-map="${mapId}">${IC.map}지도·길찾기 보기</button>` : navLinks(pl)}` : ''}
       ${d.notice ? `<div class="pin-notice">${IC.mega}<div><b>공지</b> ${esc(d.notice)}</div></div>` : ''}`;
@@ -871,7 +889,6 @@
     const key = 'ppxMeetEdit:' + room.id, seen = +localStorage.getItem(key) || 0;
     if (last.id <= seen) return;
     localStorage.setItem(key, String(last.id));
-    if (sessionStorage.getItem('ppxMeetJoined') === String(room.id)) { sessionStorage.removeItem('ppxMeetJoined'); return; }   // 방금 들어온 사람에겐 지난 알림 안 띄움
     if (room.d.mine) return;   // 바꾼 사람(방장)
     await P.ask(String(last.body).replace('\n', '\n\n'), { cancel: false, ok: '확인' });
   }
@@ -884,16 +901,20 @@
     if (!times.includes(curHm)) { times.push(curHm); times.sort(); }
     const dl = v => v === ymd(Date.now()) ? '오늘' : `${+v.slice(5, 7)}/${+v.slice(8)}(${dayShort(v)})`;
     const bg = document.createElement('div'); bg.className = 'sheet-bg';
-    bg.innerHTML = `<div class="sheet es" role="dialog" aria-modal="true"><div class="hd">날짜·시간·장소 바꾸기 — 바꾸면 참여자에게 알려 줘요. 알림을 끈 사람은 대화방에 들어올 때 보여요.</div>
+    bg.innerHTML = `<div class="sheet es" role="dialog" aria-modal="true"><div class="hd">날짜·시간·장소·정원 바꾸기 — 약속이 바뀌면 참여자에게 알려 줘요. 정원은 대화방에 한 줄만 남아요.</div>
       <div class="fld"><label class="l">약속 장소</label><div class="pick" id="ePl"></div></div>
       <div class="fld"><label class="l">약속 날짜·시간</label><div class="row2"><select class="inp" id="eDay" aria-label="날짜">${days.map(v => `<option value="${v}"${v === curDay ? ' selected' : ''}>${dl(v)}</option>`).join('')}</select>
         <select class="inp" id="eHm" aria-label="시간">${times.map(t => `<option${t === curHm ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div>
+      <div class="fld"><label class="l" for="fCap">정원 (나 포함)</label>${capHtml(d.cap)}<div class="h" id="capH"></div></div>
       <div class="err" id="eErr"></div>
       <div class="row2" style="margin-top:6px"><button type="button" class="btn ghost" id="eC">닫기</button><button type="button" class="btn teal" id="eO">바꾸기</button></div></div>`;
     document.body.appendChild(bg);
     // 바뀐 것이 있을 때만 [바꾸기]를 누를 수 있음
     let busy = false; const first = d.place || {};
-    const sync = () => { bg.querySelector('#eO').disabled = busy || (bg.querySelector('#eDay').value === curDay && bg.querySelector('#eHm').value === curHm && (cur.id || 0) === (first.id || 0) && (!!cur.id || (cur.name === first.name && cur.lat === first.lat && cur.lng === first.lng))); };
+    const min = Math.max(2, cntOf(d));
+    const moved = () => !(bg.querySelector('#eDay').value === curDay && bg.querySelector('#eHm').value === curHm && (cur.id || 0) === (first.id || 0) && (!!cur.id || (cur.name === first.name && cur.lat === first.lat && cur.lng === first.lng)));
+    const getCap = capBind(bg, min, min > 2 ? `지금 ${min}명이 있어요. ${min}명으로 맞추면 더 들어올 수 없어요.` : '2명부터 정할 수 있어요.', () => sync());
+    const sync = () => { bg.querySelector('#eO').disabled = busy || (!moved() && getCap() === (d.cap || null)); };
     bg.querySelector('#eDay').onchange = bg.querySelector('#eHm').onchange = sync;
     const drawPl = () => {
       bg.querySelector('#ePl').innerHTML = `${IC.pin}<div><div class="nm">${esc(cur.name || '')}${cur.id ? '' : ' <span class="tag off">빡세에 없는 곳</span>'}</div><div class="ad">${esc(cur.addr || cur.region || '')}</div></div><button type="button" id="ePc">지도에서 바꾸기</button>`;
@@ -906,18 +927,68 @@
     bg.querySelector('#eO').onclick = async () => {
       const err = bg.querySelector('#eErr'), ok = bg.querySelector('#eO'); err.textContent = '';
       const s = new Date(`${bg.querySelector('#eDay').value}T${bg.querySelector('#eHm').value}:00+09:00`);
-      if (s.getTime() < Date.now() - 5 * 60e3) return (err.textContent = '약속 시간이 이미 지났어요. 시간을 다시 골라 주세요.');
+      const mv = moved(), c = getCap();
+      if (c !== (d.cap || null) && capBad(c, min)) return (err.textContent = capBad(c, min));
+      if (mv && s.getTime() < Date.now() - 5 * 60e3) return (err.textContent = '약속 시간이 이미 지났어요. 시간을 다시 골라 주세요.');
       ok.disabled = true; busy = true;
       try {
-        const r = await call('meet_update', { m: d.id, p_place: cur.id || null, p_spot_name: cur.id ? null : cur.name, p_spot_addr: cur.id ? null : (cur.addr || null),
-          p_lat: cur.id ? null : cur.lat, p_lng: cur.id ? null : cur.lng, p_start: s.toISOString() });
+        const r = await call('meet_edit', { m: d.id, p_place: cur.id || null, p_spot_name: cur.id ? null : cur.name, p_spot_addr: cur.id ? null : (cur.addr || null),
+          p_lat: cur.id ? null : cur.lat, p_lng: cur.id ? null : cur.lng, p_start: s.toISOString(), p_cap: c, p_when: mv });
         done();
         if (r && r.changed === false) return toast('바뀐 내용이 없어요.');
-        toast('바꿨어요. 참여자에게 알려 줘요.');
+        toast(mv ? '바꿨어요. 참여자에게 알려 줘요.' : '정원을 바꿨어요.');
         await catchUp(); await refreshDetail();
       } catch (x) { err.textContent = errText(x); busy = false; sync(); }
     };
     sync();
+  }
+  // ── 비밀방 (2026-12-25) ── 비밀번호 확인·틀린 횟수 제한은 서버(meet_enter)가 함
+  function enterSheet(id) {
+    return new Promise(res => {
+      const bg = document.createElement('div'); bg.className = 'sheet-bg';
+      bg.innerHTML = `<div class="sheet es" role="dialog" aria-modal="true" aria-label="비밀방 들어가기"><h2>비밀방 들어가기</h2>
+        <div class="fld"><label class="l" for="ePin">비밀번호 (숫자 4자리)</label><input ${PIN_IN} id="ePin"></div>
+        <div class="fld"><label class="l" for="eNick">이 번개에서 쓸 닉네임</label><input class="inp" id="eNick" maxlength="20" autocomplete="off" value="${esc(myNick())}"></div>
+        <div class="h">대화와 사진은 약속 시간 12시간 뒤 지워져요. 모르는 사람에게는 연락처나 계좌번호를 알려 주지 마세요.</div>
+        <div class="err" id="eErr" role="alert"></div>
+        <div class="row2" style="margin-top:10px"><button type="button" class="btn ghost" id="eC">닫기</button><button type="button" class="btn teal" id="eO">들어가기</button></div></div>`;
+      document.body.appendChild(bg);
+      const q = x => bg.querySelector(x), pin = q('#ePin'), nk = q('#eNick'), err = q('#eErr'), ok = q('#eO');
+      digits(pin);
+      const done = v => { bg.remove(); res(v); };
+      q('#eC').onclick = () => done(false); bg.onclick = e => { if (e.target === bg) done(false); };
+      bg.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT') { e.preventDefault(); ok.click(); } else if (e.key === 'Escape') done(false); };
+      ok.onclick = async () => {
+        const nick = nk.value.replace(/\s+/g, ' ').trim(); err.textContent = '';
+        if (pin.value.length !== 4) { err.textContent = '비밀번호 숫자 4자리를 넣어 주세요.'; return pin.focus(); }
+        if (nickBad(nick)) { err.textContent = nickBad(nick); return nk.focus(); }
+        ok.disabled = true;
+        try {
+          const r = await call('meet_enter', { m: id, p_nick: nick, p_pin: pin.value }, 12000);
+          if (r && r.ok) return done(true);
+          err.textContent = (r && r.why) || '들어가지 못했어요. 잠시 후 다시 해 주세요.'; pin.value = ''; pin.focus();
+        } catch (e) { err.textContent = errText(e); }
+        ok.disabled = false;
+      };
+      setTimeout(() => pin.focus(), 50);
+    });
+  }
+  // 초대 글: 들어온 사람은 누구나 복사해서 보낼 수 있음
+  async function invite() {
+    const d = room.d, url = location.origin + location.pathname + '#m=' + d.id;
+    const t = `[빡세 세차번개] ${d.title}\n${dayLabel(d.starts_at)} ${hm(d.starts_at)}\n비밀번호: ${d.pin}\n${url}`;
+    if (!(await P.ask('아래 글을 복사해서 함께할 사람에게 보내 주세요. 링크를 누르고 비밀번호를 넣으면 들어올 수 있어요.', { title: '비밀방에 초대하기', text: t, ok: '복사하기', cancel: '닫기' }))) return;
+    try { await navigator.clipboard.writeText(t); toast('초대 글을 복사했어요. 카카오톡 등에 붙여 넣어 주세요.', 3600); }
+    catch (e) { await P.ask('아래 글을 길게 눌러 복사해 주세요.', { cancel: false, text: t }); }
+  }
+  async function pinSheet() {
+    const d = room.d, id = d.id, was = d.locked;
+    const r = await P.ask(was ? '바꾸면 새 비밀번호로만 들어올 수 있어요. 지금 있는 사람은 그대로 있어요.' : '비밀번호를 아는 사람만 새로 들어올 수 있어요. 지금 있는 사람은 그대로 있어요.\n\n목록에는 자물쇠와 함께 제목·시간·동네·인원만 보여요.\n공개방으로 되돌릴 수는 없어요.', { title: was ? '비밀번호 바꾸기' : '비밀방으로 바꾸기', ok: was ? '변경' : '비밀방으로 바꾸기', teal: true,
+      edit: { label: '비밀번호 (숫자 4자리)', value: '', max: 4, num: true,
+        submit: async v => { const b = pinBad(v); if (b) return b; try { await call('meet_set_pin', { m: id, p_pin: v }, 12000); return ''; } catch (e) { return errText(e); } } } });
+    if (r === false || !room || room.id !== id) return;
+    await refreshDetail(); await catchUp();
+    if (room && room.id === id) invite();
   }
   // ── 번개별 닉네임 (2026-12-23) ── 이 번개에서만 쓰고 내 정보의 닉네임은 그대로. 같은 이름·욕설 검사는 서버(meet_nick_check)도 함
   const myNick = () => (me && String(me.nickname || '').trim().slice(0, 20)) || '';
@@ -941,7 +1012,7 @@
     const box = document.getElementById('chat'); if (!box) return;
     const mm = memByNo(), myNo = room.d.my_mno;
     const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 160;
-    let html = room.more ? '<button type="button" class="old" id="cOld">이전 대화 보기</button>' : '', lastDay = '';
+    let html = room.more ? '<button type="button" class="old" id="cOld">이전 대화 보기</button>' : room.d.cut ? '<div class="sys">들어온 뒤의 대화부터 보여요</div>' : '', lastDay = '';
     room.msgs.forEach(m => {
       const dl = ymd(m.created_at);
       if (dl !== lastDay) { html += `<div class="day">${dayLabel(m.created_at)}</div>`; lastDay = dl; }
@@ -957,7 +1028,7 @@
       const ph = p.url ? `<img src="${esc(p.url)}" alt="보내는 사진">` : '';
       html += `<div class="msg my pend"><div><div class="bub${ph ? ' ph' : ''}">${ph}${esc(p.body)}</div></div><div class="tm">${p.st === 'no' ? `<span class="re"><button type="button" data-re="${i}">다시 보내기</button><button type="button" data-rm="${i}">지우기</button></span>` : `<span class="wt" role="img" aria-label="보내는 중"></span>`}</div></div>`;
     });
-    box.innerHTML = html || `<div class="sys">${room.d.readonly ? '남은 대화가 없어요. 모임 정보는 위 칸을 눌러 볼 수 있어요.' : '첫 인사를 남겨 보세요.'}</div>`;
+    box.innerHTML = html && (room.msgs.length || room.pend.length) ? html : `<div class="sys">${room.d.readonly ? '남은 대화가 없어요. 모임 정보는 위 칸을 눌러 볼 수 있어요.' : '첫 인사를 남겨 보세요.'}</div>`;
     const co = document.getElementById('cOld'); if (co) co.onclick = loadOlder;
     box.querySelectorAll('[data-re]').forEach(b => { const p = room.pend[+b.dataset.re]; b.onclick = () => resend(p); });
     box.querySelectorAll('[data-rm]').forEach(b => { const p = room.pend[+b.dataset.rm]; b.onclick = () => { const i = room.pend.indexOf(p); if (i >= 0) room.pend.splice(i, 1); drawChat(false); }; });
@@ -982,17 +1053,18 @@
       if (d.kicked || d.readonly) return;
       const over = late(d), full = over || (!!d.cap && cntOf(d) >= d.cap);
       bar.className = 'join-bar';
-      bar.innerHTML = `<div class="in"><button class="btn teal" type="button" id="bJoin"${full ? ' disabled' : ''}>${over ? '참여가 마감됐어요' : full ? '자리가 다 찼어요' : '참여하기'}</button></div>`;
+      bar.innerHTML = `<div class="in"><button class="btn teal" type="button" id="bJoin"${full ? ' disabled' : ''}>${over ? '참여가 마감됐어요' : full ? '자리가 다 찼어요' : d.locked ? '비밀번호 넣고 참여하기' : '참여하기'}</button></div>`;
       if (d.guest && !me && !full) bar.innerHTML = `<div class="in auth2">${authBtns('가입하고 참여하기')}</div>`;
       document.body.appendChild(bar);
       const bj = document.getElementById('bJoin');
       if (bj && !full) bj.onclick = async () => {
         const rid = d.id;
-        if ((await P.ask(`${whenText(d.starts_at)} · ${(d.place && d.place.name) || '약속 장소'}\n\n참여하면 바로 대화방이 열려요. 대화와 사진은 약속 시간 12시간 뒤 지워져요.\n모르는 사람에게는 연락처나 계좌번호를 알려 주지 마세요.`, { title: '이 번개에 참여할까요?', ok: '참여하고 대화방 열기', cancel: '돌아가기', stack: true, teal: true,
+        if (d.locked) { if (!(await enterSheet(rid))) return; }
+        else if ((await P.ask(`${whenText(d.starts_at)} · ${(d.place && d.place.name) || '약속 장소'}\n\n참여하면 바로 대화방이 열려요. 대화와 사진은 약속 시간 12시간 뒤 지워져요.\n모르는 사람에게는 연락처나 계좌번호를 알려 주지 마세요.`, { title: '이 번개에 참여할까요?', ok: '참여하고 대화방 열기', cancel: '돌아가기', stack: true, teal: true,
           edit: { label: '이 번개에서 쓸 닉네임', value: myNick(), max: 20,
             submit: async v => { const b = nickBad(v); if (b) return b; try { await call('meet_join', { m: rid, p_nick: v }, 12000); return ''; } catch (e) { return errText(e); } } } })) === false) return;
         bj.disabled = true;
-        try { const id = rid; sessionStorage.setItem('ppxMeetJoined', String(id)); leaveRoom(); await showRoom(id); }
+        try { const id = rid; leaveRoom(); await showRoom(id); }
         catch (e) { toast(errText(e)); bj.disabled = false; }
       };
       return;
@@ -1104,10 +1176,11 @@
     const old = document.getElementById('dw'); if (old) old.remove();
     const mem = (d.members || []).map(x => `<button type="button" class="dm" data-mno="${x.mno}">${avatar(x.car, x.color, 38)}<span class="nk">${x.me ? '<em class="me">나</em>' : ''}${esc(x.nick)}${x.host ? ' <em class="host">방장</em>' : ''}</span>${x.depart ? '<span class="go">출발</span>' : ''}${x.me || !d.joined ? '' : DOTS}</button>`).join('');
     const acts = [];
-    if (d.joined && d.mine && !d.readonly) acts.push(['edit', '날짜·시간·장소 바꾸기']);
+    if (d.joined && d.mine && !d.readonly) acts.push(['edit', '날짜·시간·장소·정원 바꾸기']);
     if (d.joined && d.mine && !d.readonly) acts.push(['notice', d.notice ? '공지 바꾸기' : '공지 올리기']);
     if (d.joined && !d.readonly) acts.push(['nick', '내 닉네임 바꾸기']);
-    acts.push(['link', '번개 링크 복사']);
+    if (d.joined && d.mine && !d.readonly) acts.push(['pin', d.locked ? '비밀번호 바꾸기' : '비밀방으로 바꾸기']);
+    if (d.locked && d.joined) { if (!d.readonly) acts.unshift(['invite', '초대하기']); } else acts.push(['link', '번개 링크 복사']);
     const dark = () => document.documentElement.dataset.theme === 'dark', themeText = () => dark() ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기';
     if (window.PPXTheme) acts.push(['theme', themeText()]);
     if (d.joined && d.mine && !d.readonly) acts.push(['cancel', '번개 취소하기', 1]);
@@ -1143,6 +1216,10 @@
         window.__ppxPicked = 1; PPXTheme.set(dark() ? 'light' : 'dark'); b.textContent = themeText();
       } else if (v === 'nick') {
         changeNick(close);
+      } else if (v === 'invite') {
+        close(); setTimeout(invite, 250);
+      } else if (v === 'pin') {
+        close(); setTimeout(pinSheet, 250);
       } else if (v === 'edit') {
         close(); setTimeout(editSheet, 250);
       } else if (v === 'notice') {
@@ -1151,7 +1228,7 @@
       } else if (v === 'cancel') {
         if (await P.ask('대화방에 취소 안내가 남고, 더는 글을 쓸 수 없어요.\n알림을 켠 참여자에게는 알림을 보내요.\n취소하면 되돌릴 수 없어요.', { title: '번개를 취소할까요?', ok: '번개 취소하기', cancel: '이어가기', danger: true })) { close(); act('meet_cancel', { m: d.id }); }
       } else if (v === 'leave') {
-        if (await P.ask(d.mine && (d.members || []).length < 2 ? '번개에서 나갈까요?\n지금은 혼자라서, 나가면 이 번개가 닫혀요.' : d.mine ? '번개에서 나갈까요?\n가장 먼저 들어온 사람이 방장을 이어받아요.' : '번개에서 나갈까요?\n자리가 남아 있으면 다시 들어올 수 있어요.', { ok: '나가기', danger: true })) {
+        if (await P.ask(d.mine && (d.members || []).length < 2 ? '번개에서 나갈까요?\n지금은 혼자라서, 나가면 이 번개가 닫혀요.' : d.mine ? '번개에서 나갈까요?\n가장 먼저 들어온 사람이 방장을 이어받아요.' : '번개에서 나갈까요?\n자리가 남아 있으면 다시 들어올 수 있어요. 다시 들어오면 그 뒤의 대화부터 보여요.', { ok: '나가기', danger: true })) {
           try { await call('meet_leave', { m: d.id }); close(); setTimeout(() => { location.hash = ''; }, 120); } catch (e) { toast(errText(e)); }
         }
       }

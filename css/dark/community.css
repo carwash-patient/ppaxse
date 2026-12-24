@@ -281,4 +281,7 @@ html[data-theme=dark] .nav-item.active .nav-item-icon,html[data-theme=dark] nav.
 html[data-theme=dark] #mpMap img[src*="pstatic.net/styles"],html[data-theme=dark] .rmap img[src*="pstatic.net/styles"]{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.8) saturate(.75)}
 /* 꺼진 알림 스위치가 배경에 묻혀서 밝게 (2026-12-24) */
 html[data-theme=dark] .sw{background:#56625D}html[data-theme=dark] .sw-row[aria-checked=true] .sw{background:#2A9D8F}
-
+html[data-theme=dark] .lk{color:rgba(217,220,227,0.62)}
+html[data-theme=dark] .lk-t{color:#D9DCE3}
+html[data-theme=dark] .lockf{border:1px solid var(--line);background:#1D2825}
+html[data-theme=dark] .sheet.es>.h{color:rgba(217,220,227,0.68)}
