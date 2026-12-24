@@ -888,7 +888,7 @@
       const bub = `<div class="bub${m.photo && !m.body ? ' ph' : ''}" data-id="${m.id}">${ph}${m.body ? (ph ? '<div style="padding:6px 8px 4px">' + esc(m.body) + '</div>' : esc(m.body)) : ''}</div>`;
       html += `<div class="msg${mine ? ' my' : ''}">${mine ? '' : `<div>${avatar(who.car, who.color, 30)}</div>`}<div>${mine ? '' : `<div class="who">${esc(who.nick)}</div>`}${bub}</div><div class="tm">${hm(m.created_at)}</div></div>`;
     });
-    box.innerHTML = html || '<div class="sys">첫 인사를 남겨 보세요.</div>';
+    box.innerHTML = html || `<div class="sys">${room.d.readonly ? '남은 대화가 없어요. 모임 정보는 위 칸을 눌러 볼 수 있어요.' : '첫 인사를 남겨 보세요.'}</div>`;
     const co = document.getElementById('cOld'); if (co) co.onclick = loadOlder;
     box.querySelectorAll('.bub').forEach(b => b.onclick = () => {
       const m = room.msgs.find(x => x.id === +b.dataset.id);
@@ -929,7 +929,7 @@
     bar.className = 'composer';
     if (d.readonly) {
       const left = Math.max(0, Math.round((new Date(d.purge_at) - Date.now()) / 3600e3));
-      bar.innerHTML = `<div class="in"><div class="ro">${d.status === 'canceled' ? '취소된 번개예요' : '끝난 번개예요'} · 대화와 사진은 ${left ? `약 ${left}시간 뒤` : '곧'} 사라져요</div></div>`;
+      bar.innerHTML = `<div class="in"><div class="ro">${d.status === 'canceled' ? '취소된 번개예요' : '끝난 번개예요'} · 대화와 사진은 ${new Date(d.purge_at) <= Date.now() ? '지워졌어요' : `${left ? `약 ${left}시간 뒤` : '곧'} 사라져요`}</div></div>`;
       document.body.appendChild(bar); return;
     }
     bar.innerHTML = `<div class="in"><button type="button" class="ph" id="bPh" aria-label="사진 보내기">${IC.cam}</button><input type="file" id="fPh" accept="image/*" hidden>
