@@ -5,7 +5,9 @@
    - 밝은 화면 색: 바탕 #FAFAF6, 카드 흰색, 선 #D3DCD6, 선택 표시 #EAF2EE (어두운 화면 색은 그대로) */
 
 /* 위 줄 */
-.topbar .me-btn:not(.ppx-theme-btn),.top .me-btn:not(.ppx-theme-btn),header.bar .me:not(.ppx-theme-btn),.topbar .my-btn:not(.ppx-theme-btn){display:none!important}
+/* 2026-12-23 대표 결정: 내 정보(로그인 전에는 '로그인')를 다시 위 줄에 보임. 아래 메뉴 칸은 커뮤니티가 씀 — 커뮤니티를 공개하는 날 함께 나감 */
+.topbar .me-btn,.top .me-btn,header.bar .me{font-size:12px!important}
+html:not([data-theme=dark]) .me-btn.on:not(.ppx-theme-btn){color:#0F4A44}
 
 /* 밝은 화면 바탕·선 */
 html:not([data-theme=dark]){--deep:#FAFAF6;--bg:#FAFAF6;--line:#D3DCD6}

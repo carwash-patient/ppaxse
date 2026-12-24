@@ -78,10 +78,10 @@
       + 'html[data-theme=dark] .ppx-theme-btn[data-icon]{background:#1E2724}';
     document.head.appendChild(st);
     me.parentNode.insertBefore(b, me);
-    /* 두 버튼 사이 간격은 모든 화면 24px (이벤트 화면 기준) */
+    /* 두 버튼 사이 간격은 모든 화면 16px (2026-12-23, 숨긴 화면에서는 0) */
     var g = parseFloat(getComputedStyle(me.parentNode).columnGap) || 0;
     /* 2026-12-18: 위 줄 '내 정보' 버튼을 숨긴 화면(css/bars.css)에서는 밝게/어둡게 버튼이 맨 오른쪽이라 간격 없음 */
-    b.style.setProperty('margin-right', document.querySelector('link[href*="css/bars.css"]') ? '0px' : Math.max(0, 24 - g) + 'px', 'important');
+    b.style.setProperty('margin-right', getComputedStyle(me).display === 'none' ? '0px' : Math.max(0, 16 - g) + 'px', 'important');
     paint(b);
     b.addEventListener('click', function () {
       window.__ppxPicked = 1; PPXTheme.set(d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');

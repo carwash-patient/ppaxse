@@ -20,6 +20,7 @@ PAGES = {
     'index':  ['index.html'],
     'map':    ['map.html', 'css/teal-light.css'],
     'events': ['events.html', 'css/teal-light.css'],
+    'community': ['community.html', 'css/teal-light.css'],
     'goods':  ['goods.html', 'css/teal-light.css'],
     'mypage': ['mypage.html', 'css/teal-light.css'],
     'login':  ['login.html'],

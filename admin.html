@@ -196,7 +196,7 @@ html,body{min-height:100%;font-family:'Pretendard Variable',Pretendard,system-ui
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261117"></script>
-<script src="js/ppx.js?v=20261218b"></script>
+<script src="js/ppx.js?v=20261227a"></script>
 <script src="js/feedback.js?v=20261218a" defer></script>
 <script>
 const typeLabel={self:'셀프세차',hand:'손세차',detail:'디테일링샵',notouch:'노터치',auto:'자동세차',wash:'종류 확인 중',etc:'정비·기타'};
@@ -308,6 +308,7 @@ async function init() {
       <button class="tab" data-t="comments" type="button">한마디<b id="commentsN"></b></button>
       <button class="tab" data-t="allComments" type="button">📜 전체 한마디</button>
       <button class="tab" data-t="commentReports" type="button">한마디 신고<b id="commentReportsN"></b></button>
+      <button class="tab" data-t="meets" type="button">⚡ 세차번개<b id="meetsN"></b></button>
       <button class="tab" data-t="abuse" type="button">이상 요청<b id="abuseN"></b></button>
       <button class="tab" data-t="feedback" type="button">💬 앱 피드백<b id="feedbackN"></b></button>
       <button class="tab" data-t="event" type="button">🎁 추첨</button>
@@ -374,6 +375,7 @@ async function refreshCounts() {
     const cn = new Set(c.map(x => x.comment_id)).size;   // 신고된 한마디 수 (같은 글 여러 신고는 1개)
     document.getElementById('commentReportsN').textContent = cn ? ' ' + cn : '';
   } catch(e) {}
+  try { const { data } = await PPX.db.rpc('admin_meet_reports', { p_status: 'pending' }); const n = (data || []).length; document.getElementById('meetsN').textContent = n ? ' ' + n : ''; } catch(e) {}
 }
 
 // 각 항목의 지도 위치 (제보는 해당 세차장 위치)
@@ -389,6 +391,7 @@ async function load() {
     comments: '📍 한마디가 달린 세차장',
     allComments: '📜 지금까지 쓰인 한마디 전부 (운영자만 볼 수 있어요) · 날짜를 고르면 그날 것만 · 카드를 누르면 지도에서 위치',
     commentReports: '🚩 신고가 많이 쌓인 한마디부터 보여요',
+    meets: '⚡ 세차번개(커뮤니티) · 신고 먼저, 그 아래 최근 번개 · 대화·사진은 약속 시간 12시간 뒤 자동 삭제, 신고된 대화만 30일 보관',
     abuse: '⚠️ 최근 7일 동안 도배 방지 제한에 걸린 사람(기기)이에요. 많은 순',
     feedback: '💬 앱 화면의 \'불편한 점 알려주기\'로 들어온 피드백이에요 (운영자만 볼 수 있어요) · 읽었으면 \'확인함\', 반영·마무리했으면 \'처리함\' — 보낸 사람이 다음에 지도·내 정보를 열 때 알림이 가요 (한 줄은 선택)',
     trash: '🗑️ 이벤트·체험단·할인 화면에서 지운 항목이에요 · 지운 날부터 7일 동안 보관하고, 그 뒤엔 매일 새벽 자동으로 완전히 삭제돼요',
@@ -403,6 +406,7 @@ async function load() {
   if(tab === 'visits') return loadVisits();
   if(tab === 'allComments') return loadAllComments();
   if(tab === 'feedback') return loadFeedback();
+  if(tab === 'meets') return loadMeets();
   document.getElementById('searchBox').innerHTML = tab === 'edit' ? `
     <form class="search" id="searchForm">
       <input id="searchInput" placeholder="세차장 이름, 주소, 지역 (예: 컴인워시, 남동구)" value="${esc(searchTerm)}" maxlength="40">
@@ -968,6 +972,71 @@ function feedbackCount() {
   PPX.db.from('app_feedback').select('id', { count: 'exact', head: true }).eq('status', 'new')
     .then(({ count }) => { const b = document.getElementById('feedbackN'); if(b) b.textContent = count ? ' ' + count : ''; }, () => {});
 }
+// ── 세차번개 (2026-12-13) ──
+async function loadMeets() {
+  if(reqMarker) reqMarker.setMap(null);
+  nearMarkers.forEach(m => m.setMap(null)); nearMarkers = [];
+  const list = document.getElementById('list');
+  document.getElementById('searchBox').innerHTML = '';
+  list.innerHTML = '<div class="msg">불러오는 중…</div>';
+  let reps = [], meets = [];
+  try {
+    const [a, b] = await Promise.all([PPX.db.rpc('admin_meet_reports', { p_status: 'pending' }), PPX.db.rpc('admin_meets')]);
+    if(a.error) throw a.error; if(b.error) throw b.error;
+    reps = a.data || []; meets = b.data || [];
+  } catch(e) { list.innerHTML = `<div class="msg">${esc(PPX.koError(e))}</div>`; return; }
+  document.getElementById('meetsN').textContent = reps.length ? ' ' + reps.length : '';
+  // 기간 지난 사진 파일 정리 (SQL로는 파일을 못 지워서 운영자 화면이 열릴 때 지움)
+  try {
+    const { data: old } = await PPX.db.rpc('admin_meet_expired_photos');
+    if(old && old.length) await PPX.db.storage.from('meet-photos').remove(old.map(x => x.name));
+  } catch(e) {}
+  const paths = [];
+  reps.forEach(r => { const s = r.snapshot || {}; if(s.photo) paths.push(s.photo); (s.recent || []).forEach(x => x.photo && paths.push(x.photo)); });
+  const urls = {};
+  if(paths.length) { try { const { data } = await PPX.db.storage.from('meet-photos').createSignedUrls([...new Set(paths)], 3600); (data || []).forEach(x => { if(x.signedUrl) urls[x.path] = x.signedUrl; }); } catch(e) {} }
+  const when = t => `${evMd(kstDay(t))} ${kstTime(t)}`;
+  const img = p => p ? (urls[p] ? `<a href="${esc(urls[p])}" target="_blank"><img src="${esc(urls[p])}" style="max-width:140px;max-height:140px;border-radius:8px;display:block;margin-top:4px"></a>` : '(사진 — 기간이 지나 지워짐)') : '';
+  let html = `<div class="msg" style="text-align:left;font-weight:700">🚩 처리 안 한 신고 ${reps.length}건</div>`;
+  html += reps.length ? reps.map(r => { const s = r.snapshot || {};
+    return `<div class="card" data-mr="${r.id}" style="cursor:default">
+      <div class="c-top"><span class="c-name">${esc(s.nick || '?')}${s.real_nick && s.real_nick !== s.nick ? ` (빡세 닉네임: ${esc(s.real_nick)})` : ''} 신고 · ${esc(r.reason || '사유 없음')}</span><span class="c-when">${when(r.created_at)}</span></div>
+      <div class="c-who">번개: ${esc(s.meet_title || '')} · 신고한 사람: ${esc(r.reporter_nick || '')}${r.reporter_real && r.reporter_real !== r.reporter_nick ? ` (빡세 닉네임: ${esc(r.reporter_real)})` : ''}${r.target_blocked ? ' · <b style="color:#C82828">이미 이용 정지됨</b>' : ''} · 보관 ${evMd(kstDay(r.keep_until))}까지</div>
+      ${r.message_id ? `<div class="memo" style="white-space:pre-wrap">신고된 메시지: ${esc(s.body || '')}${img(s.photo)}</div>` : '<div class="memo">사람 신고 (메시지 지정 없음)</div>'}
+      ${s.meet_body ? `<div class="memo" style="white-space:pre-wrap">번개 소개 글: ${esc(s.meet_body)}</div>` : ''}
+      ${(s.recent || []).length ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px">이 사람 최근 메시지 ${(s.recent || []).length}개</summary>${(s.recent || []).map(x => `<div style="font-size:13px;padding:4px 0;border-top:1px solid #eee;white-space:pre-wrap">${when(x.created_at)} ${esc(x.body || '')}${img(x.photo)}</div>`).join('')}</details>` : ''}
+      <div class="acts" style="margin-top:8px"><button type="button" data-mract="done">✅ 처리함</button>${r.target && !r.target_blocked ? '<button type="button" data-mract="block">⛔ 이 회원 이용 정지</button>' : ''}${r.meet_id ? '<button type="button" data-mract="close">번개 닫기</button>' : ''}</div>
+    </div>`; }).join('') : '<div class="msg">접수된 세차번개 신고가 없어요 🎉</div>';
+  html += `<div class="msg" style="text-align:left;font-weight:700;margin-top:14px">⚡ 최근 번개 ${meets.length}개</div>`;
+  html += meets.map(m => {
+    const st = m.status === 'canceled' ? '취소됨' : new Date(m.ends_at) < Date.now() ? (m.purged_at ? '끝남 · 대화 삭제됨' : '끝남') : '모집 중';
+    return `<div class="card" data-mt="${m.id}" style="cursor:default${m.status !== 'open' || new Date(m.ends_at) < Date.now() ? ';opacity:.6' : ''}">
+      <div class="c-top"><span class="c-name">${esc(m.title)}</span><span class="c-when">${when(m.starts_at)}</span></div>
+      <div class="c-who">${esc(m.place_name)} · 방장 ${esc(m.host_nick)}${m.host_real && m.host_real !== m.host_nick ? ` (빡세 닉네임: ${esc(m.host_real)})` : ''} · ${m.cap ? `${m.n}/${m.cap}명` : `${m.n}명(제한 없음)`} · 메시지 ${m.msgs}개 · ${st}${m.reports ? ` · <b style="color:#C82828">신고 ${m.reports}</b>` : ''}</div>
+      <div class="acts" style="margin-top:8px"><a href="community.html#m=${m.id}" target="_blank" style="font-size:13px">방 보기</a>${m.status === 'open' && new Date(m.ends_at) > Date.now() ? '<button type="button" data-mtact="close">번개 닫기</button>' : ''}</div>
+    </div>`; }).join('');
+  list.innerHTML = html;
+  const closeMeet = async id => {
+    if(!(await PPX.ask('이 번개를 닫을까요?\n참여자 모두 더는 글을 쓸 수 없어요.', { ok: '닫기', danger: true }))) return false;
+    const { error } = await PPX.db.rpc('meet_cancel', { m: id });
+    if(error) { await PPX.ask(PPX.koError(error), { cancel: false }); return false; }
+    return true;
+  };
+  list.querySelectorAll('button[data-mract]').forEach(b => b.onclick = async () => {
+    const r = reps.find(x => x.id === +b.closest('.card').dataset.mr), act = b.dataset.mract;
+    b.disabled = true;
+    let error = null;
+    if(act === 'done') ({ error } = await PPX.db.rpc('admin_meet_resolve', { rid: r.id }));
+    else if(act === 'block') {
+      if(!(await PPX.ask(`${(r.snapshot || {}).nick || '이 회원'}님의 이용을 정지할까요?\n한마디·제보·세차번개를 모두 못 쓰게 돼요.`, { ok: '정지', danger: true }))) { b.disabled = false; return; }
+      ({ error } = await PPX.db.rpc('admin_block', { uid: r.target, on_off: true }));
+    } else if(act === 'close') { if(!(await closeMeet(r.meet_id))) { b.disabled = false; return; } }
+    if(error) { b.disabled = false; return PPX.ask(PPX.koError(error), { cancel: false }); }
+    loadMeets();
+  });
+  list.querySelectorAll('button[data-mtact]').forEach(b => b.onclick = async () => { b.disabled = true; if(await closeMeet(+b.closest('.card').dataset.mt)) loadMeets(); else b.disabled = false; });
+}
+
 async function loadFeedback() {
   if(reqMarker) reqMarker.setMap(null);
   nearMarkers.forEach(m => m.setMap(null)); nearMarkers = [];

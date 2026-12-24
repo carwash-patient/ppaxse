@@ -229,8 +229,9 @@
   // ── 화면 안 확인 창 (브라우저 confirm/prompt/alert 대신: 카카오톡·인스타 안 브라우저나 앱 화면에서도 뜸) ──
   // await PPX.ask('이 한마디를 신고할까요?', { ok: '신고하기' }) → true/false
   // opts: ok, cancel(false면 버튼 없음), danger(빨간 버튼), type(이 글자를 입력해야 확인 버튼이 켜짐), text(복사용 글 상자)
+  // edit: { label, value, max, hint, submit(글자) } → 글자를 고쳐 적는 칸. submit 이 오류 문구를 돌려주면 창을 닫지 않고 보여 줌. 결과는 적은 글자(취소는 false)
   function ask(msg, opts) {
-    const o = Object.assign({ ok: '확인', cancel: '취소', danger: false, type: '', text: '' }, opts || {});
+    const o = Object.assign({ ok: '확인', cancel: '취소', danger: false, type: '', text: '', title: '', stack: false, teal: false, edit: null }, opts || {});
     return new Promise(resolve => {
       const prev = document.activeElement;
       const wrap = document.createElement('div');
@@ -240,28 +241,47 @@
       box.style.cssText = 'width:100%;max-width:360px;background:#FFFFFF;border:1px solid rgba(150,170,60,.35);border-radius:18px;padding:22px 20px 18px;color:#262B33;box-shadow:0 20px 50px rgba(38,43,51,.225)';
       const p = document.createElement('div');
       p.style.cssText = 'font-size:15px;line-height:1.6;white-space:pre-line;word-break:keep-all';
+      if (o.title) { const h = document.createElement('div'); h.style.cssText = 'font-size:18px;font-weight:900;line-height:1.4;margin-bottom:8px;word-break:keep-all'; h.textContent = o.title; box.appendChild(h); wrap.setAttribute('aria-label', o.title); }
       p.textContent = msg; box.appendChild(p);
       const field = el => { el.style.cssText = 'width:100%;margin-top:14px;padding:11px 12px;border-radius:12px;border:1px solid rgba(38,43,51,.16);background:#FFFFFF;color:#262B33;font-family:inherit;font-size:15px;box-sizing:border-box'; box.appendChild(el); return el; };
       let input = null;
       if (o.type) { input = field(document.createElement('input')); input.placeholder = o.type; input.autocomplete = 'off'; }
       if (o.text) { const ta = field(document.createElement('textarea')); ta.readOnly = true; ta.rows = 6; ta.value = o.text; ta.style.fontSize = '13px'; setTimeout(() => ta.select(), 0); }
+      let ed = null, edErr = null;
+      if (o.edit) {
+        const lb = document.createElement('label'); lb.style.cssText = 'display:block;margin-top:16px;font-size:13.5px;font-weight:800'; lb.textContent = o.edit.label; box.appendChild(lb);
+        ed = field(document.createElement('input')); ed.id = 'askEdit'; ed.style.marginTop = '6px'; ed.style.fontSize = '16px'; ed.maxLength = o.edit.max || 20; ed.value = o.edit.value || ''; ed.placeholder = o.edit.label; ed.autocomplete = 'off'; lb.htmlFor = 'askEdit';
+        if (o.edit.hint) { const h = document.createElement('div'); h.id = 'askHint'; h.style.cssText = 'font-size:12.5px;line-height:1.5;margin-top:6px;color:rgba(38,43,51,.72);word-break:keep-all'; h.textContent = o.edit.hint; box.appendChild(h); }
+        edErr = document.createElement('div'); edErr.id = 'askErr'; edErr.setAttribute('role', 'alert'); edErr.style.cssText = 'font-size:13px;font-weight:700;line-height:1.5;color:#C82828;word-break:keep-all'; box.appendChild(edErr);
+        ed.setAttribute('aria-describedby', 'askHint askErr'); ed.oninput = () => { edErr.textContent = ''; };
+        wrap.style.overflowY = 'auto';
+      }
       const row = document.createElement('div');
-      row.style.cssText = 'display:flex;gap:8px;margin-top:18px';
+      row.style.cssText = 'display:flex;gap:8px;margin-top:18px' + (o.stack ? ';flex-direction:column-reverse' : '');
       const btn = (label, main) => {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-        b.style.cssText = 'flex:1;min-height:46px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;' +
-          (main ? `border:none;color:#F2F1EC;background:${o.danger ? '#C82828' : '#262B33'}` : 'border:1px solid rgba(38,43,51,.16);background:transparent;color:rgba(38,43,51,.8)');
+        b.style.cssText = (o.stack ? 'flex:none;width:100%' : 'flex:1') + ';min-height:46px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;' +
+          (main ? `border:none;color:#F2F1EC;background:${o.danger ? '#C82828' : o.teal ? '#0F4A44' : '#262B33'}` : 'border:1px solid rgba(38,43,51,.16);background:transparent;color:rgba(38,43,51,.8)');
         row.appendChild(b); return b;
       };
       const no = o.cancel === false ? null : btn(o.cancel, false), yes = btn(o.ok, true);
       box.appendChild(row); wrap.appendChild(box); document.body.appendChild(wrap);
-      const done = v => { document.removeEventListener('keydown', onKey, true); wrap.remove(); try { prev && prev.focus && prev.focus(); } catch (e) {} resolve(v); };
+      let busy = false;   // 서버에 보내는 동안은 닫지 않음
+      const done = v => { if (busy) return; document.removeEventListener('keydown', onKey, true); wrap.remove(); try { prev && prev.focus && prev.focus(); } catch (e) {} resolve(v); };
       const check = () => { if (input) { const okNow = input.value.trim() === o.type; yes.disabled = !okNow; yes.style.opacity = okNow ? '1' : '.4'; } };
-      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); done(o.cancel === false); } else if (e.key === 'Enter' && !yes.disabled && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); done(true); } };
+      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); done(o.cancel === false); } else if (e.key === 'Enter' && !yes.disabled && e.target.tagName !== 'TEXTAREA' && !(o.edit && (e.isComposing || e.target === no))) { e.preventDefault(); yes.click(); } };
       document.addEventListener('keydown', onKey, true);
       if (input) { input.oninput = check; check(); setTimeout(() => input.focus(), 0); } else setTimeout(() => yes.focus(), 0);
       if (no) no.onclick = () => done(false);
-      yes.onclick = () => done(true);
+      yes.onclick = async () => {
+        if (!ed) return done(true);
+        const v = ed.value.replace(/\s+/g, ' ').trim();
+        busy = yes.disabled = true; edErr.textContent = '';
+        const bad = o.edit.submit ? await o.edit.submit(v) : '';
+        busy = yes.disabled = false;
+        if (bad) { edErr.textContent = bad; edErr.style.marginTop = '8px'; ed.focus(); return; }
+        done(v);
+      };
       wrap.onclick = e => { if (e.target === wrap && no) done(false); };
     });
   }
@@ -404,6 +424,11 @@
     },
 
     async signOut() {
+      // 로그아웃한 기기로 앞 사람 알림이 가지 않게 알림 주소를 먼저 지움 (2026-12-22 세차번개 알림)
+      try {
+        const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration('/'), sub = reg && reg.pushManager && await reg.pushManager.getSubscription();
+        if (sub) { await db.rpc('push_off', { p_token: sub.endpoint }); await sub.unsubscribe(); }
+      } catch (e) {}
       if (ready) await db.auth.signOut();
       profileCache = null;
       syncLocalUser(null);

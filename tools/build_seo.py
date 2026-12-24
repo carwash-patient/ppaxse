@@ -121,11 +121,11 @@ def bottom_nav(up):
     """아래 메뉴 (세차 가이드 페이지용). 2026-12-18 개편 ②(대표 결정): 홈 · 지도 · 용품 · 혜택·체험단 · 내 정보.
     세차 가이드는 '용품' 안의 [세차 방법]이라 '용품' 칸이 켜짐. 모양은 css/bars.css 에서 다른 화면과 같게 맞춤
     (예전: 2026-12-10 지도·세차 가이드·홈·세차용품Tip·이벤트, 홈 칸 늘 진하게)"""
-    items = [('', 'home', '홈', False), ('map.html', 'map', '지도', False), ('goods.html', 'goods', '세차용품', True),
-             ('events.html', 'event', '체험단·혜택', False), ('mypage.html', 'user', '내 정보', False)]
+    items = [('', 'home', '홈', False), ('map.html', 'map', '지도', False), ('community.html', 'crew', '커뮤니티', False), ('goods.html', 'goods', '세차용품', True),
+             ('events.html', 'event', '체험단·혜택', False)]
     on_cls = ' class="on" aria-current="page"'
     return '<nav class="bnav" aria-label="아래 메뉴">' + ''.join(
-        f'<a href="{up}{h}"{on_cls if on else ""}><i><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg?v=20261218c#{ic}{"-fill" if on else ""}"/></svg></i><span>{t}</span></a>'
+        f'<a href="{up}{h}"{on_cls if on else ""}><i><svg class="ic" aria-hidden="true"><use href="{up}icons/ui.svg?v=20261223a#{ic}{"-fill" if on else ""}"/></svg></i><span>{t}</span></a>'
         for h, ic, t, on in items) + '</nav>'
 
 
@@ -173,7 +173,7 @@ def page(path, title, desc, body, crumbs=(), jsonld=None, bnav=False, og_image=N
 <link rel="icon" href="{up}icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="{up}icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}css/seo.css?v=20261218b">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}<script src="{up}js/theme.js?v=20261218a"></script><link rel="stylesheet" href="{up}css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="{up}css/dark/common.css?v=20261210c">{f'<link rel="stylesheet" href="{up}css/bars.css?v=20261218b">' if bnav else ''}
+<link rel="stylesheet" href="{up}css/seo.css?v=20261218b">{f'<link rel="stylesheet" href="{up}css/teal-light.css?v=s3">' if teal else ''}{APP_FONT if bnav else ''}<script src="{up}js/theme.js?v=20261218a"></script><link rel="stylesheet" href="{up}css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="{up}css/dark/common.css?v=20261210c">{f'<link rel="stylesheet" href="{up}css/bars.css?v=20261223a">' if bnav else ''}
 {ld}
 </head>
 <body{' class="has-bnav"' if bnav else ''}>
@@ -561,7 +561,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 
 
 def build_sitemap(urls):
-    base = ['', 'map.html', 'events.html', 'r/', 'goods.html']  # community.html은 noindex라 뺌 / 2026-12-07 세차용품 검색 공개
+    base = ['', 'map.html', 'community.html', 'events.html', 'r/', 'goods.html']  # 2026-12-07 세차용품 검색 공개
     # 날짜(lastmod)는 가이드 글에만 넣음 — 글의 date/updated 라서 매일 바뀌지 않음.
     # 지역 페이지 등은 넣지 않음 — 매일 바뀌면 데이터가 그대로여도 매일 커밋이 생김
     def item(u):
