@@ -98,12 +98,12 @@ html[data-theme=dark] .srch .ic{color:rgba(217,220,227,0.62)}
 html[data-theme=dark] .srch input{border:none;background:none;color:#D9DCE3;outline:none}
 html[data-theme=dark] .dy{border:1px solid var(--line);background:#1D2825;color:#D9DCE3}
 html[data-theme=dark] .dy .w{color:rgba(217,220,227,0.62)}
-html[data-theme=dark] .dy em{background:#E07B2E}
+html[data-theme=dark] .dy em{color:#DCA374}
 html[data-theme=dark] .dy.sun b{color:#D97E78}
 html[data-theme=dark] .dy.sat b{color:#759DDB}
 html[data-theme=dark] .dy.on{background:#125750;border-color:#0F4A44;color:#FFFFFF}
 html[data-theme=dark] .dy.on .w,html[data-theme=dark] .dy.on b{color:#FFFFFF}
-html[data-theme=dark] .dy.on em{background:#41321C}
+html[data-theme=dark] .dy.on em{color:#FFD08A}
 html[data-theme=dark] .row{background:#1D2825;border:1px solid var(--line);color:inherit}
 html[data-theme=dark] .more-past{border:1px dashed rgba(255,255,255,0.2);background:none;color:#C6CBD1}
 html[data-theme=dark] .row .hn{color:rgba(217,220,227,0.62)}
@@ -189,6 +189,19 @@ html[data-theme=dark] .nbar .l1 button{border:none;background:none;color:#FFFFFF
 html[data-theme=dark] .nbar #nNav{border-left:1px solid rgba(64,64,64,0.2)}
 html[data-theme=dark] .nbar .l2{border-top:1px solid rgba(64,64,64,0.16)}
 html[data-theme=dark] .nbar .l2 .ic:last-child,html[data-theme=dark] .nbar .l2 .ic{color:#FFD08A}
+html[data-theme=dark] .area-row{border:1px solid var(--line);background:#1D2825;color:#D9DCE3}
+html[data-theme=dark] .area-row .ic{color:#74DCD2}
+html[data-theme=dark] .area-row small{color:rgba(217,220,227,0.68)}
+html[data-theme=dark] .area-row em{color:#74DCD2}
+html[data-theme=dark] .sheet.ar p{color:rgba(217,220,227,0.72)}
+html[data-theme=dark] .sheet.ar .chips{color:rgba(217,220,227,0.68)}
+html[data-theme=dark] .sheet.ar .chips button{border:1px solid #18766B;background:#151E1B;color:#74DCD2}
+html[data-theme=dark] .sheet.ar .btn{border:none}
+html[data-theme=dark] .sheet.ar .btn.ghost{border:1px solid rgba(255,255,255,0.16)}
+html[data-theme=dark] .sheet.ar .btn.teal{color:#FFFFFF;background:#125750}
+html[data-theme=dark] .old{border:1px solid var(--line);background:none;color:#C6CBD1}
+html[data-theme=dark] .dm .dots{color:rgba(217,220,227,0.62)}
+html[data-theme=dark] .mp-card .kd{color:#74DCD2;background:#151E1B}
 /* ← css/teal-light.css */
 html[data-theme=dark]{--deep:#17201E;--sky:#E0ECEB;--aqua:#74DCD0;--foam:#D0DCDA;--line:#3E534D;--muted:#B8C8C4;--card:#1D2825}
 html[data-theme=dark],html[data-theme=dark] body{color:#E0ECEB}
@@ -257,4 +270,9 @@ html[data-theme=dark] .nav-item,html[data-theme=dark] nav.bnav a{color:rgba(214,
 html[data-theme=dark] .nav-item.active,html[data-theme=dark] nav.bnav a.on,html[data-theme=dark] .nav-item.nav-home,html[data-theme=dark] nav.bnav a.home{color:#7FDCCF}
 html[data-theme=dark] .nav-item.active .nav-item-icon,html[data-theme=dark] nav.bnav a.on i{background:#1E3B36}
 
+
+/* 약속 장소 지도: 지도 화면과 같은 방법으로 지도 그림만 어둡게 (2026-12-24) */
+html[data-theme=dark] #mpMap img[src*="pstatic.net/styles"],html[data-theme=dark] .rmap img[src*="pstatic.net/styles"]{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.8) saturate(.75)}
+/* 꺼진 알림 스위치가 배경에 묻혀서 밝게 (2026-12-24) */
+html[data-theme=dark] .sw{background:#56625D}html[data-theme=dark] .sw-row[aria-checked=true] .sw{background:#2A9D8F}
 

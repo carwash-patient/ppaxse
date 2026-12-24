@@ -148,9 +148,11 @@
       ${justJoined() ? '<div class="notice">가입을 마쳤어요. 참여하려던 번개를 다시 열어 주세요.</div>' : ''}
       ${list.length ? `<div class="cal" id="cal"></div>
       <div class="fbar"><select id="lReg" aria-label="지역 고르기"></select>
-      <div class="srch">${IC.search}<input id="lQ" type="search" placeholder="${me ? '제목·닉네임 검색' : '제목·장소 검색'}" value="${esc(listQ)}" autocomplete="off" enterkeyhint="search" aria-label="세차번개 찾기"></div></div>` : ''}
+      <div class="srch">${IC.search}<input id="lQ" type="search" placeholder="${me ? '제목·장소·닉네임' : '제목·장소'}" value="${esc(listQ)}" autocomplete="off" enterkeyhint="search" aria-label="세차번개 찾기"></div></div>` : ''}
+      <button type="button" class="area-row" id="aRow" hidden></button>
       <div id="lBox"></div>
       ${list.length ? `<button class="fab" type="button" id="fab">${IC.plus}번개 열기</button>` : ''}`;
+    drawArea();
     if (!list.length) { listQ = listDay = listReg = ''; drawList(); return; }   // 번개가 하나도 없으면 날짜·지역·검색 칸 없이 안내만
     document.getElementById('fab').onclick = () => { location.hash = 'new'; };
     const qi = document.getElementById('lQ');
@@ -160,10 +162,11 @@
     drawReg(); drawCal(); drawList();
   }
   // 약속 장소의 지역 (예: '인천 남동구', '경기 부천시')
-  const SIDO = { 서울특별시: '서울', 부산광역시: '부산', 대구광역시: '대구', 인천광역시: '인천', 광주광역시: '광주', 대전광역시: '대전', 울산광역시: '울산', 세종특별자치시: '세종',
-    경기도: '경기', 강원도: '강원', 강원특별자치도: '강원', 충청북도: '충북', 충청남도: '충남', 전라북도: '전북', 전북특별자치도: '전북', 전라남도: '전남', 경상북도: '경북', 경상남도: '경남', 제주특별자치도: '제주' };
+  const SIDO = { 서울특별시: '서울', 부산광역시: '부산', 대구광역시: '대구', 인천광역시: '인천', 대전광역시: '대전', 울산광역시: '울산', 세종특별자치시: '세종',
+    경기도: '경기', 강원도: '강원', 강원특별자치도: '강원', 충청북도: '충북', 충청남도: '충남', 전라북도: '전북', 전북특별자치도: '전북', 경상북도: '경북', 경상남도: '경남', 제주특별자치도: '제주',
+    전남광주통합특별시: '전남광주', 광주광역시: '전남광주', 전라남도: '전남광주', 광주: '전남광주', 전남: '전남광주' };
   function regionOf(pl) {
-    const t = String((pl && (pl.addr || pl.region)) || '').trim().split(/\s+/);
+    const t = String((pl && (pl.region || pl.addr)) || '').trim().split(/\s+/);
     if (!t[0]) return '';
     const sd = SIDO[t[0]] || t[0];
     if (sd === '세종') return '세종';
@@ -189,14 +192,14 @@
   const dayShort = v => { const t = Date.UTC(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8)); return WK[new Date(t).getUTCDay()]; };
   function drawCal() {
     const cal = document.getElementById('cal'); if (!cal) return;
-    const has = new Set(listData.list.map(x => ymd(x.starts_at)));
+    const cnt = {}; listData.list.forEach(x => { const d = ymd(x.starts_at); cnt[d] = (cnt[d] || 0) + 1; });
     const today = ymd(Date.now());
     let prevMo = '';
     cal.innerHTML = `<button type="button" class="dy all${listDay ? '' : ' on'}" data-d=""><span class="w">&nbsp;</span><b>전체</b><i></i></button>` +
       monthDays().map(v => {
         const w = dayShort(v), mo = v.slice(5, 7), first = mo !== prevMo; prevMo = mo;
-        return `<button type="button" class="dy${listDay === v ? ' on' : ''}${w === '일' ? ' sun' : w === '토' ? ' sat' : ''}" data-d="${v}" aria-label="${+mo}월 ${+v.slice(8)}일${has.has(v) ? ', 번개 있음' : ''}">
-          <span class="w">${v === today ? '오늘' : first && v !== today ? `${+mo}월` : w}</span><b>${+v.slice(8)}</b><i>${has.has(v) ? '<em></em>' : ''}</i></button>`;
+        return `<button type="button" class="dy${listDay === v ? ' on' : ''}${w === '일' ? ' sun' : w === '토' ? ' sat' : ''}" data-d="${v}" aria-label="${+mo}월 ${+v.slice(8)}일${cnt[v] ? `, 번개 ${cnt[v]}개` : ''}">
+          <span class="w">${v === today ? '오늘' : first && v !== today ? `${+mo}월` : w}</span><b>${+v.slice(8)}</b><i>${cnt[v] ? `<em>${cnt[v]}개</em>` : ''}</i></button>`;
       }).join('');
     cal.querySelectorAll('.dy').forEach(b => b.onclick = () => { listDay = listDay === b.dataset.d ? '' : b.dataset.d; drawCal(); drawList(); });
     const on = cal.querySelector('.dy.on'); if (on && listDay) on.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -208,33 +211,35 @@
     const list = listData.list.filter(x => hit(x) && (!listDay || ymd(x.starts_at) === listDay) && (!listReg || regionOf(x.place) === listReg));
     const isFull = x => !!x.cap && x.n >= x.cap && !x.joined && !x.mine;   // 내가 들어간 번개는 자리가 차도 위에 둠
     list.sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));   // 모집 중: 가까운 날짜가 위
-    const open = list.filter(x => !isFull(x)), full = list.filter(isFull);
+    const isMy = x => x.joined || x.mine, my = list.filter(isMy);
+    const open = list.filter(x => !isMy(x) && !isFull(x)), full = list.filter(isFull);
     if (!listData.list.length) {
       box.innerHTML = `<div class="empty first">${IC.zap}<b>지금 모집 중인 번개가 없어요</b>
         <ol class="steps"><li><i>1</i>시간·장소 정하기</li><li><i>2</i>함께할 사람 모으기</li><li><i>3</i>세차장에서 만나기</li></ol>
         <a class="btn teal" href="#new">${me ? '첫 번개 열기' : '가입하고 첫 번개 열기'}</a><a class="btn ghost" href="map.html">세차장 지도 보기</a></div>` + pastHtml(q);
       bindPast(); return;
     }
-    let html = `<div class="sec">${listReg ? esc(listReg) + ' ' : ''}${listDay ? `${+listDay.slice(5, 7)}월 ${+listDay.slice(8)}일 번개` : '모집 중인 번개'}${open.length ? ` <span class="mut">${open.length}개</span>` : ''}</div>`;
+    let html = my.length ? `<div class="sec">내가 참여 중인 번개 <span class="mut">${my.length}개</span></div><div class="rows">` + my.map(x => row(x)).join('') + '</div>' : '';
+    if (!my.length || open.length || full.length) html += `<div class="sec">${listReg ? esc(listReg) + ' ' : ''}${listDay ? `${+listDay.slice(5, 7)}월 ${+listDay.slice(8)}일 번개` : '모집 중인 번개'}${open.length ? ` <span class="mut">${open.length}개</span>` : ''}</div>`;
     if (!list.length) {
       html += `<div class="empty">${IC.zap}<b>${q ? '찾는 번개가 없어요' : `선택한 ${[listDay && '날짜', listReg && '지역'].filter(Boolean).join('·')}에 모집 중인 번개가 없어요`}</b><button type="button" class="btn ghost" id="lAll">전체 번개 보기</button></div>`;
     } else {
-      html += open.length ? '<div class="rows">' + open.map(x => row(x)).join('') + '</div>' : '<div class="empty">지금 들어갈 수 있는 번개가 없어요.</div>';
+      if (open.length) html += '<div class="rows">' + open.map(x => row(x)).join('') + '</div>';
+      else if (full.length) html += '<div class="empty">지금 들어갈 수 있는 번개가 없어요.</div>';
       if (full.length) html += `<div class="sec">자리가 다 찬 번개 <span class="mut">${full.length}개</span></div><div class="rows">` + full.map(x => row(x)).join('') + '</div>';
     }
     box.innerHTML = html + pastHtml(q);
     const la = document.getElementById('lAll'); if (la) la.onclick = () => { listQ = listDay = listReg = ''; document.getElementById('lQ').value = ''; drawReg(); drawCal(); drawList(); };
     bindPast();
   }
-  // 내 번개(지난·취소): 아래에, 최근 것이 위, 3개까지 + 더보기
+  // 내 번개(지난·취소): 맨 아래 한 줄로 접어 두고, 누르면 최근 것부터
   function pastHtml(q) {
     let html = '';
     if (!listDay && !q && !listReg && listData.past.length) {
       const off = x => x.status === 'canceled' ? 1 : 0;   // 끝난 번개가 먼저, 취소된 번개는 그 아래 (취소된 앞날 번개가 맨 위에 오던 것 고침)
       const past = listData.past.slice().sort((a, b) => off(a) - off(b) || new Date(b.starts_at) - new Date(a.starts_at));
-      const shown = pastAll ? past : past.slice(0, 3);
-      html += `<div class="sec">내 번개 (지난 번개·취소) <span class="mut">${past.length}개</span></div><div class="rows">` + shown.map(x => row(x, x.status === 'canceled' ? '취소됨' : '끝남')).join('') + '</div>';
-      if (past.length > 3) html += `<button type="button" class="more-past" id="pMore">${pastAll ? '접기' : `더보기 (${past.length - 3}개 더)`}</button>`;
+      html += `<button type="button" class="more-past" id="pMore" aria-expanded="${pastAll}"><span>지난 번개 ${past.length}개 ${pastAll ? '접기' : '보기'}</span>${IC.chev}</button>`;
+      if (pastAll) html += '<div class="rows">' + past.map(x => row(x, x.status === 'canceled' ? '취소됨' : '끝남')).join('') + '</div>';
     }
     return html;
   }
@@ -252,7 +257,71 @@
       <div class="r3"><span>${esc(rg)}</span><span class="${full ? 'full' : 'st'}">${full ? `${x.n}/${x.cap}명 · 자리 없음` : seatText(x)}</span></div>`}</a>`;
   }
 
+  // ── 동네 번개 알림 (2026-12-24) ── 직접 고른 동네에 번개가 열리면 알림. 위치는 쓰지 않음. 보내는 규칙은 supabase/meets_area.sql
+  let areas = null;
+  async function drawArea() {
+    if (me && !areas) { try { areas = await call('meet_area_get'); } catch (e) { return; } }
+    const b = document.getElementById('aRow'); if (!b) return;
+    const has = !!(me && areas.length), off = has && !(PU && PU.on());
+    b.innerHTML = `${off ? IC.bellOff : IC.bell}<span><b>동네 번개 알림</b><small>${!has ? '고른 동네에 번개가 열리면 알려 드려요' : esc(areas[0]) + (areas.length > 1 ? ` 외 ${areas.length - 1}곳` : '') + (off ? ' · 이 기기는 알림이 꺼져 있어요' : '')}</small></span><em>${has ? '바꾸기' : '동네 고르기'}</em>`;
+    b.hidden = false; b.onclick = areaSheet;
+  }
+  function loadRegions() {
+    if (window.WW_REGIONS) return Promise.resolve();
+    return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/ww-regions.js?v=20261120a'; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('동네 목록을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.')); }; document.head.appendChild(s); });
+  }
+  async function areaSheet() {
+    if (!me) {
+      if (await P.ask('고른 동네에 번개가 열리면 휴대폰으로 알려 드려요.\n회원만 쓸 수 있고, 가입은 무료예요.', { title: '동네 번개 알림', ok: '가입하기', cancel: '닫기' })) { keepBack(); location.href = 'join.html?next=community.html'; }
+      return;
+    }
+    try { await loadRegions(); } catch (e) { return toast(errText(e)); }
+    if (document.getElementById('aSd')) return;
+    const all = window.WW_REGIONS.map(x => x[0]), sds = [...new Set(all.map(x => x.split(' ')[0]))].sort((a, b) => a.localeCompare(b, 'ko'));
+    let pick = areas.slice(), home = '';
+    if (!pick.length) { try { home = await P.getHome() || ''; } catch (e) {} if (all.includes(home)) pick = [home]; }   // 지도에서 정한 기본 지역이 있으면 미리 골라 둠
+    const bg = document.createElement('div'); bg.className = 'sheet-bg';
+    bg.innerHTML = `<div class="sheet ar" role="dialog" aria-modal="true" aria-label="동네 번개 알림"><h2>동네 번개 알림</h2>
+      <p>고른 동네에 번개가 열리면 알려 드려요. 하루에 5개까지만 보내고, 밤 10시부터 아침 8시까지는 모아 두었다가 아침에 보내요.</p>
+      <div class="chips" id="aPick"></div>
+      <div class="row2"><select class="inp" id="aSd" aria-label="시·도"><option value="">시·도</option>${sds.map(s => `<option>${esc(s)}</option>`).join('')}</select><select class="inp" id="aGu" aria-label="시·군·구" disabled><option value="">시·군·구</option></select></div>
+      <div class="err" id="aErr" role="alert"></div>
+      <div class="row2"><button type="button" class="btn ghost" id="aC">닫기</button><button type="button" class="btn teal" id="aO"></button></div></div>`;
+    document.body.appendChild(bg);
+    const q = s => bg.querySelector(s), sd = q('#aSd'), gu = q('#aGu'), err = q('#aErr'), ok = q('#aO');
+    const same = () => pick.length === areas.length && pick.every(x => areas.includes(x));
+    const draw = () => {
+      q('#aPick').innerHTML = pick.length ? pick.map((x, i) => `<button type="button" data-i="${i}" aria-label="${esc(x)} 빼기">${esc(x)}${x.includes(' ') || x === '세종' ? '' : ' 전체'}<i aria-hidden="true">✕</i></button>`).join('') : '<span>아래에서 동네를 골라 주세요. 5곳까지 고를 수 있어요.</span>';
+      q('#aPick').querySelectorAll('button').forEach(b => b.onclick = () => { pick.splice(+b.dataset.i, 1); err.textContent = ''; draw(); });
+      const need = pick.length && PU && PU.supported && !PU.on();
+      ok.textContent = need ? '저장하고 알림 켜기' : !pick.length && areas.length ? '동네 알림 끄기' : '저장'; ok.disabled = !need && same();
+    };
+    const add = v => { err.textContent = ''; if (pick.includes(v)) err.textContent = '이미 고른 동네예요.'; else if (pick.length >= 5) err.textContent = '5곳까지 고를 수 있어요. 하나를 빼고 골라 주세요.'; else pick.push(v); draw(); };
+    sd.onchange = () => {
+      const s = sd.value, list = all.filter(x => x.startsWith(s + ' ')).map(x => x.slice(s.length + 1)).sort((a, b) => a.localeCompare(b, 'ko'));
+      gu.disabled = !s || !list.length;
+      gu.innerHTML = '<option value="">시·군·구</option>' + (s && list.length ? `<option value="*">${esc(s)} 전체</option>` : '') + list.map(x => `<option>${esc(x)}</option>`).join('');
+      if (s && !list.length) { add(s); sd.value = ''; }   // 세종
+    };
+    gu.onchange = () => { if (gu.value) add(gu.value === '*' ? sd.value : sd.value + ' ' + gu.value); gu.value = ''; };
+    draw();
+    const close = backable(() => bg.remove());
+    q('#aC').onclick = close; bg.onclick = e => { if (e.target === bg) close(); };
+    ok.onclick = async () => {
+      ok.disabled = true; err.textContent = '';
+      try { areas = await call('meet_area_set', { p_regions: pick }, 12000); } catch (e) { err.textContent = errText(e); ok.disabled = false; return; }
+      close();
+      if (!areas.length) toast('동네 번개 알림을 껐어요.');
+      else if (!PU || !PU.supported) await P.ask('고른 동네는 저장했어요. 그런데 지금 화면에서는 알림을 받을 수 없어요.\n휴대폰의 빡세 앱에서 같은 계정으로 들어가면 알림을 켤 수 있어요.', { title: '알림은 앱에서 켜 주세요', cancel: false });
+      else if (PU.on()) toast('저장했어요. 번개가 열리면 알려 드릴게요.');
+      else await pushOn(drawArea);
+      drawArea();
+    };
+  }
+
   // ── 지도 팝업: 약속 장소 정하기 / 보기 ──
+  const KIND = { self: '셀프세차', hand: '손세차', notouch: '노터치', auto: '자동세차', detail: '디테일링샵' };
+  const kindText = p => [...new Set([p.type, ...(p.types || [])])].map(k => KIND[k]).filter(Boolean).join('·');
   let naverP = null;
   function loadNaver() {
     if (window.naver && naver.maps && naver.maps.Service) return Promise.resolve();
@@ -332,8 +401,8 @@
         mks.forEach((m, id) => m.setIcon(dot(id === p.id ? p.name : '')));
         if (tip) tip.hidden = true;
         card.hidden = false;
-        card.innerHTML = `<div class="nm">${esc(p.name)}</div><div class="ad">${esc(p.addr || p.region || '')}</div><button type="button" class="btn teal" id="mpOk">여기로 정하기</button>`;
-        card.querySelector('#mpOk').onclick = () => close({ place: { id: p.id, name: p.name, addr: p.addr, region: p.region, lat: p.lat, lng: p.lng } });
+        card.innerHTML = `<div class="nm">${esc(p.name)}${kindText(p) ? ` <span class="kd">${esc(kindText(p))}</span>` : ''}</div><div class="ad">${esc(p.addr || p.region || '')}</div><button type="button" class="btn teal" id="mpOk">여기로 정하기</button>`;
+        card.querySelector('#mpOk').onclick = () => close({ place: { id: p.id, type: p.type, types: p.types, name: p.name, addr: p.addr, region: p.region, lat: p.lat, lng: p.lng } });
       };
       const dot = label => ({ content: `<div class="mk-wash${label ? ' on' : ''}">${label ? `<span>${esc(label)}</span>` : ''}</div>`, anchor: label ? new N.Point(10, 10) : new N.Point(8, 8) });
       const loadPins = () => {
@@ -412,7 +481,7 @@
     const opt = (arr, sel) => arr.map(t => `<option value="${t.v || t}"${(t.v || t) === sel ? ' selected' : ''}>${t.l || t}</option>`).join('');
     $c.innerHTML = `
       <div class="fld"><label class="l">약속 장소</label><div id="placeBox"></div></div>
-      <div class="fld"><label class="l" for="fTitle">제목</label><input class="inp" id="fTitle" maxlength="40" placeholder="예) 필랑트 인천 번개"><div class="h">2~40글자</div></div>
+      <div class="fld"><label class="l" for="fTitle">제목</label><input class="inp" id="fTitle" maxlength="40" placeholder="예) 퇴근하고 셀프세차 같이 해요"><div class="h">2~40글자</div></div>
       <div class="fld"><label class="l">약속 날짜·시간</label><div class="row2"><select class="inp" id="fDay" aria-label="날짜">${opt(days, today)}</select><select class="inp" id="fStart" aria-label="약속 시간">${opt(times, defStart)}</select></div><div class="h">오늘부터 1개월 뒤까지 열 수 있어요.</div></div>
       <div class="fld"><label class="l" for="fCap">정원 (나 포함)</label><div class="cnt"><button type="button" id="capM" aria-label="한 명 줄이기">−</button><input class="inp" id="fCap" type="number" inputmode="numeric" min="2" max="99" value="4"><button type="button" id="capP" aria-label="한 명 늘리기">+</button>
         <label class="nolim"><input type="checkbox" id="fNoCap"> 제한 없음</label></div><div class="h" id="capH">2명부터, 방장이 정해요.</div></div>
@@ -476,7 +545,8 @@
 
   // ── 알림 (js/push.js) ── 처음 참여하거나 열 때 한 번만 묻고, 거절해도 그대로 쓸 수 있음. 나중에는 ⋯ 에서 켜고 끔
   const PU = window.PPXPush;
-  const PUSH_HOW = '휴대폰 설정 → 애플리케이션 → 빡세 → 알림을 켜 주세요.\n인터넷 앱으로 보고 있다면 빡세 대신 그 앱(삼성 인터넷, 크롬)을 골라 주세요.\n\n바꾼 뒤에는 앱을 완전히 닫았다가 다시 열어 주세요.';
+  const PUSH_HOW = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? '주소창 왼쪽의 자물쇠(또는 설정) 모양을 누르고 알림을 허용으로 바꿔 주세요.\n\n바꾼 뒤에는 이 화면을 새로 고쳐 주세요. 그래도 안 되면 Windows 설정 → 시스템 → 알림에서 쓰는 브라우저가 켜져 있는지 봐 주세요.'
+    : '휴대폰 설정 → 애플리케이션 → 빡세 → 알림을 켜 주세요.\n인터넷 앱으로 보고 있다면 빡세 대신 그 앱(삼성 인터넷, 크롬)을 골라 주세요.\n\n바꾼 뒤에는 앱을 완전히 닫았다가 다시 열어 주세요.';
   // 알림 켜기 결과를 이용자에게 알림. true = 켜짐
   async function pushed(r, id) {
     if (r === 'on') { toast('알림을 켰어요. 글이 연달아 오면 한 번만 울리고 조용히 쌓여요.', 3600); return true; }
@@ -488,12 +558,12 @@
     }
     // 삼성 인터넷(31 확인)으로 열린 앱은 휴대폰 알림이 켜져 있어도 허용 창이 안 뜨고 답도 안 옴 → 앱 버전 5부터는 앱이 직접 받음
     if (r === 'wait' && /SamsungBrowser/i.test(navigator.userAgent)) await P.ask('삼성 인터넷으로 열린 화면에서는 아직 알림을 켤 수 없어요. 대화는 그대로 할 수 있어요.\n\n빡세 앱 새 버전에서는 바로 켤 수 있게 준비하고 있어요. 나오면 앱을 업데이트해 주세요.', { title: '알림은 조금만 기다려 주세요', cancel: false });
-    else if (r === 'wait') await P.ask('휴대폰에서 답이 없어요. 허용 창이 보이면 \'허용\'을 눌러 주세요.\n\n창이 안 보이면 ' + PUSH_HOW, { title: '알림을 아직 못 켰어요', cancel: false });
+    else if (r === 'wait') await P.ask('휴대폰에서 답이 없어요. 허용 창이 보이면 \'허용\'을 눌러 주세요.\n\n창이 안 보이면 아래처럼 해 주세요.\n' + PUSH_HOW, { title: '알림을 아직 못 켰어요', cancel: false });
     else if (PU.blocked()) await P.ask(PUSH_HOW, { title: '알림이 막혀 있어요', cancel: false });
     else toast('알림을 켜지 않았어요. 종을 누르면 다시 켤 수 있어요.');
     return false;
   }
-  if (PU) PU.onBack = async r => { const id = room && room.id; await pushed(r, id); drawBell(); };   // 앱을 다녀오며 화면이 새로 열린 경우
+  if (PU) PU.onBack = async r => { const id = room && room.id; await pushed(r, id); drawBell(); drawArea(); };   // 앱을 다녀오며 화면이 새로 열린 경우
   async function pushOn(late) {
     if (PU.blocked()) { await P.ask(PUSH_HOW, { title: '알림이 막혀 있어요', cancel: false }); return false; }
     try {
@@ -547,9 +617,9 @@
     let d;
     try { d = await call('meet_detail', { m: id }); }
     catch (e) { $c.innerHTML = `<div class="empty">${esc(errText(e))}</div><a class="btn ghost" style="margin-top:12px" href="#">목록으로</a>`; return; }
-    room = { id, d, msgs: [], urls: {}, seen: new Set() };
+    room = { id, d, msgs: [], urls: {}, seen: new Set(), last: 0, more: false, edit: null };
     $tt.textContent = d.title; $more.hidden = !!d.guest;
-    if (d.joined) await loadMsgs();
+    if (d.joined) await loadFirst();
     drawRoom(true);
     if (d.joined) { subscribe(); checkEdits(); if (PU && PU.supported) { PU.clear(id); PU.seeing(id); } }
   }
@@ -559,20 +629,59 @@
     if (!room.d.joined && room.ch) { P.db.removeChannel(room.ch); room.ch = null; }
     drawRoom(false);
   }
-  async function loadMsgs(afterId) {
-    let q = P.db.from('meet_messages').select('id,mno,kind,body,photo,created_at').eq('meet_id', room.id).order('id', { ascending: true }).limit(500);
-    if (afterId) q = q.gt('id', afterId);
-    const { data, error } = await q;
-    if (error) { toast(errText(error)); return; }
-    (data || []).forEach(addMsg);
+  // 대화 불러오기 (2026-12-24): 처음에는 최근 200개만, 위로 올리면 200개씩 더. 글이 몇천 개여도 최근 대화가 바로 보임
+  const PAGE = 200;
+  const msgQ = () => P.db.from('meet_messages').select('id,mno,kind,body,photo,created_at').eq('meet_id', room.id);
+  async function loadFirst() {
+    const r = room;
+    const [a, b] = await Promise.all([msgQ().order('id', { ascending: false }).limit(PAGE), msgQ().eq('kind', 'edit').order('id', { ascending: false }).limit(1)]);
+    if (room !== r) return;
+    if (a.error) { toast(errText(a.error)); return; }
+    addMsgs(a.data); r.more = a.data.length === PAGE;
+    r.last = r.msgs.length ? r.msgs[r.msgs.length - 1].id : 0;
+    r.edit = (b.data || [])[0] || null;   // 약속 변경은 오래전 글이어도 알려야 해서 따로 받음
     await signPhotos();
   }
-  function addMsg(m) { if (!room || room.seen.has(m.id)) return false; room.seen.add(m.id); room.msgs.push(m); room.msgs.sort((a, b) => a.id - b.id); return true; }
-  async function signPhotos() {
-    const need = room.msgs.filter(m => m.photo && !room.urls[m.photo]).map(m => m.photo);
+  // 이전 대화 200개: 보던 글이 그 자리에 있게 함
+  async function loadOlder() {
+    const r = room; if (!r || !r.more || r.busy || !r.msgs.length) return;
+    r.busy = true;
+    const { data, error } = await msgQ().lt('id', r.msgs[0].id).order('id', { ascending: false }).limit(PAGE);
+    if (room !== r) return;
+    if (error) { r.busy = false; toast(errText(error)); return; }
+    addMsgs(data); r.more = data.length === PAGE;
+    await signPhotos();
+    if (room !== r) return;
+    const h = document.body.scrollHeight, y = window.scrollY;
+    drawChat(false, true); window.scrollTo(0, y + document.body.scrollHeight - h);
+    r.busy = false;
+  }
+  window.addEventListener('scroll', () => { if (!room || !room.more || room.busy) return; const o = document.getElementById('cOld'); if (o && o.getBoundingClientRect().bottom > -300) loadOlder(); }, { passive: true });
+  // 새 글 이어 받기: last = 빠짐없이 받은 데까지. 실시간으로 먼저 온 글은 last 를 건드리지 않아 중간 글이 빠지지 않음
+  async function loadNew() {
+    const r = room;
+    for (let i = 0; i < 20; i++) {
+      const { data, error } = await msgQ().gt('id', Math.max(0, r.last - 50)).order('id', { ascending: true }).limit(500);   // 50: 거의 동시에 저장돼 늦게 보인 글까지 다시 확인
+      if (room !== r) return;
+      if (error) { toast(errText(error)); return; }
+      const fromId = r.last; addMsgs(data.filter(m => !r.more || !r.msgs.length || m.id > r.msgs[0].id));
+      if (data.length) r.last = Math.max(r.last, data[data.length - 1].id);
+      if (data.length < 500 || r.last === fromId) break;
+    }
+    await signPhotos();
+  }
+  function addMsgs(list) {
+    let n = 0;
+    (list || []).forEach(m => { if (room.seen.has(m.id)) return; room.seen.add(m.id); room.msgs.push(m); n++; if (m.kind === 'edit' && (!room.edit || m.id > room.edit.id)) room.edit = m; });
+    if (n) room.msgs.sort((a, b) => a.id - b.id);
+    return n;
+  }
+  const addMsg = m => !!room && addMsgs([m]) > 0;
+  async function signPhotos(list) {
+    const r = room, need = (list || r.msgs).filter(m => m.photo && !r.urls[m.photo]).map(m => m.photo);
     if (!need.length) return;
     const { data } = await P.db.storage.from('meet-photos').createSignedUrls(need, 3600);
-    (data || []).forEach(x => { if (x.signedUrl) room.urls[x.path] = x.signedUrl; });
+    (data || []).forEach(x => { if (x.signedUrl) r.urls[x.path] = x.signedUrl; });
   }
   function subscribe() {
     room.ch = P.db.channel('meet-' + room.id)
@@ -587,10 +696,12 @@
   }
   async function catchUp() {
     if (!room || !room.d.joined) return;
-    const last = room.msgs.length ? room.msgs[room.msgs.length - 1].id : 0, n = room.msgs.length;
-    await loadMsgs(last);
-    if (room.msgs.length !== n) {
-      if (room.msgs.slice(n).some(m => m.kind !== 'text')) { await refreshDetail(); checkEdits(); } else drawChat(true);
+    const r = room, had = new Set(r.seen);
+    await loadNew();
+    if (room !== r) return;
+    const fresh = r.msgs.filter(m => !had.has(m.id));
+    if (fresh.length) {
+      if (fresh.some(m => m.kind !== 'text')) { await refreshDetail(); checkEdits(); } else drawChat(true);
     }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { catchUp(); if (room && PU && PU.supported) PU.clear(room.id); } });
@@ -682,7 +793,7 @@
   // 참여자에게: 방장이 날짜·시간·장소를 바꾸면 알림 창 (못 본 사람은 다음에 방에 들어올 때)
   function checkEdits() {
     if (!room || !room.d.joined) return;
-    const last = room.msgs.filter(m => m.kind === 'edit').pop(); if (!last) return;
+    const last = room.edit; if (!last) return;
     const key = 'ppxMeetEdit:' + room.id, seen = +localStorage.getItem(key) || 0;
     if (last.id <= seen) return;
     localStorage.setItem(key, String(last.id));
@@ -706,9 +817,13 @@
       <div class="err" id="eErr"></div>
       <div class="row2" style="margin-top:6px"><button type="button" class="btn ghost" id="eC">닫기</button><button type="button" class="btn teal" id="eO">바꾸기</button></div></div>`;
     document.body.appendChild(bg);
+    // 바뀐 것이 있을 때만 [바꾸기]를 누를 수 있음
+    let busy = false; const first = d.place || {};
+    const sync = () => { bg.querySelector('#eO').disabled = busy || (bg.querySelector('#eDay').value === curDay && bg.querySelector('#eHm').value === curHm && (cur.id || 0) === (first.id || 0) && (!!cur.id || (cur.name === first.name && cur.lat === first.lat && cur.lng === first.lng))); };
+    bg.querySelector('#eDay').onchange = bg.querySelector('#eHm').onchange = sync;
     const drawPl = () => {
       bg.querySelector('#ePl').innerHTML = `${IC.pin}<div><div class="nm">${esc(cur.name || '')}${cur.id ? '' : ' <span class="tag off">빡세에 없는 곳</span>'}</div><div class="ad">${esc(cur.addr || cur.region || '')}</div></div><button type="button" id="ePc">지도에서 바꾸기</button>`;
-      bg.querySelector('#ePc').onclick = async () => { const r = await mapSheet({ mode: 'pick', current: cur }); if (r) { cur = r.place || r.spot; drawPl(); } };
+      bg.querySelector('#ePc').onclick = async () => { const r = await mapSheet({ mode: 'pick', current: cur }); if (r) { cur = r.place || r.spot; drawPl(); sync(); } };
     };
     drawPl();
     const done = () => bg.remove();
@@ -718,7 +833,7 @@
       const err = bg.querySelector('#eErr'), ok = bg.querySelector('#eO'); err.textContent = '';
       const s = new Date(`${bg.querySelector('#eDay').value}T${bg.querySelector('#eHm').value}:00+09:00`);
       if (s.getTime() < Date.now() - 5 * 60e3) return (err.textContent = '약속 시간이 이미 지났어요. 시간을 다시 골라 주세요.');
-      ok.disabled = true;
+      ok.disabled = true; busy = true;
       try {
         const r = await call('meet_update', { m: d.id, p_place: cur.id || null, p_spot_name: cur.id ? null : cur.name, p_spot_addr: cur.id ? null : (cur.addr || null),
           p_lat: cur.id ? null : cur.lat, p_lng: cur.id ? null : cur.lng, p_start: s.toISOString() });
@@ -726,8 +841,9 @@
         if (r && r.changed === false) return toast('바뀐 내용이 없어요.');
         toast('바꿨어요. 참여자에게 알려 줘요.');
         await catchUp(); await refreshDetail();
-      } catch (x) { err.textContent = errText(x); ok.disabled = false; }
+      } catch (x) { err.textContent = errText(x); busy = false; sync(); }
     };
+    sync();
   }
   // ── 번개별 닉네임 (2026-12-23) ── 이 번개에서만 쓰고 내 정보의 닉네임은 그대로. 같은 이름·욕설 검사는 서버(meet_nick_check)도 함
   const myNick = () => (me && String(me.nickname || '').trim().slice(0, 20)) || '';
@@ -747,11 +863,11 @@
     try { await call(fn, args); await refreshDetail(); await catchUp(); }
     catch (e) { toast(errText(e)); if (btn) btn.disabled = false; }
   }
-  function drawChat(scroll) {
+  function drawChat(scroll, stay) {   // stay: 보던 자리를 부르는 쪽에서 맞춤 (이전 대화 더 받을 때)
     const box = document.getElementById('chat'); if (!box) return;
     const mm = memByNo(), myNo = room.d.my_mno;
     const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 160;
-    let html = '', lastDay = '';
+    let html = room.more ? '<button type="button" class="old" id="cOld">이전 대화 보기</button>' : '', lastDay = '';
     room.msgs.forEach(m => {
       const dl = ymd(m.created_at);
       if (dl !== lastDay) { html += `<div class="day">${dayLabel(m.created_at)}</div>`; lastDay = dl; }
@@ -764,11 +880,12 @@
       html += `<div class="msg${mine ? ' my' : ''}">${mine ? '' : `<div>${avatar(who.car, who.color, 30)}</div>`}<div>${mine ? '' : `<div class="who">${esc(who.nick)}</div>`}${bub}</div><div class="tm">${hm(m.created_at)}</div></div>`;
     });
     box.innerHTML = html || '<div class="sys">첫 인사를 남겨 보세요.</div>';
+    const co = document.getElementById('cOld'); if (co) co.onclick = loadOlder;
     box.querySelectorAll('.bub').forEach(b => b.onclick = () => {
       const m = room.msgs.find(x => x.id === +b.dataset.id);
       if (m && m.photo && room.urls[m.photo]) viewPhoto(room.urls[m.photo], m.mno !== room.d.my_mno ? m.id : null); else msgMenu(+b.dataset.id);
     });
-    if (scroll || nearBottom) {
+    if (scroll || (nearBottom && !stay)) {
       requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
       // 사진이 늦게 뜨면 길이가 늘어나므로, 다 뜬 뒤 한 번 더 맨 아래로
       box.querySelectorAll('.bub img').forEach(i => { if (!i.complete) i.onload = () => window.scrollTo(0, document.body.scrollHeight); });
@@ -878,7 +995,7 @@
     } else if (v === 'report') report(mno, null, x.nick);
   }
   async function msgMenu(id) {
-    const m = room.msgs.find(x => x.id === id); if (!m || m.mno === room.d.my_mno) return;
+    const m = room.msgs.find(x => x.id === id) || (room.photos || []).find(x => x.id === id); if (!m || m.mno === room.d.my_mno) return;
     const who = memByNo()[m.mno] || { nick: '나간 사람' };
     const v = await sheet(`${who.nick}님의 메시지`, [{ label: '이 메시지 신고하기', v: 'report', danger: true }, ...(who.gone ? [] : [{ label: '이 사람 차단', v: 'hide' }])]);
     if (v === 'report') report(m.mno, id, who.nick);
@@ -903,18 +1020,20 @@
     catch (e) { toast(errText(e)); }
   }
 
+  const DOTS = '<svg class="ic dots" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="신고·차단 메뉴"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
   // ⋯ : 오른쪽에서 밀려 나오는 옆 창 (모임 정보·사진·참여자·메뉴)
   $more.onclick = () => { if (room) drawer(); };
   function drawer() {
     const d = room.d, pl = d.place || {};
     const old = document.getElementById('dw'); if (old) old.remove();
-    const photos = room.msgs.filter(m => m.photo && room.urls[m.photo]).slice().reverse();
-    const mem = (d.members || []).map(x => `<button type="button" class="dm" data-mno="${x.mno}">${avatar(x.car, x.color, 38)}<span class="nk">${x.me ? '<em class="me">나</em>' : ''}${esc(x.nick)}${x.host ? ' <em class="host">방장</em>' : ''}</span>${x.depart ? '<span class="go">출발</span>' : ''}</button>`).join('');
+    const mem = (d.members || []).map(x => `<button type="button" class="dm" data-mno="${x.mno}">${avatar(x.car, x.color, 38)}<span class="nk">${x.me ? '<em class="me">나</em>' : ''}${esc(x.nick)}${x.host ? ' <em class="host">방장</em>' : ''}</span>${x.depart ? '<span class="go">출발</span>' : ''}${x.me || !d.joined ? '' : DOTS}</button>`).join('');
     const acts = [];
     if (d.joined && d.mine && !d.readonly) acts.push(['edit', '날짜·시간·장소 바꾸기']);
     if (d.joined && d.mine && !d.readonly) acts.push(['notice', d.notice ? '공지 바꾸기' : '공지 올리기']);
     if (d.joined && !d.readonly) acts.push(['nick', '내 닉네임 바꾸기']);
     acts.push(['link', '번개 링크 복사']);
+    const dark = () => document.documentElement.dataset.theme === 'dark', themeText = () => dark() ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기';
+    if (window.PPXTheme) acts.push(['theme', themeText()]);
     if (d.joined && d.mine && !d.readonly) acts.push(['cancel', '번개 취소하기', 1]);
     if (d.joined) acts.push(['leave', '번개에서 나가기', 1]);
     const bg = document.createElement('div'); bg.className = 'dw-bg'; bg.id = 'dw';
@@ -922,10 +1041,9 @@
       <div class="dw-hd"><button type="button" class="dw-x" aria-label="닫기">${IC.chev}</button><b>대화방 정보</b></div>
       <div class="dw-bd">
         <div class="dw-card">${infoHtml(d, '', 'dwMap')}</div>
-        <div class="dw-card"><div class="dw-t">사진${photos.length ? ` <span class="mut">${photos.length}</span>` : ''}</div>
-          ${photos.length ? `<div class="dw-ph">${photos.map(m => `<button type="button" data-u="${esc(room.urls[m.photo])}" data-id="${m.mno !== d.my_mno ? m.id : ''}"><img src="${esc(room.urls[m.photo])}" alt="공유된 사진"></button>`).join('')}</div>` : '<div class="dw-none">아직 공유된 사진이 없어요.</div>'}</div>
+        <div class="dw-card"><div class="dw-t">사진 <span class="mut" id="dwPn"></span></div><div id="dwPh"><div class="dw-none">불러오는 중…</div></div></div>
         <div class="dw-card"><div class="dw-t">참여자 <span class="mut">${(d.members || []).length}</span></div>
-          <div class="dw-tip">눌러서 신고·차단${d.mine ? '·내보내기' : ''}</div>${mem}</div>
+          ${mem}</div>
         ${d.joined && !d.readonly ? '<div class="dw-card" id="dwPush"></div>' : ''}
         <div class="dw-card dw-acts">${acts.map(a => `<button type="button" data-v="${a[0]}"${a[2] ? ' class="danger"' : ''}>${a[1]}</button>`).join('')}</div>
       </div></aside>`;
@@ -938,13 +1056,15 @@
     bg.querySelector('.dw-x').onclick = close;
     miniMap(bg.querySelector('#dwMap'), pl);
     pushCard(bg.querySelector('#dwPush'), d.id);
+    drawerPhotos(bg);
     bg.querySelectorAll('.dm').forEach(b => b.onclick = () => memberMenu(+b.dataset.mno));
-    bg.querySelectorAll('.dw-ph button').forEach(b => b.onclick = () => viewPhoto(b.dataset.u, +b.dataset.id || null));
     bg.querySelectorAll('.dw-acts button').forEach(b => b.onclick = async () => {
       const v = b.dataset.v;
       if (v === 'link') {
         const url = location.origin + location.pathname + '#m=' + d.id;
         try { await navigator.clipboard.writeText(url); toast('번개 링크를 복사했어요.'); } catch (e) { await P.ask('아래 링크를 길게 눌러 복사해 주세요.', { cancel: false, text: url }); }
+      } else if (v === 'theme') {
+        window.__ppxPicked = 1; PPXTheme.set(dark() ? 'light' : 'dark'); b.textContent = themeText();
       } else if (v === 'nick') {
         changeNick(close);
       } else if (v === 'edit') {
@@ -960,6 +1080,19 @@
         }
       }
     });
+  }
+  // 옆 창의 '사진' 칸: 화면에 아직 안 불러온 예전 대화의 사진까지 (최근 300장)
+  async function drawerPhotos(bg) {
+    const r = room, box = bg.querySelector('#dwPh');
+    if (!r.d.joined) { box.innerHTML = '<div class="dw-none">참여하면 볼 수 있어요.</div>'; return; }
+    const { data, error } = await msgQ().not('photo', 'is', null).order('id', { ascending: false }).limit(300);
+    if (room !== r) return;
+    if (error) { box.innerHTML = '<div class="dw-none">사진을 불러오지 못했어요.</div>'; return; }
+    r.photos = data; await signPhotos(data);
+    const ph = data.filter(m => r.urls[m.photo]);
+    bg.querySelector('#dwPn').textContent = ph.length || '';
+    box.innerHTML = ph.length ? `<div class="dw-ph">${ph.map(m => `<button type="button" data-u="${esc(r.urls[m.photo])}" data-id="${m.mno !== r.d.my_mno ? m.id : ''}"><img loading="lazy" src="${esc(r.urls[m.photo])}" alt="공유된 사진"></button>`).join('')}</div>` : '<div class="dw-none">아직 공유된 사진이 없어요.</div>';
+    box.querySelectorAll('button').forEach(b => b.onclick = () => viewPhoto(b.dataset.u, +b.dataset.id || null));
   }
   // 옆 창의 '알림' 칸
   async function pushCard(box, id) {

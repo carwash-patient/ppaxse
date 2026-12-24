@@ -35,7 +35,7 @@
 | `landing.html` | 예전 랜딩 (참고용) |
 | `js/config.js` | Supabase 주소와 공개용 키 |
 | `js/ppx.js` | 공통 기능: Supabase 연결, 로그인, 세차장 데이터 |
-| `places.json` | 지도에 쓰는 세차장 기본 데이터 |
+| `places.json` | 지도 예비 목록(서버 연결이 안 될 때만 씀). 매일 새벽 `tools/build_seo.py`가 DB에서 다시 만드니 손으로 고치지 말 것 (2026-12-24) |
 | `tools/build_places.py` | 공공데이터(전국세차장표준데이터) CSV → `places.json` 변환 |
 | `data/trials.json`, `data/trials-img/` | 체험단소식 공개 목록과 작은 사진 (2026-12-02). 직접 고치지 말고 `tools/build_trials.py`로 다시 만듦 |
 | `tools/build_trials.py` | 운영자 컴퓨터의 내부 조사 목록 → `data/trials.json` (검사 통과 항목만, 공개 칸만) |

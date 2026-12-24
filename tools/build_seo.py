@@ -13,7 +13,7 @@
 
 세차장 데이터
   기본: Supabase 에서 승인된(approved) 세차장을 공개 키로 직접 받음 (지도와 같은 데이터)
-  --local: 인터넷 없이 시험할 때 places.json 을 씀 (예전 데이터라 실제 배포에는 쓰지 말 것)
+  --local: 인터넷 없이 시험할 때 places.json 을 씀 (지난번 갱신 때의 데이터라 실제 배포에는 쓰지 말 것)
 
 실행
   python3 tools/build_seo.py            # 실제 데이터로 만들기 (GitHub Actions 가 매일 실행)
@@ -46,7 +46,7 @@ TYPE_ICON = {c: i for c, _, i in TYPES}
 TYPE_ICON['wash'] = '💧'
 FAC = [('foam', '💨 폼건'), ('under', '⬇️ 하부세차'), ('indoor', '🏠 실내'), ('h24', '🌙 24시간'), ('myitem', '🧴 개인용품 가능')]
 
-COLS = 'id,name,addr,region,type,types,tel,hours,h24,foam,under,indoor,myitem,check_count,comment_count'
+COLS = 'id,name,addr,region,type,types,tel,hours,h24,foam,under,indoor,myitem,check_count,comment_count,lat,lng'
 
 
 def esc(s):
@@ -95,6 +95,17 @@ def load_supabase():
 
 def load_local():
     return json.load(open(os.path.join(ROOT, 'places.json'), encoding='utf-8'))
+
+
+def write_places(places):
+    """지도 예비 목록(places.json): 서버에 연결이 안 될 때 지도가 대신 쓰는 파일 (2026-12-24부터 매일 자동 갱신, 번호도 DB와 같음).
+    한 곳에 한 줄씩, 빈 칸은 빼고 씀 → 바뀐 줄만 저장소에 기록됨"""
+    keys = ['id', 'name', 'addr', 'region', 'type', 'types', 'lat', 'lng', 'tel', 'hours', 'h24', 'foam', 'under', 'indoor', 'myitem']
+    rows = [json.dumps({k: p[k] for k in keys if p.get(k) not in (None, '', [], False)}, ensure_ascii=False, separators=(',', ':'))
+            for p in places if p.get('lat') is not None and p.get('lng') is not None]
+    with open(os.path.join(ROOT, 'places.json'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('[\n' + ',\n'.join(rows) + '\n]\n')
+    print(f'지도 예비 목록 places.json {len(rows):,}곳')
 
 
 def kinds(p):
@@ -601,6 +612,7 @@ def main():
     print(f'세차장 {len(places):,}곳 ({"places.json 시험용" if local else "Supabase 승인된 곳"})')
     if not local:
         check_place_count(len(places))
+        write_places(places)
     urls = build_wash(places) + build_guides()
     build_sitemap(urls)
     print(f'페이지 {len(urls):,}개 만듦, sitemap.xml·robots.txt 갱신')

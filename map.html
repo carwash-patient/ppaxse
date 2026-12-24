@@ -2309,7 +2309,8 @@ syncChips(); updateTypeHint();
 renderList();
 window.addEventListener('load', () => {
   initNaverMap();
-  const fromFile = () => fetch('places.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+  const fromFile = () => fetch('places.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(rows => rows.map(p => ({ ...p, _lite: !!PPX.ready })));   // 매일 새벽 DB에서 새로 만드는 예비 목록. 연결이 되면 상세는 서버 것으로
   const lite = PPX.ready && PPX.mapPlaces && PPX.mapRow;
   const fresh = () => PPX.mapPlaces().then(d => {
     if(!d || !Array.isArray(d.rows) || !d.rows.length) throw new Error('empty');

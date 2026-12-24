@@ -2,6 +2,7 @@
 # - 매일 새벽 3시 10분(한국 시간)에 Supabase 의 승인된 세차장으로 wash/ 페이지를 다시 만듦
 # - guide-src/ 에 새 가이드 원고가 올라오면 바로 다시 만듦
 # - GitHub → Actions → "검색용 페이지 만들기" → Run workflow 로 직접 실행도 가능
+# - 서버에 연결이 안 될 때 지도가 쓰는 예비 목록(places.json)도 같이 새로 만듦 (2026-12-24)
 # 바뀐 게 있을 때만 main 에 커밋합니다.
 # 커밋 뒤 새로 공개·수정된 주소를 IndexNow 로 네이버(·빙 등)에 알립니다 (tools/indexnow.py).
 name: 검색용 페이지 만들기
@@ -37,7 +38,7 @@ jobs:
         run: |
           git config user.name "ppaxse-bot"
           git config user.email "ppaxse@gmail.com"
-          git add -A wash guide sitemap.xml robots.txt
+          git add -A wash guide sitemap.xml robots.txt places.json
           if git diff --cached --quiet; then
             echo "바뀐 것 없음"
           else

@@ -372,6 +372,12 @@ FIX = {
 /* 이번 주 경품 카드의 브랜드 로고: 어두운 화면에서 흰 바탕 띠 위에 (12/12 대표) */
 {P} .prize .pz-ci{{background:#FFFFFF;border-radius:8px;padding:4px 8px;height:34px;box-sizing:border-box;filter:none}}
 """,
+    'community': f"""
+/* 약속 장소 지도: 지도 화면과 같은 방법으로 지도 그림만 어둡게 (2026-12-24) */
+{P} #mpMap img[src*="pstatic.net/styles"],{P} .rmap img[src*="pstatic.net/styles"]{{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.8) saturate(.75)}}
+/* 꺼진 알림 스위치가 배경에 묻혀서 밝게 (2026-12-24) */
+{P} .sw{{background:#56625D}}{P} .sw-row[aria-checked=true] .sw{{background:#2A9D8F}}
+""",
     'map': f"""
 /* 네이버 지도 그림을 어둡게 (12/10 대표). 네이버 공식 어두운 지도는 지금 열쇠로 '서비스 오류'라, 지도 그림 조각에만 색 뒤집기.
    세차장 표시·글자 상자는 그림 조각이 아니라 그대로 */
