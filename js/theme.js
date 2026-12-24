@@ -101,7 +101,7 @@
     window.addEventListener('load', function () {
       var s = document.createElement('script'); s.async = true;
       var me = document.querySelector('script[src*="js/theme.js"]');
-      s.src = (me ? me.src.replace(/js\/theme\.js.*$/, '') : '/') + 'js/heat.js?v=20261214a';
+      s.src = (me ? me.src.replace(/js\/theme\.js.*$/, '') : '/') + 'js/heat.js?v=20261225s';
       document.head.appendChild(s);
     });
   } catch (e) {}
@@ -125,4 +125,4 @@ window.PPXTestOn = window.PPXTestOn || function () {   // 시험 표시 (2026-12
   // 예전 act.js(캐시)가 이미 불렸으면 임시 줄을 만들지 않음 — 예전 act.js 는 PPXAct 가 있으면 멈추므로 (캐시 섞임 대비, 2026-12-15)
   if (!window.PPXAct && !document.querySelector('script[src*="js/act.js"]:not([src*="v=20261215t"])')) { window.__ppxActQ = []; window.PPXAct = { pending: 1, log: function (ev, t) { var q = window.__ppxActQ; if (q && q.length < 50) q.push([ev, t]); } }; }
   if (window.__ppxActLoad || document.querySelector('script[src*="js/act.js"]')) return; window.__ppxActLoad = 1;
-  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261215t'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
+  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261225s'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();

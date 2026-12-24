@@ -17,7 +17,7 @@
 <link rel="icon" href="../../../icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="../../../icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="../../../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../../../css/seo.css?v=20261218b"><script src="../../../js/theme.js?v=20261218a"></script><link rel="stylesheet" href="../../../css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="../../../css/dark/common.css?v=20261210c">
+<link rel="stylesheet" href="../../../css/seo.css?v=20261218b"><script src="../../../js/theme.js?v=20261225s"></script><link rel="stylesheet" href="../../../css/dark/seo.css?v=20261210c"><link rel="stylesheet" href="../../../css/dark/common.css?v=20261210c">
 
 </head>
 <body>
@@ -236,12 +236,12 @@ if(!v||!/^[0-9a-f-]{36}$/.test(v)){v=crypto.randomUUID?crypto.randomUUID():'1000
 var r=document.referrer,h='';try{h=r?new URL(r).hostname:''}catch(e){}
 var s=!r?'direct':/google\./.test(h)?'google':/naver\./.test(h)?'naver':/daum\.|kakao/.test(h)?'daum':/bing\./.test(h)?'bing':/ppaxse\.com$/.test(h)?'ppaxse':'other';
 var t=(document.querySelector('h1')||{}).textContent||document.title,P=decodeURI(location.pathname);
-function rpc(f,b){return fetch('https://zylyncnevdxpimyqrifp.supabase.co/rest/v1/rpc/'+f,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_i5ZeUzflI5otoD9GqwQpew_2x3y_RPA',Authorization:'Bearer sb_publishable_i5ZeUzflI5otoD9GqwQpew_2x3y_RPA'},body:JSON.stringify(b)}).catch(function(){})}
+function rpc(f,b){return fetch('https://yahfvshmndejamjijato.supabase.co/rest/v1/rpc/'+f,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_D6EPWJ9kHKr1hR4J_CLxag_BwdRVoa_',Authorization:'Bearer sb_publishable_D6EPWJ9kHKr1hR4J_CLxag_BwdRVoa_'},body:JSON.stringify(b)}).catch(function(){})}
 window.ppxRpc=rpc;window.ppxV=v;
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-cta]');if(a)rpc('ppx_track_click',{v:v,pth:P,b:a.getAttribute('data-cta')})});
 setTimeout(function(){rpc('ppx_track_page',{v:v,pth:P,s:s,t:t.slice(0,120)})},800);
 }catch(e){}})();
 </script>
-<script src="../../../js/feedback.js?v=20261126d" defer></script><script src="../../../js/backexit.js?v=20261208b" defer></script>
+<script src="../../../js/feedback.js?v=20261225s" defer></script><script src="../../../js/backexit.js?v=20261208b" defer></script>
 </body>
 </html>

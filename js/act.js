@@ -29,8 +29,8 @@
     if (/^\/admin(\.html)?$/.test(path)) return;   // 운영자 화면은 세지 않음
 
     var C = window.PPX_CONFIG || {};
-    var URL_ = C.url || 'https://zylyncnevdxpimyqrifp.supabase.co';
-    var KEY = C.key || 'sb_publishable_i5ZeUzflI5otoD9GqwQpew_2x3y_RPA';
+    var URL_ = C.url || 'https://yahfvshmndejamjijato.supabase.co';
+    var KEY = C.key || 'sb_publishable_D6EPWJ9kHKr1hR4J_CLxag_BwdRVoa_';
 
     // 화면 이름: 홈 home, 지도 map, 가이드 글 guide:글주소, 지역 페이지 wash, 업체 제안 partner:이름 …
     function pageName() {

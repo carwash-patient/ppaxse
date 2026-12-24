@@ -8,8 +8,8 @@
 (function () {
   if (window.__ppxHeat) return; window.__ppxHeat = 1;
   var C = window.PPX_CONFIG || {};
-  var url = C.url || 'https://zylyncnevdxpimyqrifp.supabase.co';
-  var key = C.key || 'sb_publishable_i5ZeUzflI5otoD9GqwQpew_2x3y_RPA';   // config.js 와 같은 공개 키
+  var url = C.url || 'https://yahfvshmndejamjijato.supabase.co';
+  var key = C.key || 'sb_publishable_D6EPWJ9kHKr1hR4J_CLxag_BwdRVoa_';   // config.js 와 같은 공개 키
   var path = location.pathname;
   var page = /^\/(index\.html)?$/.test(path) ? 'home' : /^\/map(\.html)?$/.test(path) ? 'map'
     : /^\/events(\.html)?$/.test(path) ? 'events' : /^\/guide\/[^/]+\/$/.test(path) ? 'guide' : null;

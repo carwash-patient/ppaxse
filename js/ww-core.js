@@ -102,7 +102,7 @@
     } catch (e) {}
     const q = new URLSearchParams({ name: r[0], lat: r[1], lon: r[2] });
     if (withDust) q.set('dust', '1');
-    const w = await fetch('https://zylyncnevdxpimyqrifp.supabase.co/functions/v1/wx?' + q)
+    const w = await fetch('https://yahfvshmndejamjijato.supabase.co/functions/v1/wx?' + q)
       .then(x => x.ok ? x.json() : null).catch(() => null);
     if (!w || !w.ok || !w.d || !w.d.time.length) return null;
     const out = { at: Date.now(), d: w.d, a: w.a || null };

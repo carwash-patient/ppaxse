@@ -9,8 +9,8 @@
 // - js/ppx.js 가 없는 화면(가이드·지역 페이지 등)은 '보내기'를 누를 때만 config.js·supabase·ppx.js 를 불러옴
 //   (이때 ppx.js 의 방문자 세기는 끔: PPX_NO_TRACK). ppx.js 버전을 올리면 아래 PPX_SRC 도 같이 올릴 것
 (function () {
-  const PPX_SRC = 'ppx.js?v=20261208b';
-  const CFG_SRC = 'config.js?v=20261117';
+  const PPX_SRC = 'ppx.js?v=20261225s';
+  const CFG_SRC = 'config.js?v=20261225s';
   const SUPA_SRC = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
   const me = document.currentScript;
   const base = me && me.src ? me.src.replace(/[^/]*(\?.*)?$/, '') : '/js/';
@@ -169,4 +169,4 @@ window.PPXTestOn = window.PPXTestOn || function () {   // 시험 표시 (2026-12
   // 예전 act.js(캐시)가 이미 불렸으면 임시 줄을 만들지 않음 — 예전 act.js 는 PPXAct 가 있으면 멈추므로 (캐시 섞임 대비, 2026-12-15)
   if (!window.PPXAct && !document.querySelector('script[src*="js/act.js"]:not([src*="v=20261215t"])')) { window.__ppxActQ = []; window.PPXAct = { pending: 1, log: function (ev, t) { var q = window.__ppxActQ; if (q && q.length < 50) q.push([ev, t]); } }; }
   if (window.__ppxActLoad || document.querySelector('script[src*="js/act.js"]')) return; window.__ppxActLoad = 1;
-  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261215t'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
+  var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261225s'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
