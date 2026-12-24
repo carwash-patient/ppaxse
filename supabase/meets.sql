@@ -293,7 +293,7 @@ begin
   if exists (select 1 from public.meet_messages where meet_id = m and mno = my and created_at > now() - interval '1 second') then
     raise exception '조금 천천히 보내 주세요.';
   end if;
-  if (select count(*) from public.meet_messages where meet_id = m and mno = my and created_at > now() - interval '1 day') >= 300 then
+  if (select count(*) from public.meet_messages where meet_id = m and mno = my and created_at > now() - interval '1 day') >= 1000 then
     raise exception '오늘은 이 방에 더 보낼 수 없어요.';
   end if;
   insert into public.meet_messages (meet_id, mno, body, photo) values (m, my, p_body, p_photo) returning id into nid;
@@ -969,6 +969,7 @@ begin
   select * into mm from public.meet_members where meet_id = m and user_id = v;
   if found and mm.kicked then raise exception '방장이 내보낸 세차번개에는 다시 들어갈 수 없어요.'; end if;
   if found and mm.left_at is null then return json_build_object('ok', true, 'already', true); end if;
+  if r.starts_at <= now() - interval '2 hours' then raise exception '약속 시간이 2시간 지나서 새로 참여할 수 없어요.'; end if;
   select count(*) into n from public.meet_members where meet_id = m and left_at is null and not kicked;
   if r.cap is not null and n >= r.cap then raise exception '자리가 다 찼어요.'; end if;
   nk := public.meet_nick_check(m, v, p_nick);

@@ -32,6 +32,7 @@ html[data-theme=dark] .seat{color:#74DCD0}
 html[data-theme=dark] .seat.full{color:rgba(217,220,227,0.62)}
 html[data-theme=dark] .tag.me{background:#101715;color:#74DCD2}
 html[data-theme=dark] .tag.host{background:#17201D;color:#DCA374}
+html[data-theme=dark] .tag.on{background:#125750;color:#FFFFFF}
 html[data-theme=dark] .tag.off{background:rgba(255,255,255,0.072);color:rgba(217,220,227,0.62)}
 html[data-theme=dark] .empty{color:rgba(217,220,227,0.62);background:#1D2825;border:1px dashed rgba(255,255,255,0.2)}
 html[data-theme=dark] .empty .ic{color:#74DCD0}

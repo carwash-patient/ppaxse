@@ -235,20 +235,26 @@
   // await PPX.ask('이 한마디를 신고할까요?', { ok: '신고하기' }) → true/false
   // opts: ok, cancel(false면 버튼 없음), danger(빨간 버튼), type(이 글자를 입력해야 확인 버튼이 켜짐), text(복사용 글 상자)
   // edit: { label, value, max, hint, submit(글자) } → 글자를 고쳐 적는 칸. submit 이 오류 문구를 돌려주면 창을 닫지 않고 보여 줌. 결과는 적은 글자(취소는 false)
+  const ASK_DARK = { 'rgba(242,241,236,.72)': 'rgba(6,10,9,.74)', '#FFFFFF': '#1D2825', 'rgba(150,170,60,.35)': 'rgba(255,255,255,.14)', '#262B33': '#E4E8E6', '#C82828': '#FF9A8F',
+    'rgba(38,43,51,.225)': 'rgba(0,0,0,.5)', 'rgba(38,43,51,.16)': 'rgba(255,255,255,.22)', 'rgba(38,43,51,.72)': 'rgba(217,220,227,.78)', 'rgba(38,43,51,.8)': 'rgba(217,220,227,.88)',
+    '#F2F5F3': '#293834', '#5B6B66': '#B8C8C4', '#EAF2EE': '#293834', '#15332B': '#E4E8E6', '#11675D': '#84CCB9', '#2E7D4F': '#8FD6A8', 'rgba(38,43,51,.6)': 'rgba(217,220,227,.7)', 'rgba(38,43,51,.203)': 'rgba(0,0,0,.5)' };
+  const isDark = () => document.documentElement.dataset.theme === 'dark', dk = c => isDark() ? c.replace(/#[0-9A-F]{6}|rgba\([^)]*\)/g, x => ASK_DARK[x] || x) : c;
   function ask(msg, opts) {
     const o = Object.assign({ ok: '확인', cancel: '취소', danger: false, type: '', text: '', title: '', stack: false, teal: false, edit: null }, opts || {});
+    // 어두운 화면이면 창도 어둡게 (2026-12-24)
+    const dark = isDark();
     return new Promise(resolve => {
       const prev = document.activeElement;
       const wrap = document.createElement('div');
       wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
-      wrap.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(242,241,236,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
+      wrap.style.cssText = dk('position:fixed;inset:0;z-index:10000;background:rgba(242,241,236,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit');
       const box = document.createElement('div');
-      box.style.cssText = 'width:100%;max-width:360px;background:#FFFFFF;border:1px solid rgba(150,170,60,.35);border-radius:18px;padding:22px 20px 18px;color:#262B33;box-shadow:0 20px 50px rgba(38,43,51,.225)';
+      box.style.cssText = dk('width:100%;max-width:360px;background:#FFFFFF;border:1px solid rgba(150,170,60,.35);border-radius:18px;padding:22px 20px 18px;color:#262B33;box-shadow:0 20px 50px rgba(38,43,51,.225)');
       const p = document.createElement('div');
       p.style.cssText = 'font-size:15px;line-height:1.6;white-space:pre-line;word-break:keep-all';
       if (o.title) { const h = document.createElement('div'); h.style.cssText = 'font-size:18px;font-weight:900;line-height:1.4;margin-bottom:8px;word-break:keep-all'; h.textContent = o.title; box.appendChild(h); wrap.setAttribute('aria-label', o.title); }
       p.textContent = msg; box.appendChild(p);
-      const field = el => { el.style.cssText = 'width:100%;margin-top:14px;padding:11px 12px;border-radius:12px;border:1px solid rgba(38,43,51,.16);background:#FFFFFF;color:#262B33;font-family:inherit;font-size:15px;box-sizing:border-box'; box.appendChild(el); return el; };
+      const field = el => { el.style.cssText = dk('width:100%;margin-top:14px;padding:11px 12px;border-radius:12px;border:1px solid rgba(38,43,51,.16);background:#FFFFFF;color:#262B33;font-family:inherit;font-size:15px;box-sizing:border-box'); box.appendChild(el); return el; };
       let input = null;
       if (o.type) { input = field(document.createElement('input')); input.placeholder = o.type; input.autocomplete = 'off'; }
       if (o.text) { const ta = field(document.createElement('textarea')); ta.readOnly = true; ta.rows = 6; ta.value = o.text; ta.style.fontSize = '13px'; setTimeout(() => ta.select(), 0); }
@@ -256,8 +262,8 @@
       if (o.edit) {
         const lb = document.createElement('label'); lb.style.cssText = 'display:block;margin-top:16px;font-size:13.5px;font-weight:800'; lb.textContent = o.edit.label; box.appendChild(lb);
         ed = field(document.createElement('input')); ed.id = 'askEdit'; ed.style.marginTop = '6px'; ed.style.fontSize = '16px'; ed.maxLength = o.edit.max || 20; ed.value = o.edit.value || ''; ed.placeholder = o.edit.label; ed.autocomplete = 'off'; lb.htmlFor = 'askEdit';
-        if (o.edit.hint) { const h = document.createElement('div'); h.id = 'askHint'; h.style.cssText = 'font-size:12.5px;line-height:1.5;margin-top:6px;color:rgba(38,43,51,.72);word-break:keep-all'; h.textContent = o.edit.hint; box.appendChild(h); }
-        edErr = document.createElement('div'); edErr.id = 'askErr'; edErr.setAttribute('role', 'alert'); edErr.style.cssText = 'font-size:13px;font-weight:700;line-height:1.5;color:#C82828;word-break:keep-all'; box.appendChild(edErr);
+        if (o.edit.hint) { const h = document.createElement('div'); h.id = 'askHint'; h.style.cssText = dk('font-size:12.5px;line-height:1.5;margin-top:6px;color:rgba(38,43,51,.72);word-break:keep-all'); h.textContent = o.edit.hint; box.appendChild(h); }
+        edErr = document.createElement('div'); edErr.id = 'askErr'; edErr.setAttribute('role', 'alert'); edErr.style.cssText = dk('font-size:13px;font-weight:700;line-height:1.5;color:#C82828;word-break:keep-all'); box.appendChild(edErr);
         ed.setAttribute('aria-describedby', 'askHint askErr'); ed.oninput = () => { edErr.textContent = ''; };
         wrap.style.overflowY = 'auto';
       }
@@ -266,7 +272,7 @@
       const btn = (label, main) => {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
         b.style.cssText = (o.stack ? 'flex:none;width:100%' : 'flex:1') + ';min-height:46px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;' +
-          (main ? `border:none;color:#F2F1EC;background:${o.danger ? '#C82828' : o.teal ? '#0F4A44' : '#262B33'}` : 'border:1px solid rgba(38,43,51,.16);background:transparent;color:rgba(38,43,51,.8)');
+          (main ? `border:none;color:#F2F1EC;background:${o.danger ? '#C82828' : dark ? '#18766B' : o.teal ? '#0F4A44' : '#262B33'}` : dk('border:1px solid rgba(38,43,51,.16);background:transparent;color:rgba(38,43,51,.8)'));
         row.appendChild(b); return b;
       };
       const no = o.cancel === false ? null : btn(o.cancel, false), yes = btn(o.ok, true);
@@ -914,12 +920,12 @@
         const sticky = fb.some(x => x.reply);
         const el = document.createElement('div');
         el.setAttribute('role', 'status');
-        el.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;' +
+        el.style.cssText = dk('position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;' +
           'width:min(440px,calc(100% - 32px));box-sizing:border-box;padding:14px 40px 14px 16px;border-radius:16px;' +
           'background:#FFFFFF;border:1.5px solid #B5C95F;color:#262B33;font:14px/1.5 inherit;font-family:inherit;' +
-          'box-shadow:0 10px 30px rgba(38,43,51,.203);cursor:pointer;transition:opacity .3s';
-        el.innerHTML = lines.join('<br>') + '<b style="display:block;margin-top:4px;color:#2E7D4F">알려 주셔서 고마워요!</b>' +
-          '<span aria-hidden="true" style="position:absolute;right:14px;top:10px;font-size:20px;color:rgba(38,43,51,.6)">×</span>';
+          'box-shadow:0 10px 30px rgba(38,43,51,.203);cursor:pointer;transition:opacity .3s');
+        el.innerHTML = dk(lines.join('<br>') + '<b style="display:block;margin-top:4px;color:#2E7D4F">알려 주셔서 고마워요!</b>' +
+          '<span aria-hidden="true" style="position:absolute;right:14px;top:10px;font-size:20px;color:rgba(38,43,51,.6)">×</span>');
         const close = () => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); };
         el.onclick = close;
         document.body.appendChild(el);

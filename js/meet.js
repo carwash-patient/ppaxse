@@ -212,7 +212,7 @@
     const isFull = x => !!x.cap && x.n >= x.cap && !x.joined && !x.mine;   // 내가 들어간 번개는 자리가 차도 위에 둠
     list.sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));   // 모집 중: 가까운 날짜가 위
     const isMy = x => x.joined || x.mine, my = list.filter(isMy);
-    const open = list.filter(x => !isMy(x) && !isFull(x)), full = list.filter(isFull);
+    const live = list.filter(x => !isMy(x) && started(x)), open = list.filter(x => !isMy(x) && !started(x) && !isFull(x)), full = list.filter(x => isFull(x) && !started(x));
     if (!listData.list.length) {
       box.innerHTML = `<div class="empty first">${IC.zap}<b>지금 모집 중인 번개가 없어요</b>
         <ol class="steps"><li><i>1</i>시간·장소 정하기</li><li><i>2</i>함께할 사람 모으기</li><li><i>3</i>세차장에서 만나기</li></ol>
@@ -220,13 +220,14 @@
       bindPast(); return;
     }
     let html = my.length ? `<div class="sec">내가 참여 중인 번개 <span class="mut">${my.length}개</span></div><div class="rows">` + my.map(x => row(x)).join('') + '</div>' : '';
-    if (!my.length || open.length || full.length) html += `<div class="sec">${listReg ? esc(listReg) + ' ' : ''}${listDay ? `${+listDay.slice(5, 7)}월 ${+listDay.slice(8)}일 번개` : '모집 중인 번개'}${open.length ? ` <span class="mut">${open.length}개</span>` : ''}</div>`;
+    if (!my.length || open.length || full.length || live.length) html += `<div class="sec">${listReg ? esc(listReg) + ' ' : ''}${listDay ? `${+listDay.slice(5, 7)}월 ${+listDay.slice(8)}일 번개` : '모집 중인 번개'}${open.length ? ` <span class="mut">${open.length}개</span>` : ''}</div>`;
     if (!list.length) {
       html += `<div class="empty">${IC.zap}<b>${q ? '찾는 번개가 없어요' : `선택한 ${[listDay && '날짜', listReg && '지역'].filter(Boolean).join('·')}에 모집 중인 번개가 없어요`}</b><button type="button" class="btn ghost" id="lAll">전체 번개 보기</button></div>`;
     } else {
       if (open.length) html += '<div class="rows">' + open.map(x => row(x)).join('') + '</div>';
-      else if (full.length) html += '<div class="empty">지금 들어갈 수 있는 번개가 없어요.</div>';
+      else if (full.length || live.length) html += '<div class="empty">지금 모집 중인 번개가 없어요.</div>';
       if (full.length) html += `<div class="sec">자리가 다 찬 번개 <span class="mut">${full.length}개</span></div><div class="rows">` + full.map(x => row(x)).join('') + '</div>';
+      if (live.length) html += `<div class="sec">진행 중인 번개 <span class="mut">${live.length}개</span></div><div class="rows">` + live.map(x => row(x)).join('') + '</div>';
     }
     box.innerHTML = html + pastHtml(q);
     const la = document.getElementById('lAll'); if (la) la.onclick = () => { listQ = listDay = listReg = ''; document.getElementById('lQ').value = ''; drawReg(); drawCal(); drawList(); };
@@ -246,15 +247,17 @@
   function bindPast() {
     const pm = document.getElementById('pMore'); if (pm) pm.onclick = () => { pastAll = !pastAll; drawList(); };
   }
+  // 약속 시간이 지나면 '진행 중', 2시간이 지나면 새로 참여할 수 없음 (서버 meet_join 도 같은 규칙, 2026-12-24)
+  const started = x => new Date(x.starts_at) <= Date.now(), late = x => new Date(x.starts_at) <= Date.now() - 2 * 3600e3;
   const seatText = x => x.cap ? `${x.n}/${x.cap}명 · ${x.cap - x.n}자리 남음` : `${x.n}명 · 제한 없음`;
   function row(x, off) {
-    const full = x.cap && x.n >= x.cap, soon = !off && new Date(x.starts_at) - Date.now() < 3 * 3600e3;
-    const tag = off ? `<span class="tag off">${off}</span>` : x.mine ? '<span class="tag host">내 번개</span>' : x.joined ? '<span class="tag me">참여 중</span>' : '';
+    const full = x.cap && x.n >= x.cap, live = !off && started(x), out = live && late(x) && !x.joined && !x.mine, soon = !off && !live && new Date(x.starts_at) - Date.now() < 3 * 3600e3;
+    const tag = off ? `<span class="tag off">${off}</span>` : x.mine ? '<span class="tag host">내 번개</span>' : x.joined ? '<span class="tag me">참여 중</span>' : '', on = live ? '<span class="tag on">진행 중</span>' : '';
     const pn = (x.place && x.place.name) || x.place_name || '', rg = regionOf(x.place);
-    return `<a class="row${full && !x.joined && !x.mine ? ' isfull' : ''}" href="#m=${x.id}">
-      <div class="r1"><span class="tt">${tag}${esc(x.title)}</span>${x.host_nick ? `<span class="hn">${esc(x.host_nick)}</span>` : ''}</div>
+    return `<a class="row${(full || out) && !x.joined && !x.mine ? ' isfull' : ''}" href="#m=${x.id}">
+      <div class="r1"><span class="tt">${on}${tag}${esc(x.title)}</span>${x.host_nick ? `<span class="hn">${esc(x.host_nick)}</span>` : ''}</div>
       <div class="r2"><span class="wh"><span class="${soon ? 'soon' : ''}">${esc(whenText(x.starts_at))}</span>${pn ? ` · ${esc(pn)}` : ''}</span></div>${off ? '' : `
-      <div class="r3"><span>${esc(rg)}</span><span class="${full ? 'full' : 'st'}">${full ? `${x.n}/${x.cap}명 · 자리 없음` : seatText(x)}</span></div>`}</a>`;
+      <div class="r3"><span>${esc(rg)}</span><span class="${full || out ? 'full' : 'st'}">${out ? `${x.n}명 · 참여 마감` : full ? `${x.n}/${x.cap}명 · 자리 없음` : seatText(x)}</span></div>`}</a>`;
   }
 
   // ── 동네 번개 알림 (2026-12-24) ── 직접 고른 동네에 번개가 열리면 알림. 위치는 쓰지 않음. 보내는 규칙은 supabase/meets_area.sql
@@ -572,11 +575,17 @@
     }
     catch (e) { toast('알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.'); return false; }
   }
+  // 휴대폰에서 참여한 방을 PC로 처음 열 때도 한 번 물음 (기기마다 한 번, 2026-12-24)
+  const isPC = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  let asking = false;
   async function askPush() {
-    if (!PU || !PU.supported || PU.asked()) return;
-    const ok = await P.ask('이 번개 소식을 알림으로 받을까요?\n\n• 대화방에 새 글이 올라올 때\n• 번개가 취소되거나 약속이 바뀔 때\n• 모이기 2시간 전', { ok: '알림 받기', cancel: '나중에' });
+    if (asking || !PU || !PU.supported || PU.asked()) return;
+    asking = true;
+    try {
+    const ok = await P.ask((isPC ? '이 컴퓨터에서도 번개 소식을 알림으로 받을까요? 브라우저가 켜져 있을 때 와요.' : '이 번개 소식을 알림으로 받을까요?') + '\n\n• 대화방에 새 글이 올라올 때\n• 번개가 취소되거나 약속이 바뀔 때\n• 모이기 2시간 전', { ok: '알림 받기', cancel: '나중에' });
     if (ok) await pushOn(); else PU.skip();
     drawBell();
+    } finally { asking = false; }
   }
 
   // 대화방 맨 위 종: 이 방 새 글 알림을 한 번에 켜고 끔 (카카오톡 채팅방 알림 끄기처럼). 취소·약속 변경·2시간 전은 그대로 옴
@@ -621,7 +630,7 @@
     $tt.textContent = d.title; $more.hidden = !!d.guest;
     if (d.joined) await loadFirst();
     drawRoom(true);
-    if (d.joined) { subscribe(); checkEdits(); if (PU && PU.supported) { PU.clear(id); PU.seeing(id); } }
+    if (d.joined) { subscribe(); checkEdits().then(() => { if (room && room.id === id && !room.d.readonly) askPush(); }); if (PU && PU.supported) { PU.clear(id); PU.seeing(id); } }
   }
   async function refreshDetail() {
     if (!room) return;
@@ -724,7 +733,7 @@
   function drawRoom(scroll) {
     const d = room.d, pl = d.place || {};
     const n = cntOf(d);
-    const state = d.status === 'canceled' ? '<span class="tag off">취소됨</span>' : d.ended ? '<span class="tag off">끝남</span>' : '';
+    const state = d.status === 'canceled' ? '<span class="tag off">취소됨</span>' : d.ended ? '<span class="tag off">끝남</span>' : started(d) ? '<span class="tag on">진행 중</span>' : '';
     const myM = (d.members || []).find(x => x.me);
     const seats = d.cap ? `${n}/${d.cap}명` : `${n}명`;
     const folded = d.joined && localStorage.getItem('ppxMeetFold:' + room.id) !== '0';   // 대화방은 접힌 한 줄이 기본, 펼쳐 둔 사람만 펼침
@@ -737,7 +746,7 @@
       html += `<div class="go-row"><button class="btn ghost" type="button" id="bDepart"${myM.depart ? ' disabled' : ''}>${myM.depart ? '출발했어요 ✓' : '출발했어요'}</button></div>`;
     }
     if (d.joined) html += `<div class="chat" id="chat"></div>`;
-    else html += `<div class="notice fm"${d.guest && !d.readonly ? '' : ' style="text-align:center"'}>${d.kicked ? '방장이 내보낸 번개라 다시 들어갈 수 없어요.' : d.readonly ? '끝났거나 취소된 번개예요.' : d.guest ? '<ul class="pt"><li>가입은 무료이고, 가입하면 이 번개로 돌아와요.</li><li>방장 승인 없이 바로 참여해요.</li><li>로그인하지 않은 사람에게는 닉네임이 안 보여요.</li><li>알림을 켜면 약속 2시간 전에 알려 드려요.</li></ul>' : '참여하면 대화방에서 미리 이야기할 수 있어요.<br>알림을 켜면 약속 2시간 전에 알려 드려요.'}</div>`;
+    else html += `<div class="notice fm"${d.guest && !d.readonly ? '' : ' style="text-align:center"'}>${d.kicked ? '방장이 내보낸 번개라 다시 들어갈 수 없어요.' : d.readonly ? '끝났거나 취소된 번개예요.' : late(d) ? '약속 시간이 2시간 지나서 새로 참여할 수 없어요.' : d.guest ? '<ul class="pt"><li>가입은 무료이고, 가입하면 이 번개로 돌아와요.</li><li>방장 승인 없이 바로 참여해요.</li><li>로그인하지 않은 사람에게는 닉네임이 안 보여요.</li><li>알림을 켜면 약속 2시간 전에 알려 드려요.</li></ul>' : '참여하면 대화방에서 미리 이야기할 수 있어요.<br>알림을 켜면 약속 2시간 전에 알려 드려요.'}</div>`;
     if (!d.joined && (d.members || []).length) html = html.replace('<div class="notice fm"', () => `<div class="who-card"><div class="dw-t">함께하는 사람 <span class="mut">${n}명</span></div><div class="who-row">${d.members.map(x => `<div>${avatar(x.car, x.color, 40)}<span>${esc(x.nick)}</span>${x.host ? '<em>방장</em>' : ''}</div>`).join('')}</div></div><div class="notice fm"`);
     if (!d.joined && !d.kicked) html += '<button type="button" class="rep-link" id="bRep">이 번개 신고하기</button>';
     $c.innerHTML = html;
@@ -791,7 +800,7 @@
     sync();
   }
   // 참여자에게: 방장이 날짜·시간·장소를 바꾸면 알림 창 (못 본 사람은 다음에 방에 들어올 때)
-  function checkEdits() {
+  async function checkEdits() {
     if (!room || !room.d.joined) return;
     const last = room.edit; if (!last) return;
     const key = 'ppxMeetEdit:' + room.id, seen = +localStorage.getItem(key) || 0;
@@ -799,7 +808,7 @@
     localStorage.setItem(key, String(last.id));
     if (sessionStorage.getItem('ppxMeetJoined') === String(room.id)) { sessionStorage.removeItem('ppxMeetJoined'); return; }   // 방금 들어온 사람에겐 지난 알림 안 띄움
     if (room.d.mine) return;   // 바꾼 사람(방장)
-    P.ask(String(last.body).replace('\n', '\n\n'), { cancel: false, ok: '확인' });
+    await P.ask(String(last.body).replace('\n', '\n\n'), { cancel: false, ok: '확인' });
   }
   // 방장: 날짜·시간·장소 바꾸기
   function editSheet() {
@@ -893,16 +902,16 @@
   }
   function drawBar() {
     const d = room.d;
-    const mode = !d.joined ? (d.kicked || d.readonly ? 'none' : 'join' + (!!d.cap && cntOf(d) >= d.cap ? '-full' : '')) : d.readonly ? 'ro' : 'compose';
+    const mode = !d.joined ? (d.kicked || d.readonly ? 'none' : 'join' + (late(d) ? '-late' : !!d.cap && cntOf(d) >= d.cap ? '-full' : '')) : d.readonly ? 'ro' : 'compose';
     let bar = document.getElementById('bar');
     if (bar && bar.dataset.mode === mode && mode === 'compose') return;   // 쓰던 글·커서 그대로
     if (bar) bar.remove();
     bar = document.createElement('div'); bar.id = 'bar'; bar.dataset.mode = mode;
     if (!d.joined) {
       if (d.kicked || d.readonly) return;
-      const full = !!d.cap && cntOf(d) >= d.cap;
+      const over = late(d), full = over || (!!d.cap && cntOf(d) >= d.cap);
       bar.className = 'join-bar';
-      bar.innerHTML = `<div class="in"><button class="btn teal" type="button" id="bJoin"${full ? ' disabled' : ''}>${full ? '자리가 다 찼어요' : '참여하기'}</button></div>`;
+      bar.innerHTML = `<div class="in"><button class="btn teal" type="button" id="bJoin"${full ? ' disabled' : ''}>${over ? '참여가 마감됐어요' : full ? '자리가 다 찼어요' : '참여하기'}</button></div>`;
       if (d.guest && !me && !full) bar.innerHTML = `<div class="in auth2">${authBtns('가입하고 참여하기')}</div>`;
       document.body.appendChild(bar);
       const bj = document.getElementById('bJoin');

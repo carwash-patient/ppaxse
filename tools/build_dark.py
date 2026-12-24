@@ -372,6 +372,11 @@ FIX = {
 /* 이번 주 경품 카드의 브랜드 로고: 어두운 화면에서 흰 바탕 띠 위에 (12/12 대표) */
 {P} .prize .pz-ci{{background:#FFFFFF;border-radius:8px;padding:4px 8px;height:34px;box-sizing:border-box;filter:none}}
 """,
+    'mypage': f"""
+/* 색을 화면 안에 직접 적은 것들: 회원 탈퇴 글씨, 꺼진 메일 스위치 (2026-12-24) */
+{P} #withdrawBtn{{color:rgba(217,220,227,.72)!important}}
+{P} #mkToggle[aria-checked=false]{{background:#56625D!important}}
+""",
     'community': f"""
 /* 약속 장소 지도: 지도 화면과 같은 방법으로 지도 그림만 어둡게 (2026-12-24) */
 {P} #mpMap img[src*="pstatic.net/styles"],{P} .rmap img[src*="pstatic.net/styles"]{{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.8) saturate(.75)}}
