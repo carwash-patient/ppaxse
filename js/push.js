@@ -3,7 +3,7 @@
 // 아이폰 앱 1.2부터도 앱이 직접 받음(애플 APNs): 앱 연결(ppxPush)로 물어보고 기기 번호를 받아 kind 'ios' 로 저장
 (function () {
   const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const P = window.PPX, KEY = 'ppxPush';   // '1' 켬 / '0' 이 기기에서 끔 / 없음 = 아직 안 물어봄
+  const P = window.PPX, KEY = 'ppxPush';   // '1' 켬 / '0' 이 기기에서 끔 / 'lost' 켰는데 앱을 다시 깔아 끊김 / 없음 = 아직 안 물어봄
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const put = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
   // ── 앱이 직접 받는 알림 ──
@@ -26,6 +26,7 @@
       const v = { d: h.get('d') || '', f: h.get('f') || '' };
       const { error } = await P.db.rpc('push_save', { p_kind: 'android', p_token: v.d, p_p256dh: v.f, p_auth: 'new' });
       if (error) return 'fail';
+      const old = jget(DEV); if (old && old.d !== v.d) P.db.rpc('push_off', { p_token: old.d }).then(() => {}, () => {});   // 앱을 다시 깔아 번호가 바뀐 경우 옛 번호 정리
       jput(DEV, v); put('1'); seen();
       dropWeb().catch(() => {});   // 브라우저 알림도 켜져 있었으면 끔 (두 번 울리지 않게)
       return 'on';
@@ -76,6 +77,22 @@
   function seen() { clearInterval(tick); if (look && !document.hidden) { tell(look); if (!ios) tick = setInterval(() => tell(look), 25000); } }
   document.addEventListener('visibilitychange', () => { if (!look) return; if (document.hidden) { clearInterval(tick); tell(null); } else seen(); });
 
+  // 안드로이드 앱: 앱을 다시 깔면 알림 주소가 죽는데 이 화면은 예전에 켠 것만 기억함 → 서버에 물어보고, 끊겼으면 다시 켜 달라고 안내 (2026-12-25)
+  let onLost = null, checked = 0, checking = false;
+  const alive = async d => { const { data, error } = await P.db.rpc('push_alive', { p_token: d }); return error ? null : data; };
+  async function check() {
+    const v = jget(DEV), was = get(); if (checking || ios || !native() || !v || (was !== '1' && was !== 'lost')) return;
+    checking = true; checked = Date.now();
+    try {
+      let ok = await alive(v.d);
+      if (ok === false) { await new Promise(r => setTimeout(r, 7000)); ok = await alive(v.d); }   // 앱이 방금 켜지며 새 주소를 알리는 중일 수 있음
+      const cur = jget(DEV);
+      if (ok === null || get() !== was || !cur || cur.d !== v.d) return;   // 확인 못 함, 또는 그 사이 끄거나 다시 켬
+      if (ok) { if (was === 'lost') { put('1'); seen(); } } else { put('lost'); if (onLost) onLost(); }
+    } catch (e) {} finally { checking = false; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && get() === '1' && Date.now() - checked > 60000) check(); });
+
   const web = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const supported = web || native();
   const bytes = b64 => { const s = atob((b64 + '==='.slice((b64.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
@@ -105,6 +122,7 @@
   window.PPXPush = {
     native,
     set onBack(f) { onBack = f; if (early) { early.then(f); early = null; } },   // 앱을 다녀오며 화면이 새로 열린 경우의 답
+    set onLost(f) { onLost = f; },
     settings: room => ios ? iosOn('settings', room, 6e5) : callApp(room, 'settings'),
     seeing(m) { if (look === m) return; look = m; if (m) seen(); else { clearInterval(tick); tell(null); } },
     supported,
@@ -132,10 +150,11 @@
     async disable() { put('0'); await drop(); },
     // 켜 둔 기기: 화면을 열 때 주소를 다시 맞춤 (주소가 바뀌거나 다른 계정으로 로그인한 경우)
     async sync() {
+      if (get() === 'lost') return check();
       if (!this.on()) return;
       if (ios) { if (await iosOn('token', null, 2e4).catch(() => 'fail') === 'no') { put('0'); await drop().catch(() => {}); } return; }   // 설정에서 꺼 둔 경우 끔으로 맞춤
       const v = native() && jget(DEV);
-      try { if (v) { await P.db.rpc('push_save', { p_kind: 'android', p_token: v.d, p_p256dh: v.f }); seen(); } else await subscribe(); } catch (e) {}
+      try { if (v) { await P.db.rpc('push_save', { p_kind: 'android', p_token: v.d, p_p256dh: v.f }); seen(); check(); } else await subscribe(); } catch (e) {}
     },
     async clear(id) { if (ios) return ios.postMessage({ act: 'clear', id: 0, room: String(id) }); try { const reg = await navigator.serviceWorker.getRegistration('/'); (await reg.getNotifications()).forEach(n => { if (n.data && n.data.hash === '#m=' + id) n.close(); }); } catch (e) {} },
     drop

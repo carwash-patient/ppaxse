@@ -567,6 +567,17 @@
     return false;
   }
   if (PU) PU.onBack = async r => { const id = room && room.id; await pushed(r, id); drawBell(); drawArea(); };   // 앱을 다녀오며 화면이 새로 열린 경우
+  // 앱을 다시 깔아 알림이 끊긴 휴대폰: 꺼짐으로 보여 주고 다시 켤지 물음 (나중에 = 끔)
+  if (PU) PU.onLost = async () => {
+    drawBell(); drawArea();
+    if (asking) return;
+    asking = true;
+    try {
+      if (await P.ask('이 휴대폰의 알림 연결이 끊겨서 새 소식이 와도 알림이 울리지 않아요.\n앱을 다시 설치하면 생길 수 있어요.', { title: '알림이 끊겼어요', ok: '다시 켜기', cancel: '나중에' })) await pushOn();
+      else await PU.disable();
+    } catch (e) {} finally { asking = false; }
+    drawBell(); drawArea();
+  };
   async function pushOn(late) {
     if (PU.blocked()) { await P.ask(PUSH_HOW, { title: '알림이 막혀 있어요', cancel: false }); return false; }
     try {
