@@ -7,6 +7,7 @@
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const bytes = b64 => { const s = atob((b64 + '==='.slice((b64.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
   const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const limit = (job, ms, v) => { let t; return Promise.race([job, new Promise(ok => { t = setTimeout(() => ok(v), ms); })]).finally(() => clearTimeout(t)); };
   async function subscribe() {
     await navigator.serviceWorker.register('/sw.js');
     const reg = await navigator.serviceWorker.ready;
@@ -30,11 +31,19 @@
     on: () => supported && Notification.permission === 'granted' && get() === '1',
     blocked: () => supported && Notification.permission === 'denied',
     skip: () => put('0'),
-    // 버튼을 누른 자리에서 바로 불러야 휴대폰 허용 창이 뜸
-    async enable() {
-      const p = await Notification.requestPermission();
-      if (p !== 'granted') { put('0'); return false; }
-      await subscribe(); put('1'); return true;
+    // 버튼을 누른 자리에서 바로 불러야 휴대폰 허용 창이 뜸. 결과: 'on' 켬 / 'no' 허용 안 함 / 'wait' 휴대폰이 답을 안 줌
+    // 허용 창이 안 뜨거나 못 보고 지나치면 답이 끝내 안 올 수 있어 8초만 기다림. 그 뒤에라도 허용하면 켜고 late() 를 부름
+    async enable(late) {
+      const asked = Promise.resolve(Notification.requestPermission());
+      const p = await limit(asked, 8000, 'wait');
+      if (p === 'wait') {
+        put('0');
+        asked.then(async v => { if (v === 'granted' && get() !== '1') { await subscribe(); put('1'); if (late) late(); } }).catch(() => {});
+        return 'wait';
+      }
+      if (p !== 'granted') { put('0'); return 'no'; }
+      if (await limit(subscribe().then(() => 'on'), 15000, 'slow') === 'slow') throw new Error('알림 등록이 늦어요.');
+      put('1'); return 'on';
     },
     async disable() { put('0'); await drop(); },
     // 켜 둔 기기: 화면을 열 때 주소를 다시 맞춤 (주소가 바뀌거나 다른 계정으로 로그인한 경우)

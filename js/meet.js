@@ -476,10 +476,18 @@
 
   // ── 알림 (js/push.js) ── 처음 참여하거나 열 때 한 번만 묻고, 거절해도 그대로 쓸 수 있음. 나중에는 ⋯ 에서 켜고 끔
   const PU = window.PPXPush;
-  async function pushOn() {
-    if (PU.blocked()) { await P.ask('이 기기에서 빡세 알림이 막혀 있어요.\n휴대폰 설정 → 알림(또는 앱) → 빡세에서 알림을 허용해 주세요.\n크롬으로 보고 있다면 주소창 왼쪽 버튼 → 권한 → 알림에서 바꿀 수 있어요.', { cancel: false }); return false; }
-    try { const ok = await PU.enable(); toast(ok ? '알림을 켰어요.' : '알림을 켜지 않았어요. ⋯ 에서 언제든 켤 수 있어요.'); return ok; }
-    catch (e) { toast('알림을 켜지 못했어요. 잠시 후 ⋯ 에서 다시 해 주세요.'); return false; }
+  const PUSH_HOW = '휴대폰 설정 → 애플리케이션 → 빡세 → 알림을 켜 주세요.\n인터넷 앱으로 보고 있다면 빡세 대신 그 앱(삼성 인터넷, 크롬)을 골라 주세요.\n\n바꾼 뒤에는 앱을 완전히 닫았다가 다시 열어 주세요.';
+  async function pushOn(late) {
+    if (PU.blocked()) { await P.ask(PUSH_HOW, { title: '알림이 막혀 있어요', cancel: false }); return false; }
+    try {
+      const r = await PU.enable(() => { toast('알림을 켰어요.'); if (late) late(); else drawBell(); });
+      if (r === 'on') { toast('알림을 켰어요.'); return true; }
+      if (r === 'wait') await P.ask('휴대폰에서 답이 없어요. 허용 창이 보이면 \'허용\'을 눌러 주세요.\n\n창이 안 보이면 ' + PUSH_HOW, { title: '알림을 아직 못 켰어요', cancel: false });
+      else if (PU.blocked()) await P.ask(PUSH_HOW, { title: '알림이 막혀 있어요', cancel: false });
+      else toast('알림을 켜지 않았어요. 종을 누르면 다시 켤 수 있어요.');
+      return false;
+    }
+    catch (e) { toast('알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.'); return false; }
   }
   async function askPush() {
     if (!PU || !PU.supported || PU.asked()) return;
@@ -501,7 +509,7 @@
     $bell.onclick = async () => {
       $bell.disabled = true;
       try {
-        if (!PU.on()) { if (await pushOn()) await call('meet_mute', { m: id, p_on: false }); }
+        if (!PU.on()) { const un = () => call('meet_mute', { m: id, p_on: false }); if (await pushOn(() => un().catch(() => {}).then(drawBell))) await un(); }
         else { await call('meet_mute', { m: id, p_on: !muted }); toast(muted ? '이 방의 새 글 알림을 켰어요.' : '이 방의 새 글 알림을 껐어요. 취소·약속 변경·2시간 전 알림은 와요.'); }
       } catch (e) { toast(errText(e)); }
       $bell.disabled = false; drawBell();
