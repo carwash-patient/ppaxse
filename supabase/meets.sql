@@ -1235,3 +1235,22 @@ end $$;
 revoke all on function public.meet_nick(bigint, uuid), public.meet_nick_check(bigint, uuid, text) from public, anon, authenticated;
 revoke all on function public.meet_create(bigint, text, text, double precision, double precision, text, text, timestamptz, int, text), public.meet_join(bigint, text), public.meet_set_nick(bigint, text) from public, anon;
 grant execute on function public.meet_create(bigint, text, text, double precision, double precision, text, text, timestamptz, int, text), public.meet_join(bigint, text), public.meet_set_nick(bigint, text) to authenticated;
+
+-- 2026-12-24: 번개 제목·소개·장소·공지는 욕설·링크·휴대폰 번호를, 대화는 욕설만 막음 (한마디와 같은 금지어 목록 ppx_bad_text)
+create or replace function public.meet_word_check() returns trigger
+language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
+begin
+  if tg_table_name = 'meets' then
+    if public.ppx_bad_text(new.title) or public.ppx_bad_text(new.body) or public.ppx_bad_text(new.spot_name) or public.ppx_bad_text(new.notice) then
+      raise exception '욕설·링크·휴대폰 번호는 쓸 수 없어요. 고쳐서 다시 해 주세요.';
+    end if;
+  elsif new.kind = 'text' and public.ppx_bad_text(regexp_replace(new.body, 'https?://\S+|www\.\S+|[0-9]', '', 'gi')) then
+    raise exception '욕설은 보낼 수 없어요. 고쳐서 다시 보내 주세요.';
+  end if;
+  return new;
+end $$;
+revoke all on function public.meet_word_check() from public, anon, authenticated;
+drop trigger if exists meet_word_check on public.meets;
+create trigger meet_word_check before insert or update of title, body, spot_name, notice on public.meets for each row execute function public.meet_word_check();
+drop trigger if exists meet_word_check on public.meet_messages;
+create trigger meet_word_check before insert on public.meet_messages for each row execute function public.meet_word_check();
