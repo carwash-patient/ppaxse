@@ -597,6 +597,7 @@
     drawBell(); drawArea();
   };
   async function pushOn(late) {
+    if (await PU.inApp() && await P.ask('빡세 앱에서 이미 알림을 받고 있어요.\n여기서도 켜면 같은 알림이 두 번 울려요.', { title: '알림은 앱으로 가고 있어요', ok: '앱에서만 받기', cancel: '여기서도 켜기' }) !== false) return false;   // 고르지 않고 닫아도 켜지 않음
     if (PU.blocked()) { await P.ask(PUSH_HOW, { title: '알림이 막혀 있어요', cancel: false }); return false; }
     try {
       const id = room && room.id;
@@ -608,9 +609,21 @@
   // 방에 들어왔는데 이 기기의 알림이 꺼져 있으면 종을 짚어 알려 줌 (2026-12-25 대표 요청, 전에 있던 '알림을 받을까요?' 창 대신)
   // 방마다 처음 한 번은 화면을 어둡게 하고 종만 밝게, 그다음부터는 종 아래에 3초만. 이 방 알림만 일부러 끈 사람에게는 안 보임
   const tipOff = () => { const o = document.getElementById('bTip'); if (o) o.remove(); };
+  // 인터넷 화면과 앱 양쪽에 켜져 있어 두 번 울리는 사람: 한 번만 물어봄
+  async function twice() {
+    if (asking || localStorage.getItem('ppxPushTwice') || document.querySelector('.sheet-bg,.modal-bg.on')) return;
+    asking = true;
+    try {
+      localStorage.setItem('ppxPushTwice', '1');
+      if (await P.ask('빡세 앱과 이 인터넷 화면에 모두 켜져 있어서 같은 알림이 두 번 울려요.', { title: '알림이 두 번 오고 있어요', ok: '앱에서만 받기', cancel: '그대로 두기' })) { await PU.disable(); toast('이제 앱에서만 알림이 와요.'); }
+    } catch (e) {} finally { asking = false; }
+    drawBell();
+  }
   async function bellTip() {
     const id = room && room.id;
-    if (!id || !room.d.joined || room.d.readonly || !PU || !PU.supported || PU.on() || PU.lost() || asking) return;
+    if (!id || !room.d.joined || room.d.readonly || !PU || !PU.supported || PU.lost() || asking) return;
+    if (await PU.inApp()) return PU.on() ? twice() : undefined;   // 앱에서 받고 있으면 '꺼져 있어요'라고 하지 않음
+    if (!room || room.id !== id || PU.on() || asking) return;
     if (await PU.auto(id)) { drawBell(); return; }   // 앱을 처음 열 때 이미 허용한 사람: 묻지 않고 바로 켬
     if (!room || room.id !== id || PU.on() || asking || $bell.hidden || document.querySelector('.sheet-bg,.modal-bg.on')) return;
     tipOff();
@@ -821,7 +834,7 @@
     const seats = d.cap ? `${n}/${d.cap}명` : `${n}명`;
     const folded = d.joined && localStorage.getItem('ppxMeetFold:' + room.id) !== '0';   // 대화방은 접힌 한 줄이 기본, 펼쳐 둔 사람만 펼침
     const AL = window.PPX_APPLINK;
-    let html = `${!d.joined && AL ? AL.html() : ''}<div class="nbar" id="nBar" hidden><div class="nb"><div class="l1"><button type="button" id="nOpen" aria-label="모임 정보 펼치기">${IC.pin}<span class="tx"><span class="w1">${d.locked ? LOCK : ''}<b>${esc(whenText(d.starts_at))}</b> · ${seats}</span><span class="pn">${esc(pl.name || '약속 장소')}</span></span>${IC.chev}</button>${pl.lat ? '<button type="button" id="nNav">길찾기</button>' : ''}</div>
+    let html = `${AL && !(d.joined && d.readonly) ? AL.html() : ''}<div class="nbar" id="nBar" hidden><div class="nb"><div class="l1"><button type="button" id="nOpen" aria-label="모임 정보 펼치기">${IC.pin}<span class="tx"><span class="w1">${d.locked ? LOCK : ''}<b>${esc(whenText(d.starts_at))}</b> · ${seats}</span><span class="pn">${esc(pl.name || '약속 장소')}</span></span>${IC.chev}</button>${pl.lat ? '<button type="button" id="nNav">길찾기</button>' : ''}</div>
         ${d.notice ? `<div class="l2">${IC.mega}<span><b>공지</b> ${esc(d.notice)}</span></div>` : ''}</div></div>
       <div class="room-head" id="rHead"${folded ? ' hidden' : ''}>
       ${d.joined ? `<button type="button" class="fold" id="nFold" aria-label="모임 정보 접기">접기 ${IC.chev}</button>` : ''}
@@ -833,7 +846,7 @@
     else html += `<div class="notice fm"${d.guest && !d.readonly && !d.locked ? '' : ' style="text-align:center"'}>${d.kicked ? '방장이 내보낸 번개라 다시 들어갈 수 없어요.' : d.readonly ? '끝났거나 취소된 번개예요.' : late(d) ? '약속 시간이 2시간 지나서 새로 참여할 수 없어요.' : d.locked ? `<b class="lk-t">${IC.lock}비밀방이에요</b>초대받은 비밀번호를 넣으면 들어갈 수 있어요.<br>장소와 소개는 들어간 뒤에 보여요.${d.guest ? '<br>회원만 들어갈 수 있고, 가입은 무료예요.' : ''}` : d.guest ? '<ul class="pt"><li>가입은 무료이고, 가입하면 이 번개로 돌아와요.</li><li>방장 승인 없이 바로 참여해요.</li><li>로그인하지 않은 사람에게는 닉네임이 안 보여요.</li><li>알림을 켜면 약속 2시간 전에 알려 드려요.</li></ul>' : '참여하면 대화방에서 미리 이야기할 수 있어요.<br>알림을 켜면 약속 2시간 전에 알려 드려요.'}</div>`;
     if (!d.joined && (d.members || []).length) html = html.replace('<div class="notice fm"', () => `<div class="who-card"><div class="dw-t">함께하는 사람 <span class="mut">${n}명</span></div><div class="who-row">${d.members.map(x => `<div>${avatar(x.car, x.color, 40)}<span>${esc(x.nick)}</span>${x.host ? '<em>방장</em>' : ''}</div>`).join('')}</div></div><div class="notice fm"`);
     if (!d.joined && !d.kicked) html += '<button type="button" class="rep-link" id="bRep">이 번개 신고하기</button>';
-    $c.innerHTML = html; if (AL) AL.bind($c, room.id);
+    $c.innerHTML = html; if (AL) { AL.bind($c, room.id); if (AL.noapp) { AL.noapp = false; toast('이 휴대폰에서 빡세 앱을 찾지 못했어요. 여기서도 그대로 쓸 수 있어요.', 3600); } }
     const br = document.getElementById('bRep'); if (br) br.onclick = () => reportMeet();
     const bd = document.getElementById('bDepart');
     if (bd) bd.onclick = () => act('meet_status', { m: room.id, what: 'depart' }, bd);

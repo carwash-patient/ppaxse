@@ -127,8 +127,12 @@
     if (sub) { try { await P.db.rpc('push_off', { p_token: sub.endpoint }); } catch (e) {} await sub.unsubscribe(); }
   }
   const webOn = () => web && Notification.permission === 'granted' && get() === '1';
+  // 안드로이드 휴대폰의 인터넷 화면에서만: 이 회원이 빡세 앱에서 이미 알림을 받고 있는지 (둘 다 켜면 두 번 울림). 확인 못 하면 아니라고 봄
+  let appQ = null;
+  const inApp = () => native() || (window.PPX_APPLINK || {}).kind !== 'android' ? Promise.resolve(false)
+    : appQ = appQ || limit(P.db.rpc('push_in_app').then(x => x.error ? null : x.data === true, () => null), 3000, null).then(v => { if (v === null) appQ = null; return v === true; });
   window.PPXPush = {
-    native,
+    native, inApp,
     set onBack(f) { onBack = f; if (early) { early.then(f); early = null; } },   // 앱을 다녀오며 화면이 새로 열린 경우의 답
     set onLost(f) { onLost = f; },
     settings: room => ios ? iosOn('settings', room, 6e5) : callApp(room, 'settings'),

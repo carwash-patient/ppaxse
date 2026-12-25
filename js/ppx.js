@@ -280,7 +280,7 @@
       let busy = false;   // 서버에 보내는 동안은 닫지 않음
       const done = v => { if (busy) return; document.removeEventListener('keydown', onKey, true); wrap.remove(); try { prev && prev.focus && prev.focus(); } catch (e) {} resolve(v); };
       const check = () => { if (input) { const okNow = input.value.trim() === o.type; yes.disabled = !okNow; yes.style.opacity = okNow ? '1' : '.4'; } };
-      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); done(o.cancel === false); } else if (e.key === 'Enter' && !yes.disabled && e.target.tagName !== 'TEXTAREA' && !(o.edit && (e.isComposing || e.target === no))) { e.preventDefault(); yes.click(); } };
+      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); done(o.cancel === false ? true : null); } else if (e.key === 'Enter' && !yes.disabled && e.target.tagName !== 'TEXTAREA' && !(o.edit && (e.isComposing || e.target === no))) { e.preventDefault(); yes.click(); } };
       document.addEventListener('keydown', onKey, true);
       if (input) { input.oninput = check; check(); setTimeout(() => input.focus(), 0); } else setTimeout(() => yes.focus(), 0);
       if (no) no.onclick = () => done(false);
@@ -293,7 +293,7 @@
         if (bad) { edErr.textContent = bad; edErr.style.marginTop = '8px'; ed.focus(); return; }
         done(v);
       };
-      wrap.onclick = e => { if (e.target === wrap && no) done(false); };
+      wrap.onclick = e => { if (e.target === wrap && no) done(null); };   // 고르지 않고 닫으면 null (취소 단추는 false)
     });
   }
 
