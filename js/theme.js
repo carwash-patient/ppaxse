@@ -126,3 +126,8 @@ window.PPXTestOn = window.PPXTestOn || function () {   // 시험 표시 (2026-12
   if (!window.PPXAct && !document.querySelector('script[src*="js/act.js"]:not([src*="v=20261215t"])')) { window.__ppxActQ = []; window.PPXAct = { pending: 1, log: function (ev, t) { var q = window.__ppxActQ; if (q && q.length < 50) q.push([ev, t]); } }; }
   if (window.__ppxActLoad || document.querySelector('script[src*="js/act.js"]')) return; window.__ppxActLoad = 1;
   var s = document.createElement('script'); s.async = true; s.src = '/js/act.js?v=20261225s'; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
+
+/* 앱 안내 띠 (2026-12-25): 가이드 글에서만 여기서 js/applink.js 를 불러옴. 홈·지도·커뮤니티·용품·체험단혜택은 페이지가 직접 부름 */
+(function () { try {
+  if (!/^\/guide\/[^/]+\/(index\.html)?$/.test(location.pathname) || !/iPhone|iPod|Android/.test(navigator.userAgent || '') || window.PPX_APPLINK) return;
+  var s = document.createElement('script'); s.async = true; s.src = '/js/applink.js?v=20261225c'; document.head.appendChild(s); } catch (e) {} })();

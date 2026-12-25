@@ -136,7 +136,7 @@
   // ── 목록 ──
   let listData = null, listQ = '', listDay = '', listReg = '', pastAll = false;
   async function showList() {
-    topbar('list'); window.scrollTo(0, 0);
+    topbar('list'); window.scrollTo(0, 0); const auth = fromAuth;
     const head = `<h1 class="pg">세차번개</h1><p class="sub">같이 세차할 사람을 모으고, 세차장에서 만나요.</p>`;
     $c.innerHTML = head + '<div class="empty">불러오는 중…</div>';
     let list = [], mine = [];
@@ -152,7 +152,8 @@
       <button type="button" class="area-row" id="aRow" hidden></button>
       <div id="lBox"></div>
       ${list.length ? `<button class="fab" type="button" id="fab">${IC.plus}번개 열기</button>` : ''}`;
-    drawArea();
+    drawArea(); tour((mine || []).length);
+    if (window.PPX_APPLINK && PPX_APPLINK.pop && !auth && location.hash.length < 2) PPX_APPLINK.pop();
     if (!list.length) { listQ = listDay = listReg = ''; drawList(); return; }   // 번개가 하나도 없으면 날짜·지역·검색 칸 없이 안내만
     document.getElementById('fab').onclick = () => { location.hash = 'new'; };
     const qi = document.getElementById('lQ');
@@ -160,6 +161,19 @@
     const rs = document.getElementById('lReg');
     rs.onchange = () => { listReg = rs.value; drawList(); };
     drawReg(); drawCal(); drawList();
+  }
+  // 세차번개 첫 설명: 이 기기에서 '알겠어요'를 누를 때까지 보임. 번개에 참여해 본 회원에게는 안 보임 (2026-12-25)
+  function tour(used) {
+    const K = 'ppxTour:community'; try { if (used || localStorage.getItem(K) === '1') return; } catch (e) { return; }
+    const sub = $c.querySelector('.sub'); if (!sub) return;
+    const car = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M5 28 L10 16 Q11 14 14 14 L42 14 Q45 14 47 17 L53 25 L59 26 Q62 27 62 31 L62 38 L4 38 L4 30 Q4 28 5 28 Z" fill="${c}"/><path d="M13 24l3-6h11v6zM31 18h10l5 6H31z" fill="var(--tw)"/><circle cx="17" cy="38" r="6" fill="var(--tt)"/><circle cx="49" cy="38" r="6" fill="var(--tt)"/></g>`;
+    const c = document.createElement('section'); c.className = 'tour'; c.setAttribute('aria-label', '세차번개 설명');
+    c.innerHTML = `<b class="tt">세차번개가 뭐예요?</b><p>같이 세차할 사람을 찾는 곳이에요. 구경은 누구나, 참여는 회원만 할 수 있어요.</p><ol>
+      <li><svg viewBox="0 0 96 72" aria-hidden="true"><rect x="12" y="11" width="72" height="22" rx="6" fill="var(--tb)" stroke="var(--ta)" stroke-width="2.5"/><rect x="12" y="40" width="72" height="22" rx="6" fill="var(--tb)" opacity=".7"/>${car(17, 13.5, .3, 'var(--ta)')}${car(17, 42.5, .3, 'var(--ts)')}<path d="M42 19h32M42 26h20M42 48h28M42 55h17" stroke="var(--ts)" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg><strong>번개 고르기</strong>장소·시간 확인</li>
+      <li><svg viewBox="0 0 96 72" aria-hidden="true">${car(9, 19, .56, 'var(--ta)')}${car(50, 19, .56, 'var(--to)')}<path d="M12 49h72" stroke="var(--ts)" stroke-width="2.5" stroke-linecap="round" opacity=".5"/></svg><strong>참여하기</strong>누르면 바로 돼요</li>
+      <li><svg viewBox="0 0 96 72" aria-hidden="true"><path d="M18 12h36a7 7 0 0 1 7 7v9a7 7 0 0 1-7 7H25l-9 7v-8a7 7 0 0 1-5-6v-9a7 7 0 0 1 7-7z" fill="var(--tb)"/><path d="M42 38h36a7 7 0 0 1 7 7v7a7 7 0 0 1-5 6v8l-9-7H42a7 7 0 0 1-7-7v-7a7 7 0 0 1 7-7z" fill="var(--ta)"/><path d="M21 21h29M21 27h18" stroke="var(--ts)" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M45 48h30" stroke="var(--tb)" stroke-width="3" stroke-linecap="round"/></svg><strong>대화하기</strong>만날 준비를 해요</li></ol><button class="ok" type="button" data-track="meet-tour-ok">알겠어요</button>`;
+    sub.hidden = true; sub.after(c);
+    c.querySelector('.ok').onclick = () => { try { localStorage.setItem(K, '1'); } catch (e) {} c.remove(); sub.hidden = false; };
   }
   // 약속 장소의 지역 (예: '인천 남동구', '경기 부천시')
   const SIDO = { 서울특별시: '서울', 부산광역시: '부산', 대구광역시: '대구', 인천광역시: '인천', 대전광역시: '대전', 울산광역시: '울산', 세종특별자치시: '세종',
