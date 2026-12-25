@@ -1,0 +1,52 @@
+{
+ "slug": "water-repellent-types",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "water-repellent-types-01.jpg",
+   "kind": "cover",
+   "head": "발수코팅제 종류별 쓰는 법 — 스프레이·티슈·액상, 무엇이 다를까요"
+  },
+  {
+   "file": "water-repellent-types-02.jpg",
+   "kind": "section",
+   "head": "어떤 형태든 먼저 할 것 — 유리 준비"
+  },
+  {
+   "file": "water-repellent-types-03.jpg",
+   "kind": "section",
+   "head": "스프레이형 발수코팅제 쓰는 법"
+  },
+  {
+   "file": "water-repellent-types-04.jpg",
+   "kind": "section",
+   "head": "티슈형(유막제거티슈·발수 티슈) 쓰는 법"
+  },
+  {
+   "file": "water-repellent-types-05.jpg",
+   "kind": "section",
+   "head": "액상형 발수코팅제 쓰는 법"
+  },
+  {
+   "file": "water-repellent-types-06.jpg",
+   "kind": "section",
+   "head": "바른 뒤 자주 생기는 문제와 확인할 것"
+  },
+  {
+   "file": "water-repellent-types-07.jpg",
+   "kind": "section",
+   "head": "어떤 형태가 좋을까요 — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "water-repellent-types-08.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "water-repellent-types-09.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
