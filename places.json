@@ -836,7 +836,7 @@
 {"id":1182,"name":"아주네트웍스㈜","addr":"인천광역시 남동구 아암대로 1273(고잔동)","region":"인천 남동구","type":"etc","types":["etc"],"lat":37.3835169,"lng":126.7098158},
 {"id":1183,"name":"선수촌주유소","addr":"인천광역시 남동구 매소홀로 810(구월동)","region":"인천 남동구","type":"auto","types":["auto"],"lat":37.4385464,"lng":126.7124327,"tel":"032-466-7455"},
 {"id":1184,"name":"에이치디현대오일뱅크(주)직영 논현셀프주유소","addr":"인천광역시 남동구 소래로 233","region":"인천 남동구","type":"auto","types":["auto"],"lat":37.4113166,"lng":126.738349,"tel":"032-428-5151"},
-{"id":1185,"name":"킹콩샤워 남동직영점","addr":"인천광역시 남동구 서창남순환로 62번길 6-5","region":"인천 남동구","type":"self","types":["self"],"lat":37.429426,"lng":126.7513739,"tel":"032-463-2220","h24":true,"foam":true,"under":true,"indoor":true,"myitem":true},
+{"id":1185,"name":"킹콩샤워 남동직영점","addr":"인천광역시 남동구 서창남순환로 62번길 6-5","region":"인천 남동구","type":"self","types":["self"],"lat":37.429426,"lng":126.7513739,"tel":"032-463-2220","hours":"24시간","h24":true,"foam":true,"under":true,"indoor":true,"myitem":true},
 {"id":1186,"name":"아이원핸드워시","addr":"인천광역시 남동구 하촌로 4-5(만수동)","region":"인천 남동구","type":"detail","types":["detail"],"lat":37.4489907,"lng":126.7304065},
 {"id":1187,"name":"운연전기자동차충전소","addr":"인천광역시 남동구 서창방산로 181(운연동)","region":"인천 남동구","type":"auto","types":["auto"],"lat":37.428739,"lng":126.7623275},
 {"id":1188,"name":"보스히어로","addr":"인천광역시 남동구 만수서로 27(만수동)","region":"인천 남동구","type":"detail","types":["detail"],"lat":37.4612815,"lng":126.7292519},
@@ -11943,5 +11943,7 @@
 {"id":14477,"name":"광내는날","addr":"천안시 서북구 한들1로 134-32","region":"충남 천안시","type":"detail","types":["detail"],"lat":36.833607,"lng":127.120418,"tel":"01081117146","hours":"10:00~19:00"},
 {"id":14478,"name":"루미너스 글로시랩 24","addr":"충남 천안시 서북구 한들1로 120 3동","region":"충남 천안시","type":"self","types":["self"],"lat":36.832401,"lng":127.119256,"hours":"24시간","h24":true,"foam":true,"myitem":true},
 {"id":14479,"name":"더블유카워시","addr":"인천 남동구 구수골로 7 더블유카워시 셀프세차장","region":"인천 남동구","type":"self","types":["self"],"lat":37.432787,"lng":126.731657,"hours":"24시간","h24":true,"foam":true,"under":true,"myitem":true},
-{"id":14480,"name":"킹콩샤워 안산점","addr":"경기도 안산시 단원구 산단로 232 신안산비즈스타복합지식산업센터","region":"경기 안산시","type":"self","types":["self"],"lat":37.316163,"lng":126.790464,"tel":"0507-1337-8253","hours":"24시간","h24":true,"foam":true,"under":true,"indoor":true,"myitem":true}
+{"id":14480,"name":"킹콩샤워 안산점","addr":"경기도 안산시 단원구 산단로 232 신안산비즈스타복합지식산업센터","region":"경기 안산시","type":"self","types":["self"],"lat":37.316163,"lng":126.790464,"tel":"0507-1337-8253","hours":"24시간","h24":true,"foam":true,"under":true,"indoor":true,"myitem":true},
+{"id":14481,"name":"마이카셀프세차장","addr":"경기도 오산시 가장산업서로 11-7","region":"경기 오산시","type":"self","types":["self"],"lat":37.162458,"lng":127.034697,"tel":"031-374-4042","hours":"24시간","h24":true,"foam":true,"under":true,"myitem":true},
+{"id":14483,"name":"시고르디테일링","addr":"경기도 파주시 교하로1205번길 28","region":"경기 파주시","type":"detail","types":["detail"],"lat":37.745492,"lng":126.728611,"tel":"0507-1458-7977","hours":"10:00~20:00"}
 ]
