@@ -1491,6 +1491,43 @@ function openNaverNavi(id) {
 
 // 현위치: 버튼을 누르거나, 위치를 허용해 둔 사람이 지도를 열 때
 let myLocMarker = null;
+// 내 위치 표시: 파란 점 + '내 위치' 글자 (2026-12-25 이용자 의견: 예전 ◎는 오른쪽 아래 버튼과 같은 모양이라 눈에 안 띄었음). 하나만 유지, 아래 세차장 핀을 누르는 데 방해되지 않게
+function drawMe() {
+  if(!naverMap || !myPos) return;
+  if(myLocMarker) myLocMarker.setMap(null);
+  myLocMarker = new naver.maps.Marker({
+    position: new naver.maps.LatLng(myPos.lat, myPos.lng), map: naverMap, clickable: false, zIndex: 99,
+    icon: {
+      content: `<div class="me-dot" style="position:relative;width:0;height:0;pointer-events:none">
+        <span style="position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:rgba(37,99,235,.2)"></span>
+        <span style="position:absolute;left:-11px;top:-11px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:#2563EB;border:3.5px solid #fff;box-shadow:0 2px 7px rgba(15,23,42,.45)"></span>
+        <span style="position:absolute;left:0;top:16px;transform:translateX(-50%);padding:3px 9px;border-radius:999px;background:#2563EB;border:1.5px solid #fff;color:#fff;font-size:12px;font-weight:800;line-height:16px;white-space:nowrap;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;box-shadow:0 2px 6px rgba(15,23,42,.3)">내 위치</span>
+      </div>`,
+      anchor: new naver.maps.Point(0, 0)
+    }
+  });
+}
+// 위치를 이미 허용한 사람: 홈·검색에서 세차장을 눌러 왔거나 기본 지역으로 열었어도 내 위치를 같이 표시. 허용 창은 띄우지 않고, 보던 자리도 그대로
+async function showMe(fromLink) {
+  if(myPos || !naverMap || await geoPermission() !== 'granted') return;
+  const at = naverMap.getCenter();
+  navigator.geolocation.getCurrentPosition(pos => {
+    if(myPos) return;   // 그 사이 내 위치 버튼을 눌렀으면 그쪽 것을 씀
+    myPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    drawMe(); renderList();
+    if(fromLink) frameWithMe(at);
+  }, () => {}, { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 });
+}
+// 세차장 링크로 왔고 내 위치가 가까우면 둘 다 보이게 맞춤. 너무 멀거나(핀이 숫자로 묶이는 크기) 이미 지도를 움직였으면 그대로 둠
+function frameWithMe(at) {
+  const c = naverMap.getCenter(), a = document.getElementById('mapArea');
+  if(distKm({ lat: at.lat(), lng: at.lng() }, { lat: c.lat(), lng: c.lng() }) > .02 || naverMap.getZoom() !== 16) return;
+  const dx = Math.abs(myPos.lng - at.lng()) * 111320 * Math.cos(at.lat() * Math.PI / 180), dy = Math.abs(myPos.lat - at.lat()) * 110950;
+  const z = [16, 15].find(n => { const m = 156543 * Math.cos(at.lat() * Math.PI / 180) / 2 ** n; return dx / m < a.clientWidth - 110 && dy / m < a.clientHeight - 260; });
+  if(!z) return;
+  naverMap.setZoom(z);
+  naverMap.setCenter(new naver.maps.LatLng((myPos.lat + at.lat()) / 2, (myPos.lng + at.lng()) / 2));
+}
 function locateMe(quiet) {
   return new Promise(resolve => {
   if(!navigator.geolocation) { if(!quiet) toast('이 브라우저는 위치 기능을 지원하지 않아요', true); return resolve(false); }
@@ -1504,18 +1541,7 @@ function locateMe(quiet) {
         naverMap.setZoom(15);
         if(quiet) { naverMap.setCenter(ll); refreshArea(); }   // 처음 열 때는 바로 이동 + 목록 갱신
         else naverMap.panTo(ll);                               // 버튼은 부드럽게 (이동이 끝나면 목록 갱신)
-        // 현위치 마커 (누를 때마다 쌓이지 않게 하나만 유지)
-        if(myLocMarker) myLocMarker.setMap(null);
-        myLocMarker = new naver.maps.Marker({
-          position: ll,
-          map: naverMap,
-          icon: {
-            // 내 위치: 오른쪽 아래 '내 위치' 버튼과 같은 모양(◎), 파란색 (운영자 요청 2026-11-27)
-            content: `<div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 6px rgba(37,99,235,.18),0 2px 6px rgba(38,43,51,.3);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></svg></div>`,
-            anchor: new naver.maps.Point(17, 17)
-          },
-          zIndex: 99
-        });
+        drawMe();
       } else {
         renderList();
       }
@@ -2159,7 +2185,17 @@ function showStartHint() {
 }
 document.getElementById('shClose').onclick = () => { hideStartHint(); try { localStorage.setItem(HINT_KEY, '1'); } catch(e) {} };
 document.getElementById('shLocate').onclick = () => locateMe(false);
-document.getElementById('shHome').onclick = () => { hideStartHint(); openRegionPanel(true); };
+document.getElementById('shHome').onclick = () => { hideStartHint(); if(!homeRegion) openRegionPanel(true); };
+// 기본 지역을 정한 사람에게는 지도를 처음 열 때 한 번만 (2026-12-25). 이미 허용·거부했거나 안내를 닫은 적 있으면 안 띄움
+async function regionHint() {
+  try { if(localStorage.getItem(HINT_KEY) === '1' || localStorage.getItem('ppxStartHintRegion') === '1') return false; } catch(e) { return false; }
+  if(await geoPermission() !== 'prompt') return false;
+  try { localStorage.setItem('ppxStartHintRegion', '1'); } catch(e) {}
+  document.getElementById('shHome').textContent = '기본 지역으로 보기';
+  document.querySelector('#startHint .sh-sub').innerHTML = '위치를 허용하면 지도에 내 위치가 파란 점으로 보여요.<br>위치는 화면에서만 쓰고 저장하지 않아요.';
+  showStartHint();
+  return true;
+}
 
 async function geoPermission() {
   try {
@@ -2231,7 +2267,8 @@ let addLinkDone = false;
 function addFromLink() { if(addLinkDone) return; addLinkDone = true; if(/[?&]add=1/.test(location.search)) setTimeout(startAddPlace, 300); }
 async function decideStart() {
   // 2026-12-22: 저장해 둔 목록으로 바로 열면 지도가 자리를 옮긴 신호(idle)가 안 와서 옛 자리(서울)의 핀만 남고 고른 지역이 비어 보였음 → 자리를 정한 뒤 한 번 더 그림
-  try { return await decideStart0(); } finally { viewReady = true; refreshArea(); setTimeout(refreshArea, 700); addFromLink(); filterFromLink(); }   // 이후 지도가 멈출 때마다(idle) 저장
+  let how = '';
+  try { return how = await decideStart0(); } finally { viewReady = true; refreshArea(); setTimeout(refreshArea, 700); addFromLink(); filterFromLink(); showMe(how === 'link' && /[?&]p=/.test(location.search)); }   // 이후 지도가 멈출 때마다(idle) 저장
 }
 // 가이드 글의 '셀프세차장 지도에서 찾기' 같은 버튼으로 왔으면(map.html?f=self) 그 종류 필터를 켠 채로 시작, 한 번만 (2026-12-14 시험)
 // 버튼을 직접 누른 게 아니라 이용 행동 기록의 '필터'로는 세지 않고 view 'map:link-filter 종류'로 따로 셈
@@ -2257,7 +2294,7 @@ async function decideStart0() {
     const ok = sgg ? (regionIndex[sido] || {})[sgg] : regionIndex[sido];
     if(ok) {
       selectRegion(homeRegion);
-      toast(`기본 지역 ‘${homeRegion}’을 보여드려요 · 지금 위치는 오른쪽 아래 ◎ 버튼`, false, 4000);
+      if(!await regionHint()) toast(`기본 지역 ‘${homeRegion}’을 보여드려요 · 지금 위치는 오른쪽 아래 ◎ 버튼`, false, 4000);
       return 'home';
     }
   }
