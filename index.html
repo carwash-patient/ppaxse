@@ -523,6 +523,7 @@ html[data-theme=dark] body .evcap .prize{background:none;border:0}
 <script src="js/prize.js?v=20261215e"></script>
 <script src="js/feedback.js?v=20261225s" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script src="js/install.js?v=20261216a" defer></script>
+<script src="js/geo.js?v=20261226a"></script>
 <script src="js/ww-regions.js?v=20261120a"></script>
 <script src="js/ww-core.js?v=20261225s"></script>
 <script>
@@ -827,13 +828,33 @@ const homeNear = (() => {
     WW.saveRegion(S.pos.rg[0], true);   // 지도 화면의 날씨 띠가 쓰는 값 (지역 이름만)
     near(); wxDefault(); hero();
   }
-  homeNear.locate = quiet => navigator.geolocation && navigator.geolocation.getCurrentPosition(
-    p => applyPos(p.coords.latitude, p.coords.longitude),
-    () => { if (quiet) near(); else alert('위치를 알 수 없어요. 위치 권한을 켜거나 지역을 골라 주세요.'); },
-    { timeout: 10000, maximumAge: 600000 });
+  // 내 위치 찾기: 누르면 버튼에 '찾는 중', 여러 번 눌러도 한 번만 (2026-12-26). 찾는 사이 지역을 고르면 그 지역을 그대로 둠
+  let gJob = 0, gBusy = false;
+  const finding = on => {
+    gBusy = on;
+    [['nearGps', '내 위치로 보기'], ['nearLoc', '내 위치로 보기'], ['wxGps', '내 위치']].forEach(([id, t]) => {
+      const b = document.getElementById(id); if (b) { b.textContent = on ? '찾는 중…' : t; b.setAttribute('aria-busy', on); }
+    });
+  };
+  homeNear.locate = async quiet => {
+    if (quiet) {   // 이미 허용한 사람이 홈을 열 때: 6초 안에 안 잡히면 등록한 지역부터 보여 주고, 찾으면 바꿈
+      const show = () => { near(); if (gBusy) finding(true); }, t = setTimeout(show, 6000);
+      try { const p = await ppxFindPos([6000, 10000]); clearTimeout(t); applyPos(p.coords.latitude, p.coords.longitude); }
+      catch (e) { clearTimeout(t); if (!S.pos) show(); }
+      return;
+    }
+    if (gBusy) return;
+    const job = ++gJob; finding(true);
+    try {
+      const p = await ppxFindPos([6000, 12000]);
+      if (job === gJob) applyPos(p.coords.latitude, p.coords.longitude);
+    } catch (e) { if (job === gJob) { finding(false); alert(ppxPosErr(e) + '. 지역을 직접 골라도 돼요.'); } }
+    if (job === gJob) finding(false);
+  };
   // 날씨 칸에서 지역 바꾸기: 날씨만 바뀜. 단, 등록 지역이 아직 없으면 고른 지역을 기본 지역으로 등록 (대표 결정)
   const pick = () => {
     const r = WW.find(sgg.value); if (!r) return;
+    if (gBusy) { gJob++; finding(false); }
     if (!S.reg) { S.reg = r; try { PPX.setHome && PPX.setHome(r[0]); } catch (e) {} if (!S.pos) near(); hero(); }
     wx(r, S.pos && r[0] === S.pos.rg[0] && differ() ? '지금 위치' : '');
   };

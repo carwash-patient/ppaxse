@@ -394,13 +394,20 @@
       const here = (pos, label) => new N.Marker({ position: pos, map, zIndex: 300,
         icon: { content: `<div class="mk-here"><span>${esc(label || '여기!')}</span></div>`, anchor: new N.Point(28, 44) } });
       let meMk = null;
-      bg.querySelector('.mp-me').onclick = () => {
+      const meBtn = bg.querySelector('.mp-me');
+      meBtn.onclick = async () => {
         if (!navigator.geolocation) return toast('이 기기에서는 내 위치를 쓸 수 없어요.');
-        navigator.geolocation.getCurrentPosition(p => {
+        if (meBtn.classList.contains('finding')) return;   // 찾는 중에 또 눌러도 한 번만
+        const picked = !card.hidden;
+        meBtn.classList.add('finding'); toast('내 위치를 찾고 있어요…');
+        try {
+          const p = await ppxFindPos([6000, 12000]);
+          if (!bg.isConnected) return;   // 그 사이 창을 닫음
           const ll = new N.LatLng(p.coords.latitude, p.coords.longitude);
           if (meMk) meMk.setPosition(ll); else meMk = new N.Marker({ position: ll, map, zIndex: 200, icon: { content: '<div class="mk-me"></div>', anchor: new N.Point(9, 9) } });
-          map.setCenter(ll); map.setZoom(15);
-        }, () => toast('내 위치를 받지 못했어요. 위치 권한을 확인해 주세요.'), { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+          if (picked || card.hidden) { map.setCenter(ll); map.setZoom(15); }   // 찾는 사이 장소를 골랐으면 그 자리 그대로
+        } catch (e) { if (bg.isConnected) toast(ppxPosErr(e) + '.', 4000); }
+        meBtn.classList.remove('finding');
       };
       if (view) {
         card.hidden = false;
