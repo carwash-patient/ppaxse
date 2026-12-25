@@ -154,7 +154,7 @@ body:has(#addPanel.open) .fb-btn{display:none}
 .rf-check{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:13px;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.25);font-size:13px;font-weight:700;cursor:pointer}
 .rf-check input{width:20px;height:20px;accent-color:#ef4444}
 .rf-cur{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
-.ppx-toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);z-index:900;background:#262B33;color:#F2F1EC;padding:12px 20px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 40px);text-align:center;line-height:1.5}
+.ppx-toast{width:max-content;word-break:keep-all;position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);z-index:900;background:#262B33;color:#F2F1EC;padding:12px 20px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 40px);text-align:center;line-height:1.5}
 .ppx-toast.show{opacity:1;transform:translateX(-50%)}
 .ppx-toast.warn{background:#C82828}
 .er-ov{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -219,7 +219,20 @@ body:has(#addPanel.open) .fb-btn{display:none}
 .type-empty[hidden],.picking .type-empty{display:none}
 .type-hint .th-soon{flex-shrink:0;font-size:10.5px;font-weight:900;letter-spacing:.3px;padding:2px 8px;border-radius:6px;border:1px dashed rgba(229,154,79,.275);color:#9A4F12;background:rgba(229,154,79,.04)}
 .type-hint .th-list{color:rgba(38,43,51,.5);font-weight:600;overflow:hidden;text-overflow:ellipsis}
-#mapArea.has-hint .add-btn,#mapArea.has-hint .research-btn,#mapArea.has-hint .start-hint,#mapArea.has-hint .pick-search,#mapArea.has-hint .pick-banner{top:48px}
+#mapArea.has-hint .add-btn,#mapArea.has-hint .research-btn,#mapArea.has-hint .start-hint,#mapArea.has-hint .pick-search{top:48px}
+/* 제보 위치 고르는 동안: 겹치는 안내·피드백 버튼은 잠시 숨김 (2026-12-26) */
+.picking .start-hint,body.picking .fb-btn{display:none}
+/* 주소를 고른 뒤 '근처 세차장' 목록: 가운데 주황 핀을 가리지 않는 높이까지만, '없어요' 버튼은 늘 보이게 */
+.ps-results.near{max-height:max(150px,calc(50vh - 216px))}
+.ps-results.near .ps-item{padding:8px 14px}
+.ps-results.near .ps-item small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-results.near [data-close]{position:sticky;bottom:0;min-height:44px;background:#fff;color:#11675D;font-weight:800;border-top:1px solid rgba(38,43,51,.12)}
+html[data-theme=dark] .ps-results.near [data-close]{background:#1D2825;color:#6FDCCD;border-top:1px solid rgba(255,255,255,.14)}
+/* 내 위치 찾는 중 표시 */
+.finding .ic{animation:locSpin 1s linear infinite}
+.sh-btns .p[aria-busy=true]{opacity:.75}
+@keyframes locSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.finding .ic{animation:none;opacity:.45}}
 
 /* 네이버 지도 API 키 미설정 fallback */
 #mapFallback{display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(160deg,#FFFFFF,#F2F1EC)}
@@ -1511,13 +1524,45 @@ function drawMe() {
 async function showMe(fromLink) {
   if(myPos || !naverMap || await geoPermission() !== 'granted') return;
   const at = naverMap.getCenter();
-  navigator.geolocation.getCurrentPosition(pos => {
+  findPos([8000, 10000]).then(pos => {
     if(myPos) return;   // 그 사이 내 위치 버튼을 눌렀으면 그쪽 것을 씀
     myPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
     drawMe(); renderList();
     if(fromLink) frameWithMe(at);
-  }, () => {}, { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 });
+  }, () => {});
 }
+// 위치 찾기: 한 번에 안 잡히면 스스로 한 번 더 (2026-12-26). 안드로이드 앱은 위치가 잠깐만 끊겨도 그 요청이 답 없이 멈춰서, 새로 요청해야 다시 찾음. 두 번째는 GPS까지 씀
+// waits: 시도마다 기다리는 시간(ms). 권한을 거부했으면 바로 끝냄
+async function findPos(waits) {
+  const granted = await geoPermission() === 'granted';
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const go = i => {
+      let over = false, dog = 0;
+      const fail = err => {
+        if(done || over) return;
+        over = true; clearTimeout(dog);
+        if((err && err.code === 1) || i + 1 >= waits.length) { done = true; return reject(err); }
+        setTimeout(() => { if(!done) go(i + 1); }, 200);
+      };
+      // 아이폰 앱은 기다리는 시간을 따로 정해 두어서 여기서도 잼. 허용 창에 답하는 중일 수 있으면 재지 않음
+      if(granted) dog = setTimeout(() => fail({ code: 3 }), waits[i] + 500);
+      navigator.geolocation.getCurrentPosition(pos => { if(done) return; done = true; clearTimeout(dog); resolve(pos); }, fail,
+        { enableHighAccuracy: i > 0, timeout: waits[i], maximumAge: 5 * 60 * 1000 });
+    };
+    go(0);
+  });
+}
+// 내 위치 찾는 중: 버튼에 표시하고, 여러 번 눌러도 한 번만 찾음
+let locJob = 0, locBusy = false;
+function setFinding(on) {
+  locBusy = on;
+  const b = document.getElementById('locateBtn'), h = document.getElementById('shLocate');
+  b.classList.toggle('finding', on); b.setAttribute('aria-busy', on);
+  h.setAttribute('aria-busy', on); h.textContent = on ? '내 위치 찾는 중…' : '내 위치로 보기';
+}
+// 찾는 사이 다른 곳을 보기로 했으면(지역 선택·안내 닫기) 나중에 지도를 옮기지 않음
+function dropLocate() { locJob++; if(locBusy) setFinding(false); }
 // 세차장 링크로 왔고 내 위치가 가까우면 둘 다 보이게 맞춤. 너무 멀거나(핀이 숫자로 묶이는 크기) 이미 지도를 움직였으면 그대로 둠
 function frameWithMe(at) {
   const c = naverMap.getCenter(), a = document.getElementById('mapArea');
@@ -1528,34 +1573,38 @@ function frameWithMe(at) {
   naverMap.setZoom(z);
   naverMap.setCenter(new naver.maps.LatLng((myPos.lat + at.lat()) / 2, (myPos.lng + at.lng()) / 2));
 }
-function locateMe(quiet) {
-  return new Promise(resolve => {
-  if(!navigator.geolocation) { if(!quiet) toast('이 브라우저는 위치 기능을 지원하지 않아요', true); return resolve(false); }
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      myPos = {lat: pos.coords.latitude, lng: pos.coords.longitude};
-      clearRegionLabel();
-      hideStartHint();
-      if(naverMap) {
-        const ll = new naver.maps.LatLng(myPos.lat, myPos.lng);
-        naverMap.setZoom(15);
-        if(quiet) { naverMap.setCenter(ll); refreshArea(); }   // 처음 열 때는 바로 이동 + 목록 갱신
-        else naverMap.panTo(ll);                               // 버튼은 부드럽게 (이동이 끝나면 목록 갱신)
-        drawMe();
-      } else {
-        renderList();
-      }
-      resolve(true);
-    },
-    err => {
-      if(!quiet) toast(err && err.code === 1
-        ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 이 사이트의 위치를 허용해 주세요'
-        : '위치를 가져오지 못했어요. 잠시 후 다시 시도해 주세요', true);
-      resolve(false);
-    },
-    { enableHighAccuracy: false, timeout: quiet ? 6000 : 12000, maximumAge: 5 * 60 * 1000 }
-  );
-  });
+async function locateMe(quiet) {
+  if(!navigator.geolocation) { if(!quiet) toast('이 브라우저는 위치 기능을 지원하지 않아요', true); return false; }
+  if(!quiet) {
+    if(locBusy) return false;
+    setFinding(true);
+    if(!document.getElementById('startHint').classList.contains('show')) toast('내 위치를 찾고 있어요…');
+  }
+  const job = quiet ? locJob : ++locJob;
+  try {
+    const pos = await findPos(quiet ? [6000] : [6000, 12000]);
+    myPos = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    if(job !== locJob || document.body.classList.contains('picking')) { drawMe(); renderList(); return true; }
+    clearRegionLabel();
+    hideStartHint();
+    if(naverMap) {
+      const ll = new naver.maps.LatLng(myPos.lat, myPos.lng);
+      naverMap.setZoom(15);
+      if(quiet) { naverMap.setCenter(ll); refreshArea(); }   // 처음 열 때는 바로 이동 + 목록 갱신
+      else naverMap.panTo(ll);                               // 버튼은 부드럽게 (이동이 끝나면 목록 갱신)
+      drawMe();
+    } else {
+      renderList();
+    }
+    return true;
+  } catch(err) {
+    if(!quiet && job === locJob) toast(err && err.code === 1
+      ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 이 사이트의 위치를 허용해 주세요'
+      : '지금은 위치가 안 잡혀요. 휴대폰 위치(GPS)가 켜져 있는지 확인해 주세요', true, 4500);
+    return false;
+  } finally {
+    if(!quiet && job === locJob) setFinding(false);
+  }
 }
 document.getElementById('locateBtn').onclick = () => locateMe(false);
 
@@ -1650,6 +1699,7 @@ function regionBounds(list) {
 }
 
 function selectRegion(key) {
+  dropLocate();
   const [sido, ...rest] = key.split(' ');
   const sgg = rest.join(' ');
   const list = sgg ? (regionIndex[sido]||{})[sgg] : Object.values(regionIndex[sido]||{}).flat();
@@ -1733,7 +1783,7 @@ async function startAddPlace() {
 function stopPicking() { document.body.classList.remove('picking'); closePickResults(); }
 
 // ── 제보 위치 찾기: 주소(네이버 지오코딩) + 이미 빡세에 있는 세차장 이름 ──
-function closePickResults() { const b = document.getElementById('pickResults'); b.classList.remove('open'); b.innerHTML = ''; }
+function closePickResults() { const b = document.getElementById('pickResults'); b.classList.remove('open', 'near'); b.innerHTML = ''; }
 function geocodeAddr(q) {
   return new Promise((resolve, reject) => {
     const S = window.naver && naver.maps && naver.maps.Service;
@@ -1750,7 +1800,7 @@ async function pickSearch() {
   const q = document.getElementById('pickQ').value.trim();
   if(q.length < 2) return toast('두 글자 이상 입력해 주세요', true);
   const box = document.getElementById('pickResults');
-  box.innerHTML = '<div class="ps-msg">찾는 중…</div>'; box.classList.add('open');
+  box.innerHTML = '<div class="ps-msg">찾는 중…</div>'; box.classList.remove('near'); box.classList.add('open'); box.scrollTop = 0;
   const key = q.replace(/\s/g, '');
   const own = places.filter(p => p.name && p.name.replace(/\s/g, '').includes(key)).slice(0, 5);
   let addrs = [], geoFail = false;
@@ -1780,6 +1830,7 @@ function pickAddress(a) {
   const near = places.map(p => ({p, d: distKm(a, p)})).filter(x => x.d < 0.3).sort((x, y) => x.d - y.d).slice(0, 3);
   const box = document.getElementById('pickResults');
   if(near.length) {
+    box.classList.add('near'); box.scrollTop = 0;
     box.innerHTML = '<div class="ps-sec">근처에 이미 있는 세차장 · 같은 곳이면 눌러주세요</div>' + near.map(x =>
       `<button class="ps-item" type="button" data-p="${x.p.id}">💧 ${esc(x.p.name)}<small>${fmtDist(x.d)} · ${esc(x.p.addr || '')}</small></button>`).join('')
       + '<button class="ps-item" type="button" data-close="1">없어요, 새 세차장이에요 →</button>';
@@ -2183,9 +2234,9 @@ function showStartHint() {
   try { closed = localStorage.getItem(HINT_KEY) === '1'; } catch(e) {}
   if(!closed) document.getElementById('startHint').classList.add('show');
 }
-document.getElementById('shClose').onclick = () => { hideStartHint(); try { localStorage.setItem(HINT_KEY, '1'); } catch(e) {} };
+document.getElementById('shClose').onclick = () => { dropLocate(); hideStartHint(); try { localStorage.setItem(HINT_KEY, '1'); } catch(e) {} };
 document.getElementById('shLocate').onclick = () => locateMe(false);
-document.getElementById('shHome').onclick = () => { hideStartHint(); if(!homeRegion) openRegionPanel(true); };
+document.getElementById('shHome').onclick = () => { dropLocate(); hideStartHint(); if(!homeRegion) openRegionPanel(true); };
 // 기본 지역을 정한 사람에게는 지도를 처음 열 때 한 번만 (2026-12-25). 이미 허용·거부했거나 안내를 닫은 적 있으면 안 띄움
 async function regionHint() {
   try { if(localStorage.getItem(HINT_KEY) === '1' || localStorage.getItem('ppxStartHintRegion') === '1') return false; } catch(e) { return false; }
