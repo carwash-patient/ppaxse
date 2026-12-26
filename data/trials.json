@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-25 09:39",
- "built": "2026-12-25 09:40",
+ "updated": "2026-12-26 09:39",
+ "built": "2026-12-26 09:40",
  "items": [
   {
    "id": "goldwash-paju-20261201-reels",
@@ -2186,6 +2186,27 @@
    "source": "디너의여왕 캠페인 페이지",
    "checked": "2026-12-25 09:39",
    "img": "data/trials-img/gooddetail-dongjak-20261224-clip"
+  },
+  {
+   "id": "theclass-20261217-holiday-package",
+   "brand": "더클래스",
+   "account": "theclasskorea",
+   "title": "더클래스 2026 홀리데이 패키지 증정 이벤트",
+   "category": "무료 증정 이벤트",
+   "type": "응모형",
+   "item": "2026 홀리데이 패키지(불렛 L-001 맥시멈, 출시 예정 페인트 클렌저·유막제거제 등)",
+   "end": "2026-12-21 23:59",
+   "announce": "2026-12-22",
+   "announce_how": "개별 DM",
+   "people": 30,
+   "channel": "인스타",
+   "how": "@theclasskorea 팔로우·게시물 좋아요 → '2027년 더클래스에게 바라는 점' 댓글",
+   "condition": "비공개·유령 계정, 이전 이벤트 미이행 이력이 있으면 참여 불가",
+   "apply": "https://www.instagram.com/p/DhC9_3nEvjV/",
+   "post": "https://www.instagram.com/p/DhC9_3nEvjV/",
+   "source": "인스타그램 @theclasskorea",
+   "checked": "2026-12-26 09:39",
+   "img": "data/trials-img/theclass-20261217-holiday-package"
   }
  ]
 }
