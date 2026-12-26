@@ -165,7 +165,7 @@ textarea:focus,.in:focus{border-color:var(--aqua)}
 .about .ab p{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:2px}
 .about .more{display:block;margin-top:6px;padding-top:12px;border-top:1px solid rgba(38,43,51,.048);text-align:center;font-size:13px;font-weight:700;color:var(--aqua);text-decoration:none}
 .done-acts .btn{margin-bottom:10px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);max-width:calc(100% - 32px);background:rgba(16,185,129,.96);color:#262B33;font-size:14px;font-weight:700;padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);width:max-content;word-break:keep-all;max-width:calc(100% - 32px);background:rgba(16,185,129,.96);color:#262B33;font-size:14px;font-weight:700;padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .toast.warn{background:rgba(239,68,68,.96)}
 .pick{position:fixed;inset:0;z-index:40;background:#000;display:none;flex-direction:column}
@@ -324,6 +324,7 @@ textarea:focus,.in:focus{border-color:var(--aqua)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="../js/config.js?v=20261225s"></script>
 <script src="../js/ppx.js?v=20261225s"></script>
+<script src="../js/geo.js?v=20261226b"></script>
 <script src="../js/feedback.js?v=20261225s" defer></script><script src="../js/backexit.js?v=20261208b" defer></script>
 <script src="../js/ev.js?v=20261215a"></script>
 <script src="../js/ret.js?v=20261215c"></script>
@@ -351,7 +352,7 @@ function toast(msg, warn) {
 }
 function show(v) {
   ['vHome','vPlace','vNew','vDone'].forEach(x => $(x).hidden = x !== v);
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); dropPos();
   flowShow(v);
 }
 // ── 주간 응모 상세의 '한마디 남길 세차장 찾기'로 온 경우만 단계 안내 (2026-12-14). 주소 꼬리표(ref·r·utm)는 쓰지 않고 이 탭에만 기억 ──
@@ -507,7 +508,7 @@ $('searchForm').onsubmit = async e => {
   const q = $('q').value.trim();
   if(q.length < 2) return toast('두 글자 이상 입력해 주세요', true);
   if(!PPX.ready) return toast('잠시 후 다시 시도해 주세요', true);
-  $('q').blur();
+  $('q').blur(); dropPos();
   $('results').innerHTML = '<div class="empty">찾는 중…</div>';
   lastQuery = q;
   try {
@@ -517,25 +518,35 @@ $('searchForm').onsubmit = async e => {
   } catch(err) { $('results').innerHTML = `<div class="empty">${esc(PPX.koError(err))}</div>`; }
 };
 
-function getPos() {
-  return new Promise((ok, no) => {
-    if(!navigator.geolocation) return no(new Error('위치 기능을 쓸 수 없는 브라우저예요'));
-    navigator.geolocation.getCurrentPosition(p => ok({lat: p.coords.latitude, lng: p.coords.longitude}),
-      e => no(new Error(e && e.code === 1 ? '위치 권한이 꺼져 있어요. 이름이나 동네로 찾아 주세요' : '위치를 가져오지 못했어요')),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
-  });
+// 내 위치: 안 잡히면 스스로 한 번 더(js/geo.js). 찾는 사이 검색하거나 화면을 옮기거나 지도에서 찍으면 그 결과는 버림 (2026-12-26)
+let posJob = 0;
+const NEAR_T = '📍 내 주변 세차장 보기', HERE_T = '📍 내 위치';
+function posBtn(id, on, text) { const b = $(id); b.disabled = on; b.textContent = text; }
+function dropPos() { posJob++; posBtn('nearBtn', false, NEAR_T); posBtn('nHere', false, HERE_T); }
+async function getPos(waits, gps, instead) {
+  try { const p = await ppxFindPos(waits, gps); return { lat: p.coords.latitude, lng: p.coords.longitude }; }
+  catch(e) {
+    const c = e && e.code;
+    throw new Error((c === 1 ? '위치 권한이 꺼져 있어요. ' : c === 0 ? '위치 기능을 쓸 수 없는 브라우저예요. ' : '지금은 위치가 안 잡혀요. ') + instead);
+  }
 }
 $('nearBtn').onclick = async () => {
-  const b = $('nearBtn'); b.disabled = true; b.textContent = '📍 위치 찾는 중…';
+  dropPos(); const job = posJob;
+  posBtn('nearBtn', true, '📍 위치 찾는 중…');
+  let pos;
+  try { pos = await getPos([6000, 12000], false, '이름이나 동네로 찾아 주세요'); }
+  catch(e) { if(job !== posJob) return; dropPos(); return toast(e.message, true); }
+  if(job !== posJob) return;
   try {
-    myPos = await getPos();
-    let list = await PPX.nearPlaces(myPos.lat, myPos.lng, 3);
+    let list = await PPX.nearPlaces(pos.lat, pos.lng, 3);
+    if(job !== posJob) return;
+    myPos = pos;
     list = list.map(p => ({...p, _d: distKm(myPos, p)})).filter(p => p._d <= 3).sort((a, b) => a._d - b._d).slice(0, 30);
     lastQuery = '';
     renderResults(list, { near: true });
     showMini(myPos, list, '내 주변 세차장');
-  } catch(err) { toast(err.message || PPX.koError(err), true); }
-  b.disabled = false; b.textContent = '📍 내 주변 세차장 보기';
+  } catch(err) { if(job !== posJob) return; toast(PPX.koError(err), true); }
+  dropPos();
 };
 
 // ── 세차장 화면 ──
@@ -880,7 +891,10 @@ function setNewPos(pos, how) {
   $('nLocText').innerHTML = `<b style="color:var(--ok)">✅ 위치를 정했어요</b> (${how})`;
 }
 $('nHere').onclick = async () => {
-  try { setNewPos(await getPos(), '내 위치'); } catch(e) { toast(e.message, true); }
+  dropPos(); const job = posJob;
+  posBtn('nHere', true, '📍 찾는 중…');
+  try { const pos = await getPos([8000, 12000], true, "'지도에서 찍기'로 정해 주세요"); if(job === posJob) { dropPos(); setNewPos(pos, '내 위치'); } }
+  catch(e) { if(job === posJob) { dropPos(); toast(e.message, true); } }
 };
 
 // 지도에서 찍기: 이때만 네이버 지도를 불러옴
@@ -904,7 +918,7 @@ $('nPick').onclick = async () => {
 };
 $('pickNo').onclick = () => $('pickBox').classList.remove('open');
 $('pickYes').onclick = () => {
-  const c = pickMap.getCenter(); setNewPos({ lat: c.lat(), lng: c.lng() }, '지도에서 찍음');
+  dropPos(); const c = pickMap.getCenter(); setNewPos({ lat: c.lat(), lng: c.lng() }, '지도에서 찍음');
   $('pickBox').classList.remove('open');
 };
 $('nSend').onclick = async () => {
