@@ -120,6 +120,9 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,sans-ser
 .tr .tt{font-size:14.5px;font-weight:900;line-height:1.4;margin-top:1px;word-break:keep-all}
 .tr .mt{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--foam);margin-top:6px}
 .tr .mt b{font-weight:900}
+.tr .bn.cut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tr .go{margin-top:7px;font-size:12.5px;font-weight:900;color:#11695E}
+html[data-theme=dark] .tr .go{color:#7FDCCF}
 .dd{flex:none;align-self:flex-start;font-size:12px;font-weight:900;padding:4px 8px;border-radius:999px;background:rgba(229,154,79,.18);color:#A85A16;border:1px solid rgba(229,154,79,.5);white-space:nowrap}
 .dd.hot{background:#E59A4F;color:#fff;border-color:#E59A4F}
 .dd.calm{background:rgba(16,185,129,.12);color:#2E7D4F;border-color:rgba(16,185,129,.4)}
@@ -610,18 +613,20 @@ function ddBadge(x) {
   const d = daysLeft(x);
   return `<span class="dd ${d <= 1 ? 'hot' : d <= 7 ? '' : 'calm'}">${d <= 0 ? '오늘 마감' : 'D-' + d}</span>`;
 }
+// 목록 카드 (2026-12-27 대표 확인): 받는 혜택을 보여 주고 주소는 시·구까지, 마감은 D-표시로. 전체 내용은 상세에서
 function tcard(x) {
   const m = [];
-  if(x.end) m.push(`<b>${md(x.end.slice(0, 10))} 마감</b>`);
-  if(x.people) m.push(`👥 <b>${x.group ? '총 ' : ''}${esc(x.people)}명</b>`);
-  if(x.type === '방문형' && x.region) m.push(`📍 ${esc(x.region)}`);
+  if(x.type === '방문형' && x.region) m.push(`<b>${esc(x.region.split(' ').slice(0, 2).join(' '))}</b>`);
+  else if(x.type === '배송형') m.push('<b>택배로 받아요</b>');
+  if(x.people) m.push(`${x.group ? '총 ' : ''}${esc(x.people)}명 모집`);
   if(x.group) m.push(x.group.map(y => `<span class="chx">${esc(y.channel || '기타')}</span>`).join(''));
   else if(x.channel) m.push(`<span class="chx">${esc(x.channel)}</span>`);
   const im = /^data\/trials-img\/[a-z0-9-]+$/.test(x.img || '') ? x.img : '';
   return `<a class="tr ${x.st === 'on' ? '' : 'end'}" href="#t=${encodeURIComponent(x.id)}"><div class="th">${im ? `<img src="${im}-s.jpg" alt="" loading="lazy">` : (ICON[x.category] || '🧪')}</div><div class="mn">
-    <div class="br">${esc(x.brand)}${isGift(x) ? ' · 증정 이벤트' : ''}</div>
+    ${x.title.startsWith(x.brand.replace(/\s*\(.*$/, '')) && !isGift(x) ? '' : `<div class="br">${esc(x.brand)}${isGift(x) ? ' · 증정 이벤트' : ''}</div>`}
     <div class="tt">${esc(x.title)}</div>
-    ${m.length ? `<div class="mt">${m.map(s => `<span>${s}</span>`).join('')}</div>` : ''}</div>${ddBadge(x)}</a>`;
+    ${x.item ? `<div class="bn cut">${esc(x.item)}</div>` : ''}
+    <div class="mt">${m.map(s => `<span>${s}</span>`).join('')}</div><div class="go">자세히 보기 ›</div></div>${ddBadge(x)}</a>`;
 }
 function bigTabs(on) {
   const n = tgroups(tlist().filter(x => x.st === 'on')).length;
@@ -798,14 +803,16 @@ function mapPop(x) {
 const dimg = x => /^[a-z0-9]+$/.test(x.id || '') ? 'data/trials-img/deal-' + x.id : '';
 const noImg = "this.closest('.th').remove()";
 const noBig = "document.querySelectorAll('.dimgx').forEach(e => e.remove())";
+// 목록에는 혜택을 한 줄로: 괄호·쉼표·빗금 뒤는 상세에서. 추가금 안내는 숨기지 않음
+const dshort = t => { const p = (String(t).match(/ \([^)]*추가[^)]*\)/) || [''])[0]; return String(t).split(/, | \(| \/ /)[0] + p; };
 function dcard(x) {
   const low = (x.courses || []).reduce((m, c) => m == null || c.sale < m ? c.sale : m, null);
   const im = dimg(x);
   return `<a class="tr" href="#d=${encodeURIComponent(x.id)}">${im ? `<div class="th"><img src="${im}-s.jpg" alt="" loading="lazy" onerror="${noImg}"></div>` : ''}<div class="mn">
     <div class="br">${esc(x.merchant)}${isGoods(x) ? '' : ' · ' + esc(x.category)}</div>
     <div class="tt">${esc(x.title)}</div>
-    <div class="bn">${esc(x.benefit)}${low != null && !isGoods(x) ? ` · ${won(low)}부터` : ''}</div>
-    <div class="mt"><span>${dWhere(x)}</span><span>기간 ${dPeriod(x)}</span></div></div>${dBadge(x)}</a>`;
+    <div class="bn">${esc(dshort(x.benefit))}${low != null && !isGoods(x) && !/\d\s*(만 )?원/.test(dshort(x.benefit)) ? ` · ${won(low)}부터` : ''}</div>
+    <div class="mt"><span>${dWhere(x)}</span></div><div class="go">자세히 보기 ›</div></div>${dBadge(x)}</a>`;
 }
 function dealAsk(empty) {
   const mail = `mailto:${DEAL_MAIL}?subject=${encodeURIComponent(DEAL_SUBJECT)}&body=${encodeURIComponent(DEAL_FORM + '\n')}`;
