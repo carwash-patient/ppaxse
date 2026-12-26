@@ -89,7 +89,7 @@ html[data-theme=dark] .adel{color:#DC7C74;background:transparent;border:1px dash
 html[data-theme=dark] .btn2{color:#D9DCE3;border:1px solid var(--line)}
 html[data-theme=dark] .host{background:rgba(89,64,38,0.12);border:1px solid rgba(98,82,65,0.45)}
 html[data-theme=dark] .dsel select{color:#D9DCE3;background:var(--card);border:1px solid var(--line)}
-html[data-theme=dark] .tr .bn{color:#DCA574}
+html[data-theme=dark] .tr .bn,html[data-theme=dark] .thead .bn{color:#DCA574}
 html[data-theme=dark] .rt{background:rgba(255,255,255,0.063);color:#D9DCE3}
 html[data-theme=dark] .crs{border-bottom:1px dashed var(--line)}
 html[data-theme=dark] .crs:last-child{border-bottom:none}

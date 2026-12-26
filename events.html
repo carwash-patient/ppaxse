@@ -152,6 +152,7 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,sans-ser
 .dsel{display:flex;gap:8px;margin-bottom:10px}
 .dsel select{flex:1;min-width:0;font:inherit;font-size:13px;font-weight:700;color:#262B33;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 .tr .bn{font-size:13px;font-weight:700;color:#A85A16;margin-top:4px;line-height:1.45;word-break:keep-all}
+.thead .bn{font-size:14px;font-weight:700;color:#A85A16;margin-top:6px}
 .rt{display:inline-block;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:6px;background:rgba(38,43,51,.07);color:#262B33;margin-right:4px}
 .crs{padding:9px 0;border-bottom:1px dashed var(--line)}
 .crs:last-child{border-bottom:none}
@@ -200,7 +201,7 @@ html,body{min-height:100vh;font-family:'Pretendard Variable',Pretendard,sans-ser
 .hero{background:#EAF2EE;border-color:#D3DCD6}.hero.sp{background:#EAF2EE;border-color:#D3DCD6}
 html[data-theme=dark] .pg-t{color:#EAF2EE}html[data-theme=dark] body .bigtabs{background:#1E3B36}html[data-theme=dark] .bigtabs a{color:#B8C8C4}html[data-theme=dark] .bigtabs a.on{background:#10201D;color:#D5F0EA}html[data-theme=dark] .bigtabs .cnt{color:#FF9A52}html[data-theme=dark] body .hero,html[data-theme=dark] body .hero.sp{background:#1E3B36;border-color:#3A4F48}html[data-theme=dark] .ev .th.pzth{background:#1D2825;border-color:#3A4F48}
 </style><link rel="stylesheet" href="css/teal-light.css?v=s4">
-<script src="js/theme.js?v=20261225s"></script><script src="js/applink.js?v=20261225c"></script><link rel="stylesheet" href="css/dark/events.css?v=20261212a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261223a">
+<script src="js/theme.js?v=20261225s"></script><script src="js/applink.js?v=20261225c"></script><link rel="stylesheet" href="css/dark/events.css?v=20261226a"><link rel="stylesheet" href="css/dark/common.css?v=20261210c"><link rel="stylesheet" href="css/bars.css?v=20261223a">
 </head>
 <body>
 <div class="bg"></div>
@@ -629,9 +630,11 @@ function bigTabs(on) {
   return `<h1 class="pg-t">체험단·혜택</h1><div class="bigtabs"><a href="#trials" class="${on === 'tr' ? 'on' : ''}">체험단${n ? `<span class="cnt">${n}</span>` : ''}</a><a href="#deals" class="${on === 'dl' ? 'on' : ''}">할인${dn ? `<span class="cnt">${dn}</span>` : ''}</a><a href="#events" class="${on === 'ev' ? 'on' : ''}">이벤트</a></div>`;
 }
 // 화면 보기·신청 링크 클릭 세기 (기기 임의 번호만, 개인정보 없음). 받는 쪽(DB)이 없거나 실패해도 화면에는 영향 없음
-function tclick(id, k) {
+// 처음 온 기기는 기기 번호가 조금 늦게 생겨서, 생길 때까지 1초 간격으로 5번까지 기다림 (2026-12-26: 첫 방문자의 목록 보기가 빠지던 것)
+function tclick(id, k, n = 0) {
   try {
     const P = window.PPX, v = localStorage.getItem('ppxVisitor');
+    if((!v || !P || !P.db) && n < 5) { setTimeout(() => tclick(id, k, n + 1), 1000); return; }
     if(P && P.db && v && location.hostname === 'ppaxse.com' && !navigator.webdriver && !(window.PPXTestOn && PPXTestOn())) P.db.rpc('ppx_trial_click', { v, t: id, k }).then(() => {}, () => {});
   } catch(_) {}
 }
@@ -709,16 +712,18 @@ function renderTrial(id) {
 
 // ===== 할인·혜택 (2026-12-04) — data/deals.json(운영자가 등록 도구로 만든 공개 승인 건만). 1단계는 글 카드만, 이미지 없음 =====
 // 보이는 기준(목록·상세 같음, 한국 날짜): 시작일 ≤ 오늘 ≤ 종료일(당일 포함), 상시는 재확인 기한까지
-let deals = [], dregion = '', dcat = '';
+let deals = [], dregion = '', dcat = '', dkind = 'all';
+// 2026-12-26 대표: 할인을 세차장 / 세차용품(브랜드 공식 할인)으로 나눔. 용품은 행사ID가 g로 시작(집계에서 바로 나눔), 끝나는 날이 꼭 있음
+const isGoods = x => x.category === '세차용품';
 const dealsHash = () => location.hash === '#deals' || location.hash.startsWith('#d=');
 const dealUrl = u => /^https?:\/\/[^\s"'<>\\]+$/.test(u || '') ? u : '';
 const dealTel = u => /^tel:0\d{8,10}$/.test(u || '') ? u : '';   // 전화 예약만 받는 업체 (2026-12-04)
 const telText = u => { const d = u.slice(4); return d.length === 11 ? d.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : d.startsWith('02') ? d.replace(/(02)(\d{3,4})(\d{4})/, '$1-$2-$3') : d.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3'); };
 const DEAL_MAIL = 'ppaxse@gmail.com', DEAL_SUBJECT = '[빡세 할인혜택 신청] ';
 const DEAL_FORM = `*업체명 :
-*업종 : (셀프세차 / 손세차 / 노터치 / 디테일링샵 / 자동세차 등)
+*업종 : (셀프세차 / 손세차 / 노터치 / 디테일링샵 / 자동세차 / 세차용품 등)
 *행사명 :
-*지역구분 : 매장 / 출장
+*지역구분 : 매장 / 출장 / 온라인(세차용품)
 *지역 : 예)인천 서구, 경기 부천시
 *상세주소 :
 *시작일 : YYYY-MM-DD
@@ -734,7 +739,7 @@ const DEAL_FORM = `*업체명 :
 function dealLive(x) {
   const t = today();
   if(!x || !x.id || !x.title || !x.merchant || x.status !== 'published' || !x.startsOn || x.startsOn > t) return false;
-  return x.ongoing ? !!x.reviewThrough && t <= x.reviewThrough : !!x.endsOn && t <= x.endsOn;
+  return x.ongoing ? !isGoods(x) && !!x.reviewThrough && t <= x.reviewThrough : !!x.endsOn && t <= x.endsOn;
 }
 const dlist = () => deals.filter(dealLive);
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
@@ -744,7 +749,7 @@ function dBadge(x) {
   return `<span class="dd ${d <= 1 ? 'hot' : d <= 7 ? '' : 'calm'}">${d <= 0 ? '오늘까지' : 'D-' + d}</span>`;
 }
 const dPeriod = x => `${md(x.startsOn)}(${wk(x.startsOn)}) ~ ${x.ongoing ? '상시' : md(x.endsOn) + '(' + wk(x.endsOn) + ')'}`;
-const dWhere = x => `<span class="rt">${x.mobile ? '출장' : '매장'}</span>${esc((x.regions || []).join(', '))}`;
+const dWhere = x => isGoods(x) ? `<span class="rt">브랜드</span>${esc(x.shop || '공식 계정 할인')}` : `<span class="rt">${x.mobile ? '출장' : '매장'}</span>${esc((x.regions || []).join(', '))}`;
 // 매장 위치 지도 팝업 (2026-12-11 대표 요청): 지도 페이지로 이동하지 않고 그 자리에서 네이버 지도를 띄움. 매장 주소(addr)가 있는 매장 행사만
 const dAddr = x => !x.mobile && typeof x.addr === 'string' && x.addr.length > 4 && x.addr.length <= 120 ? x.addr : '';
 let nmapP = null;
@@ -797,16 +802,16 @@ function dcard(x) {
   const low = (x.courses || []).reduce((m, c) => m == null || c.sale < m ? c.sale : m, null);
   const im = dimg(x);
   return `<a class="tr" href="#d=${encodeURIComponent(x.id)}">${im ? `<div class="th"><img src="${im}-s.jpg" alt="" loading="lazy" onerror="${noImg}"></div>` : ''}<div class="mn">
-    <div class="br">${esc(x.merchant)} · ${esc(x.category)}</div>
+    <div class="br">${esc(x.merchant)}${isGoods(x) ? '' : ' · ' + esc(x.category)}</div>
     <div class="tt">${esc(x.title)}</div>
-    <div class="bn">${esc(x.benefit)}${low != null ? ` · ${won(low)}부터` : ''}</div>
+    <div class="bn">${esc(x.benefit)}${low != null && !isGoods(x) ? ` · ${won(low)}부터` : ''}</div>
     <div class="mt"><span>${dWhere(x)}</span><span>기간 ${dPeriod(x)}</span></div></div>${dBadge(x)}</a>`;
 }
 function dealAsk(empty) {
   const mail = `mailto:${DEAL_MAIL}?subject=${encodeURIComponent(DEAL_SUBJECT)}&body=${encodeURIComponent(DEAL_FORM + '\n')}`;
   return `<div class="ask">
     <h3>${empty ? '🏷️ 업체 혜택을 모으고 있어요' : '🏷️ 우리 업체 혜택도 올리고 싶다면'}</h3>
-    세차장·출장세차·디테일링 업체의 할인·혜택을 무료로 소개해요. 아래 양식을 채워 <b>${DEAL_MAIL}</b>로 보내 주세요. 빡세가 확인한 뒤 올려요.
+    세차장·출장세차·디테일링 업체와 세차용품 브랜드의 할인·혜택을 무료로 소개해요. 아래 양식을 채워 <b>${DEAL_MAIL}</b>로 보내 주세요. 빡세가 확인한 뒤 올려요.
     <pre>${esc(DEAL_FORM)}</pre>
     <div class="row"><a class="btn" href="${esc(mail)}">✉️ 메일로 신청</a><button type="button" class="btn2" id="dcopy" style="background:none">📋 주소·양식 복사</button></div>
     <a class="btn2" href="ad-partnership/">광고·제휴 안내 보기</a></div>`;
@@ -820,29 +825,37 @@ function bindAsk() {
   const b = document.getElementById('dcopy');
   if(b) b.onclick = () => copyText(`받는 곳: ${DEAL_MAIL}\n제목: ${DEAL_SUBJECT}업체명\n\n${DEAL_FORM}\n`, b);
 }
-const DLAW = '<p class="law">혜택 내용은 각 업체가 알려 준 정보예요. <b>최종 가격·예약 가능 여부는 업체에 꼭 확인</b>해 주세요. 차종·오염도에 따라 추가금이 있을 수 있어요.<br>할인·혜택 등록은 무료이고, 지도·검색 순위나 세차장 정보와는 관계없어요. 정보가 다르면 \'의견 보내기\'로 알려 주세요.</p>';
+const DLAW = '<p class="law">혜택 내용은 각 업체가 알려 주었거나 공식 계정에 올린 정보예요. <b>최종 가격·예약·재고는 업체에 꼭 확인</b>해 주세요. 차종·오염도에 따라 추가금이 있을 수 있어요.<br>할인·혜택 등록은 무료이고, 지도·검색 순위나 세차장 정보와는 관계없어요. 정보가 다르면 \'의견 보내기\'로 알려 주세요.</p>';
+const dsort = (a, b) => (a.ongoing ? '9999' : a.endsOn) < (b.ongoing ? '9999' : b.endsOn) ? -1 : 1;
 function renderDeals() {
   document.getElementById('back').hidden = true;
   markSeen('ppxSeenDl', dlist().map(x => x.id));
   document.getElementById('ttl').innerHTML = '🎁 <em>이벤트</em>·체험단';
-  const all = dlist();
+  const live = dlist(), all = live.filter(x => !isGoods(x)), goods = live.filter(isGoods);
   const regions = [...new Set(all.flatMap(x => x.regionGroups || []))].filter(r => r !== '전국').sort((a, b) => a.localeCompare(b, 'ko'));
   const cats = [...new Set(all.map(x => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
   if(dregion && !regions.includes(dregion)) dregion = '';
   if(dcat && !cats.includes(dcat)) dcat = '';
   // 지역: 시·도 하나 고르면 그 시·도 매장 + 그 시·도 출장 + 전국 출장 모두
   const shown = all.filter(x => (!dregion || (x.regionGroups || []).includes(dregion) || (x.mobile && (x.regionGroups || []).includes('전국'))) && (!dcat || x.category === dcat))
-    .sort((a, b) => (a.ongoing ? '9999' : a.endsOn) < (b.ongoing ? '9999' : b.endsOn) ? -1 : 1);
+    .sort(dsort);
+  goods.sort(dsort);
+  const kchip = (k, l, n) => `<button type="button" class="${dkind === k ? 'on' : ''}" data-k="${k}" data-track="deals-kind-${k}">${l}${n ? ' ' + n : ''}</button>`;
+  const wash = shown.length ? shown.map(dcard).join('') : `<div class="empty">${all.length ? '고른 조건에 맞는 혜택이 아직 없어요' : '지금 진행 중인 세차장 할인이 없어요'}</div>`;
+  const gds = goods.length ? goods.map(dcard).join('') : '<div class="empty">지금 진행 중인 세차용품 할인이 없어요</div>';
+  const both = dkind === 'all' && all.length && goods.length;
   const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
   document.getElementById('content').innerHTML = `
     ${bigTabs('dl')}
-    <div class="sub">세차장·출장세차 업체가 직접 알려 준 할인과 혜택을 모았어요. 끝나는 날이 가까운 순이에요.</div>
-    ${all.length ? `<div class="dsel">
+    ${live.length ? `<div class="tabs">${kchip('all', '전체', live.length)}${kchip('wash', '세차장', all.length)}${kchip('goods', '세차용품', goods.length)}</div>` : ''}
+    <div class="sub">${dkind === 'goods' ? '세차용품 브랜드가 공식 계정에 올린 할인이에요. 끝나는 날이 가까운 순이에요.' : dkind === 'wash' ? '세차장·출장세차 업체가 직접 알려 준 할인과 혜택이에요. 끝나는 날이 가까운 순이에요.' : '세차장 할인과 세차용품 브랜드 할인을 모았어요. 끝나는 날이 가까운 순이에요.'}</div>
+    ${all.length && dkind === 'wash' ? `<div class="dsel">
       <select id="dreg" aria-label="지역">${opt('', '전체 지역', dregion)}${regions.map(r => opt(r, r, dregion)).join('')}</select>
       <select id="dcat" aria-label="업종">${opt('', '전체 업종', dcat)}${cats.map(c => opt(c, c, dcat)).join('')}</select></div>` : ''}
-    ${all.length ? (shown.length ? shown.map(dcard).join('') : '<div class="empty">고른 조건에 맞는 혜택이 아직 없어요</div>') : ''}
-    ${dealAsk(!all.length)}
+    ${!live.length ? '' : dkind === 'wash' ? wash : dkind === 'goods' ? gds : `${both ? '<div class="sec">세차장 할인</div>' : ''}${all.length ? wash : ''}${both ? '<div class="sec">세차용품 할인</div>' : ''}${goods.length ? gds : ''}`}
+    ${dealAsk(!live.length)}
     ${DLAW}`;
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { dkind = b.dataset.k; dregion = dcat = ''; renderDeals(); });
   const r = document.getElementById('dreg'), c = document.getElementById('dcat');
   if(r) r.onchange = () => { dregion = r.value; renderDeals(); };
   if(c) c.onchange = () => { dcat = c.value; renderDeals(); };
@@ -867,17 +880,17 @@ function renderDeal(id) {
   document.getElementById('content').innerHTML = `
     <div class="box thead">${im ? `<img class="tpic dimgx" src="${im}.jpg" alt="${esc(x.title)}" title="눌러서 크게 보기" onerror="${noBig}">` : ''}<div><div class="dim">${esc(x.merchant)} · ${esc(x.category)}</div>
       <div style="font-size:18px;font-weight:900;line-height:1.4;margin-top:4px">${esc(x.title)}</div>
-      <div class="bn" style="font-size:14px;font-weight:700;color:#A85A16;margin-top:6px">${esc(x.benefit)}</div>${im ? `<div class="dim dimgx" style="font-size:11px;margin-top:4px">사진 눌러서 크게 보기</div>` : ''}</div>
-      ${im ? `<div class="credit dimgx">📷 사진 출처: <b>${esc(x.merchant)}</b> ${src ? `공식 게시물 · <a href="${esc(src)}" target="_blank" rel="noopener noreferrer" data-c="post">원래 게시물</a>` : '· 업체 제공 홍보 사진'}<br>업체 동의를 받아 소개해요</div>` : ''}</div>
-    ${book ? `<a class="btn" href="${esc(book)}" target="_blank" rel="noopener noreferrer" data-c="apply">예약·문의하기 ↗</a>` : tel ? `<a class="btn" href="${esc(tel)}" data-c="apply">📞 전화로 예약·문의 ${telText(tel)}</a>` : ''}
+      <div class="bn">${esc(x.benefit)}</div>${im ? `<div class="dim dimgx" style="font-size:11px;margin-top:4px">사진 눌러서 크게 보기</div>` : ''}</div>
+      ${im ? `<div class="credit dimgx">📷 사진 출처: <b>${esc(x.merchant)}</b> ${src ? `공식 게시물 · <a href="${esc(src)}" target="_blank" rel="noopener noreferrer" data-c="post">원래 게시물</a>` : '· 업체 제공 홍보 사진'}<br>${isGoods(x) ? '빡세가 대가 없이 소개하는 할인 소식이에요. 업체가 요청하면 바로 내려요' : '업체 동의를 받아 소개해요'}</div>` : ''}</div>
+    ${book ? `<a class="btn" href="${esc(book)}" target="_blank" rel="noopener noreferrer" data-c="apply">${isGoods(x) ? (book === src ? '공식 게시물에서 할인 보기' : '할인 보러 가기') : '예약·문의하기'} ↗</a>` : tel ? `<a class="btn" href="${esc(tel)}" data-c="apply">📞 전화로 예약·문의 ${telText(tel)}</a>` : ''}
     <div class="info" style="margin-top:12px">
       ${row('기간', dPeriod(x) + ' ' + dBadge(x))}
-      ${row('지역', dWhere(x) + (dAddr(x) ? '<button class="mapbtn" type="button">🗺️ 지도</button>' : ''))}
-      ${crs ? row('코스·가격', crs) : ''}
-      ${row('이용 조건', esc(x.conditions))}
+      ${row(isGoods(x) ? '구매처' : '지역', (isGoods(x) ? esc(x.shop || '공식 게시물에서 확인') : dWhere(x)) + (dAddr(x) ? '<button class="mapbtn" type="button">🗺️ 지도</button>' : ''))}
+      ${crs ? row(isGoods(x) ? '상품·가격' : '코스·가격', crs) : ''}
+      ${row(isGoods(x) ? '참고' : '이용 조건', esc(x.conditions))}
     </div>
-    <div class="host">ℹ️ 이 혜택은 <b>${esc(x.merchant)}</b>에서 제공해요. 빡세는 업체가 알려 준 내용을 소개만 하고, <b>최종 가격과 예약은 업체에 확인</b>해 주세요.${(x.courses || []).some(c => !c.confirmedRegular) ? '<br>정상가는 빡세가 확인한 코스에만 표시해요.' : ''}</div>
-    ${src ? `<a class="btn2" href="${esc(src)}" target="_blank" rel="noopener noreferrer" data-c="post">업체 행사 원문 보기 ↗</a>` : ''}
+    <div class="host">ℹ️ 이 혜택은 <b>${esc(x.merchant)}</b>에서 제공해요. 빡세는 ${isGoods(x) ? '공식 계정에 올라온 내용을 소개만 하고, <b>최종 가격과 재고는 판매처에서 확인</b>' : '업체가 알려 준 내용을 소개만 하고, <b>최종 가격과 예약은 업체에 확인</b>'}해 주세요.${(x.courses || []).some(c => !c.confirmedRegular) ? '<br>정상가는 빡세가 확인한 코스에만 표시해요.' : ''}</div>
+    ${src && src !== book ? `<a class="btn2" href="${esc(src)}" target="_blank" rel="noopener noreferrer" data-c="post">업체 행사 원문 보기 ↗</a>` : ''}
     <a class="btn2" href="#deals">할인·혜택 목록으로</a>
     ${DLAW}
     ${delBtn('deal', [x.id], x.title, { title: x.title, merchant: x.merchant, endsOn: x.endsOn, item: x }, '할인·혜택', 'deals')}`;

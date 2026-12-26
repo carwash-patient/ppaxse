@@ -1144,6 +1144,8 @@ async function loadVisits() {
         <span>${esc(PAGE_NAMES[p.page] || p.page)}</span><span>${p.visitors}명 · ${p.views}회</span></div>`).join('') : '<div class="msg">아직 오늘 방문이 없어요</div>'}
       <div class="memo" style="margin:16px 0 6px;font-weight:900">🧭 이용 흐름 (최근 30일)</div>
       <div id="flowBox"><div class="msg">불러오는 중…</div></div>
+      <div class="memo" style="margin:16px 0 6px;font-weight:900">🎁 체험단·할인 단계별 사람 수</div>
+      <div id="benBox"><div class="msg">불러오는 중…</div></div>
       <div class="memo" style="margin:16px 0 6px;font-weight:900">🧴 위더스로 보낸 수 (12/7부터)</div>
       <div id="outBox"><div class="msg">불러오는 중…</div></div>
       <div class="memo" style="margin:16px 0 6px;font-weight:900">🙋 가입 방법별 회원</div>
@@ -1166,7 +1168,7 @@ async function loadVisits() {
       + ((c.by_source || []).length ? `<div class="memo" style="margin:12px 0 4px">가입할 때 답한 경로</div>` + c.by_source.map(s => `<div style="display:flex;justify-content:space-between;font-size:13px;margin:4px 0"><span>${esc(SRC[s.source] || s.source)}</span><span>${s.members}명</span></div>${(s.notes || []).length ? `<div style="font-size:12px;color:rgba(38,43,51,.55);margin:-2px 0 6px 8px">└ ${s.notes.map(esc).join(' · ')}</div>` : ''}`).join('') : '')
       + `<div style="font-size:11px;color:rgba(38,43,51,.5);margin-top:8px;line-height:1.6">· 채널마다 링크 끝에 꼬리표를 붙여 올리세요. 예) ppaxse.com/r<b>?ref=cafe</b>, ?ref=insta, ?ref=qr<br>· 꼬리표는 영어 소문자·숫자·-·_ 로 30자까지. 한 기기는 처음 들어온 꼬리표로만 세요.</div>`;
   } catch(e) { const box = document.getElementById('chanBox'); if(box) box.innerHTML = `<div class="msg">${esc(PPX.koError(e))}</div>`; }
-  loadSeoStats(); loadFlowStats(); loadOutStats(); loadSignupStats();
+  loadSeoStats(); loadFlowStats(); loadBenefitStats(30); loadOutStats(); loadSignupStats();
 }
 
 // 🙋 가입 방법별 회원 — supabase/migrate_2026-12-21_signup_stats.sql (이메일·카카오·애플, 처음 가입한 방법 기준)
@@ -1215,6 +1217,34 @@ async function loadFlowStats() {
       ${line('첫 방문 뒤 7일이 지난 기기', f.cohort)}
       ${line('그중 7일 안에 다시 온 기기', f.cohort_back7, pct(f.cohort_back7, f.cohort))}
       <div style="font-size:11px;color:rgba(38,43,51,.5);margin-top:6px;line-height:1.6">· 모두 기기(브라우저) 수예요. 같은 기기가 같은 날 여러 번 해도 1, 대신 '횟수'가 올라가요.<br>· 길찾기 = 네이버 길찾기 버튼을 누른 것. 실제로 갔는지는 알 수 없어요.<br>· 7일 재방문은 최근 30일 안에 처음 온 기기 중 7일이 다 지난 기기만 계산해요.</div>`;
+  } catch(e) { box.innerHTML = `<div class="msg">${esc(PPX.koError(e))}</div>`; }
+}
+
+// 🎁 체험단·할인 단계별 사람 수 — supabase/migrate_2026-12-26_benefit_stats.sql (목록 → 상세 → 신청·구매처, 세차/용품)
+async function loadBenefitStats(days) {
+  const box = document.getElementById('benBox'); if(!box) return;
+  try {
+    const get = u => fetch(u, { cache: 'no-cache' }).then(r => { if(!r.ok) throw new Error('목록 파일을 불러오지 못했어요'); return r.json(); });
+    const [tj, dj] = await Promise.all([get('data/trials.json'), get('data/deals.json')]);
+    const T = tj.items || [], ids = f => T.filter(f).map(x => x.id);
+    const day = n => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date(Date.now() - n * 864e5));
+    const { data: s, error } = await PPX.db.rpc('admin_benefit_stats', { d_from: day(days - 1), d_to: day(0), p_wash: ids(x => x.type === '방문형'), p_goods: ids(x => x.type !== '방문형') });
+    if(error) throw error;
+    const name = {}; T.forEach(x => { name[x.id] = x.title; }); (dj || []).forEach(x => { name['deal-' + x.id] = x.merchant + ' · ' + x.title; });
+    const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '-';
+    const td = 'style="text-align:right;padding:5px 3px"', th = 'style="text-align:right;padding:3px;font-weight:700;white-space:nowrap"';
+    const tbl = (t, g, go) => `<div style="border:1px solid rgba(38,43,51,.09);border-radius:12px;padding:10px 12px;margin:8px 0">
+      <div style="display:flex;justify-content:space-between;font-size:14px"><b>${t}</b><span>본 사람 <b>${g.seen}명</b></span></div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px"><tr style="color:rgba(38,43,51,.8);font-size:11.5px"><th></th><th ${th}>상세를 누른 사람</th><th ${th}>${go}</th></tr>
+      ${[['세차', g.open_wash, g.go_wash], ['용품', g.open_goods, g.go_goods], ['합계 (겹침 없이)', g.open, g.go]].map(([n, o, c], i) => `<tr${i === 2 ? ' style="border-top:1px solid rgba(38,43,51,.12);font-weight:900"' : ''}><td style="padding:5px 0">${n}</td><td ${td}>${o}명 · ${pct(o, g.seen)}</td><td ${td}>${c}명 · ${pct(c, g.seen)}</td></tr>`).join('')}</table></div>`;
+    const top = (s.items || []).slice(0, 12), btn = (n, l) => `<button type="button" data-ben="${n}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(38,43,51,.15);background:${days === n ? '#262B33' : 'none'};color:${days === n ? '#fff' : 'inherit'};font:inherit;font-size:13px;font-weight:700;cursor:pointer">${l}</button>`;
+    const dot = d => d.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/');
+    box.innerHTML = `<div style="display:flex;gap:6px;margin:4px 0 8px">${btn(7, '7일')}${btn(30, '30일')}${btn(365, '전체')}</div>
+      <div style="font-size:13px">${dot(s.from)}~${dot(s.to)} · 체험단·할인 화면을 본 사람 <b>${s.people}명</b></div>
+      ${tbl('체험단', s.trial, '신청·원문을 누른 사람')}${tbl('할인', s.deal, '업체로 간 사람')}
+      ${top.length ? `<div class="memo" style="margin:10px 0 4px">많이 본 순서</div><table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="color:rgba(38,43,51,.8);font-size:11px"><th style="text-align:left;padding:3px 0">이름</th><th ${th}>상세</th><th ${th}>이동</th></tr>${top.map(r => `<tr><td style="padding:5px 0">${r.area === 'deal' ? '할인' : '체험단'} · ${esc(name[r.item] || r.item)}</td><td ${td}>${r.open}</td><td ${td}>${r.go}</td></tr>`).join('')}</table>` : ''}
+      <div style="font-size:11px;color:rgba(38,43,51,.75);margin-top:6px;line-height:1.6">· 12/14부터 세요. 사람 수는 기기(브라우저) 수이고, 같은 기기는 기간 안에서 한 번만 세요.<br>· %는 그 화면(목록이나 상세)을 본 사람 중 비율이에요. 세차와 용품을 둘 다 누른 사람은 양쪽에 들어가요.<br>· 이동은 버튼을 누른 것까지예요. 실제 신청·구매 수가 아니에요. 대표님 휴대폰도 들어 있어요.</div>`;
+    box.querySelectorAll('[data-ben]').forEach(b => b.onclick = () => { box.style.opacity = .5; loadBenefitStats(+b.dataset.ben).finally(() => { box.style.opacity = ''; }); });
   } catch(e) { box.innerHTML = `<div class="msg">${esc(PPX.koError(e))}</div>`; }
 }
 
