@@ -1,0 +1,62 @@
+{
+ "slug": "glass-cleaner",
+ "width": 1080,
+ "height": 1080,
+ "cards": [
+  {
+   "file": "glass-cleaner-01.jpg",
+   "kind": "cover",
+   "head": "유리세정제 쓰는 법 — 줄무늬 없이 안팎 유리 닦기"
+  },
+  {
+   "file": "glass-cleaner-02.jpg",
+   "kind": "section",
+   "head": "유리세정제가 하는 일 — 얇은 때를 녹여 걷어 내기"
+  },
+  {
+   "file": "glass-cleaner-03.jpg",
+   "kind": "section",
+   "head": "유리세정제 고를 때 볼 것 — 용도와 성분 표시"
+  },
+  {
+   "file": "glass-cleaner-04.jpg",
+   "kind": "section",
+   "head": "유리세정제 사용법 — 타월 두 장으로 닦는 순서"
+  },
+  {
+   "file": "glass-cleaner-05.jpg",
+   "kind": "section",
+   "head": "유리 줄무늬가 남는 이유와 고치는 법"
+  },
+  {
+   "file": "glass-cleaner-06.jpg",
+   "kind": "section",
+   "head": "바깥 유리 — 놓치기 쉬운 곳"
+  },
+  {
+   "file": "glass-cleaner-07.jpg",
+   "kind": "section",
+   "head": "안쪽 유리 — 필름·센서·열선은 조심해서"
+  },
+  {
+   "file": "glass-cleaner-08.jpg",
+   "kind": "section",
+   "head": "유리세정제를 쓰면 안 되는 곳"
+  },
+  {
+   "file": "glass-cleaner-09.jpg",
+   "kind": "section",
+   "head": "세정제를 쓸까, 물로 닦을까 — 빡세가 생각하는 해답"
+  },
+  {
+   "file": "glass-cleaner-10.jpg",
+   "kind": "tip",
+   "head": ""
+  },
+  {
+   "file": "glass-cleaner-11.jpg",
+   "kind": "end",
+   "head": ""
+  }
+ ]
+}
