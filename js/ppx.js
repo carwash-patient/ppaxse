@@ -723,6 +723,13 @@
     async eventStatus() {
       const { data, error } = await db.rpc('ppx_event_status');
       if (error) throw error;
+      // 당첨됐으면 한마디를 남긴 세차장 이름(place)을 붙여 줌: 당첨 메일에 자동으로 적힘 (2026-12-26 당첨자 의견). 못 가져오면 예전처럼 빈칸
+      const won = (data && data.mine || []).filter(m => m.won);
+      if (won.length) try {
+        const q = db.from('event_entries').select('code,comment:place_comments(place:places!place_comments_place_id_fkey(name))').in('code', won.map(m => m.code));
+        const r = await Promise.race([q, new Promise(ok => setTimeout(ok, 3000))]);
+        for (const e of r && r.data || []) { const m = won.find(x => x.code === e.code); if (m && e.comment && e.comment.place) m.place = String(e.comment.place.name || '').trim(); }
+      } catch (_) {}
       return data;
     },
     async adminEventWeek(week) {

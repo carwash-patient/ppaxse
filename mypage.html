@@ -186,10 +186,10 @@ html[data-theme=dark] .pg-t,html[data-theme=dark] .section-title,html[data-theme
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261225s"></script>
-<script src="js/ppx.js?v=20261225s"></script>
+<script src="js/ppx.js?v=20261226m"></script>
 <script src="js/feedback.js?v=20261225s" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
 <script>setTimeout(() => { if(window.PPX && PPX.thanks) PPX.thanks(); }, 1500);</script>
-<script src="js/ev.js?v=20261215a"></script>
+<script src="js/ev.js?v=20261226m"></script>
 <script src="js/ret.js?v=20261215c"></script>
 <script>
 const escHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -465,7 +465,7 @@ async function loadMyEvents(isMember) {
     if(m.won) state = (c17 ? Date.now() < Date.parse(until + 'T08:00:00Z') : today <= until)
       ? (goods
         ? `<a class="req-state approved" style="text-decoration:none;background:rgba(229,154,79,.18);color:#A85A16" href="events.html#round=${m.week}">📦 세차용품 당첨 · 배송정보 보내기</a>`
-        : `<a class="req-state approved" style="text-decoration:none;background:rgba(229,154,79,.18);color:#A85A16" href="mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 응모번호 ' + m.code)}&body=${encodeURIComponent('응모번호: ' + m.code + '\n한마디를 남긴 세차장 이름: \n')}">🎁 기프티콘 당첨 · ${md(until)}${c17 ? ' 17시' : ''}까지 메일</a>`)
+        : `<a class="req-state approved" style="text-decoration:none;background:rgba(229,154,79,.18);color:#A85A16" href="mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 응모번호 ' + m.code)}&body=${encodeURIComponent('응모번호: ' + m.code + '\n한마디를 남긴 세차장 이름: ' + (m.place || '') + '\n')}">🎁 기프티콘 당첨 · ${md(until)}${c17 ? ' 17시' : ''}까지 메일</a>`)
       : '<span class="req-state rejected">🎉 당첨 · 연락 기한 지남</span>';
     else if(!published) state = `<span class="req-state pending">응모 중 · ${md(draw)} 17시 발표</span>`;
     else state = '<span class="req-state" style="background:rgba(38,43,51,.056);color:rgba(38,43,51,.6)">당첨 안 됨</span>';

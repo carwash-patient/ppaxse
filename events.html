@@ -216,9 +216,9 @@ html[data-theme=dark] .pg-t{color:#EAF2EE}html[data-theme=dark] body .bigtabs{ba
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261225s"></script>
-<script src="js/ppx.js?v=20261225s"></script>
+<script src="js/ppx.js?v=20261226m"></script>
 <script src="js/feedback.js?v=20261225s" defer></script><script src="js/backexit.js?v=20261208b" defer></script>
-<script src="js/ev.js?v=20261215a"></script>
+<script src="js/ev.js?v=20261226m"></script>
 <script src="js/ret.js?v=20261215c"></script>
 <script src="js/prize.js?v=20261215e"></script>
 <script src="js/wx.js?v=20261215w"></script>
@@ -440,11 +440,11 @@ const CLAIM_17_FROM = '2026-12-05';
 function claimOpen(r) { return r.week >= CLAIM_17_FROM ? Date.now() < Date.parse(r.claim_until + 'T08:00:00Z') : today() <= r.claim_until; }
 function untilTxt(r) { return `${md(r.claim_until)}(${wk(r.claim_until)})${r.week >= CLAIM_17_FROM ? ' 17시' : ''}`; }
 function giftClaim(r, mine, pz, open) {
-  const mail = mine ? `mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 응모번호 ' + mine.code)}&body=${encodeURIComponent('응모번호: ' + mine.code + '\n한마디를 남긴 세차장 이름: \n')}` : '';
+  const mail = mine ? `mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 응모번호 ' + mine.code)}&body=${encodeURIComponent('응모번호: ' + mine.code + '\n한마디를 남긴 세차장 이름: ' + (mine.place || '') + '\n')}` : '';
   return `<div class="box claim"><h3>📮 ${mine ? '기프티콘 받는 방법' : '당첨자 행동요령'}</h3>
       <ol class="steps">
         ${mine ? '' : `<li><b>[내 정보]에서 당첨 여부와 전체 응모번호 확인</b><br><span class="dim">응모한 휴대폰·브라우저(또는 가입한 계정)로 들어가야 보여요</span></li>`}
-        <li><b>ppaxse@gmail.com으로 메일 보내기</b><br><span class="dim">제목: [빡세 당첨] 응모번호 · 내용: 전체 응모번호 + 한마디를 남긴 세차장 이름</span></li>
+        <li><b>ppaxse@gmail.com으로 메일 보내기</b><br><span class="dim">제목: [빡세 당첨] 응모번호 · 내용: 전체 응모번호 + 한마디를 남긴 세차장 이름${mine && mine.place ? '<br>아래 버튼을 누르면 둘 다 자동으로 적혀요' : ''}</span></li>
         <li><b>${untilTxt(r)}까지</b> 보내 주세요 <span class="dim">(발표 후 7일)</span></li>
         ${pz && !mine
           ? `<li>확인되면 보내드려요<br><span class="dim">기프티콘 당첨: <b>카카오톡 선물코드</b>를 그 메일로<br>세차용품 당첨: 응모한 기기(또는 계정)로 이 화면에 들어오면 <b>배송정보 보내는 방법</b>이 따로 보여요</span></li>`
@@ -456,7 +456,7 @@ function giftClaim(r, mine, pz, open) {
 }
 function goodsClaim(r, mine, pz, open) {
   const courier = pz.courier ? esc(pz.courier) : 'GS25 편의점택배(GS리테일 접수·CJ대한통운 배송)';   // 대표 결정 2026-12-14
-  const mail = `mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 배송정보 ' + mine.code)}&body=${encodeURIComponent('응모번호: ' + mine.code + '\n한마디를 남긴 세차장 이름: \n\n받는 분 이름: \n주소(우편번호 포함): \n휴대폰 번호: \n\n배송정보 수집·이용 안내를 읽고 동의합니다. (빡세 화면에서 동의 체크함)\n')}`;
+  const mail = `mailto:ppaxse@gmail.com?subject=${encodeURIComponent('[빡세 당첨] 배송정보 ' + mine.code)}&body=${encodeURIComponent('응모번호: ' + mine.code + '\n한마디를 남긴 세차장 이름: ' + (mine.place || '') + '\n\n받는 분 이름: \n주소(우편번호 포함): \n휴대폰 번호: \n\n배송정보 수집·이용 안내를 읽고 동의합니다. (빡세 화면에서 동의 체크함)\n')}`;
   return `<div class="box claim"><h3>📦 ${esc(pz.item)} 받는 방법</h3>
       <ol class="steps">
         <li><b>아래 배송정보 안내를 읽고 동의 체크</b></li>

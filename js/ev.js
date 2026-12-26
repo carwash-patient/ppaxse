@@ -1,6 +1,7 @@
 // 이벤트 공통: 하단 메뉴 '이벤트'의 빨간 점 + 당첨자에게 한 번 뜨는 축하 창
 // ppx.js 다음에 불러옴. 화면마다 따로 고칠 것 없이 이 파일만 넣으면 됨.
 (function () {
+  const BASE = new URL('..', document.currentScript.src).href;   // 사이트 맨 위 주소 (r/ 아래 화면에서도 같은 곳을 가리키게)
   const P = window.PPX;
   if(!P || !P.ready || !P.db) return;
   const LS = k => { try { return localStorage.getItem(k); } catch(_) { return null; } };
@@ -58,7 +59,16 @@
     if(!m) return;
     const until = cu(m);
     const subj = encodeURIComponent(`[빡세 당첨] 응모번호 ${m.code}`);
-    const body = encodeURIComponent(`응모번호: ${m.code}\n한마디를 남긴 세차장 이름: \n`);
+    const body = encodeURIComponent(`응모번호: ${m.code}\n한마디를 남긴 세차장 이름: ${m.place || ''}\n`);
+    // 회원 추첨은 실물 경품(택배)인 주가 있음 → 상품 이름을 보여 주고 배송정보 화면으로 보냄 (2026-12-26). 경품을 확인 못 하면 받는 방법 화면으로
+    let pz = null, known = m.won !== 'member';
+    if(!known) try {
+      const r = await Promise.race([fetch(BASE + 'data/weekly_prize.json?v=' + Date.now()), new Promise((_, no) => setTimeout(no, 4000))]);
+      const w = ((await r.json()).weeks || {})[m.week]; known = true;
+      if(w && w.pool === 'member' && w.item) pz = w;
+    } catch(_) {}
+    if(sid() !== who) return;
+    const gift = known && !pz, at17 = m.week >= '2026-12-05' ? ' 17시' : '';
     const css = document.createElement('style');
     css.textContent = `.pw-ov{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:22px}
 .pw-box{width:100%;max-width:360px;background:#FFFFFF;background-image:linear-gradient(135deg,rgba(229,154,79,.22),rgba(181,201,95,.104));border:1px solid rgba(229,154,79,.6);border-radius:24px;padding:24px 20px 18px;text-align:center;color:#262B33;font-family:inherit}
@@ -71,12 +81,15 @@
     ov.className = 'pw-ov';
     ov.innerHTML = `<div class="pw-box" role="dialog" aria-label="당첨 안내">
       <div style="font-size:46px;line-height:1">🎉</div>
-      <div style="font-size:21px;font-weight:900;margin-top:8px">기프티콘에 당첨됐어요!</div>
+      <div style="font-size:21px;font-weight:900;margin-top:8px">${gift ? '기프티콘에 당첨됐어요!' : pz ? '세차용품에 당첨됐어요!' : '당첨됐어요!'}</div>${pz ? `
+      <div style="font-size:16px;font-weight:900;color:#262B33;margin-top:6px;word-break:keep-all">${esc((pz.brand ? pz.brand + ' ' : '') + pz.item)}</div>` : ''}
       <div style="font-size:13px;color:#3D434C;margin-top:4px">${md(m.week)}~${md(addDays(m.week, 6))} 회차 · ${m.won === 'member' ? '회원 추첨' : '누구나 추첨'}</div>
       <div style="font-size:12px;color:#6B7078;margin-top:14px">내 전체 응모번호 (나만 볼 수 있어요)</div>
       <div class="pw-code">${esc(m.code)}</div>
-      <div style="font-size:13px;line-height:1.7;color:#3D434C"><b>${md(until)}(${wk(until)})까지</b> 이 번호와 한마디를 남긴 세차장 이름을<br><b>ppaxse@gmail.com</b>으로 보내 주세요</div>
-      <div class="pw-b"><button class="pw-copy" type="button">📋 번호 복사</button><a class="pw-mail" href="mailto:ppaxse@gmail.com?subject=${subj}&body=${body}">✉️ 메일 보내기</a></div>
+      <div style="font-size:13px;line-height:1.7;color:#3D434C;word-break:keep-all"><b>${md(until)}(${wk(until)})${at17}까지</b> ${gift ? '이 번호와 한마디를 남긴 세차장 이름을<br><b>ppaxse@gmail.com</b>으로 보내 주세요' : pz ? '배송정보를 보내 주세요<br>확인되면 택배로 보내드려요' : '연락해 주셔야 받을 수 있어요'}</div>
+      <div class="pw-b"><button class="pw-copy" type="button">📋 번호 복사</button>${gift
+        ? `<a class="pw-mail" href="mailto:ppaxse@gmail.com?subject=${subj}&body=${body}">✉️ 메일 보내기</a>`
+        : `<a class="pw-mail" href="${BASE}events.html#round=${m.week}">${pz ? '📦 배송정보 보내기' : '받는 방법 보기'}</a>`}</div>
       <button class="pw-x" type="button">닫기 · [내 정보]에서 다시 볼 수 있어요</button></div>`;
     const done = () => { if(who && sid() === who) SS(wkey(m.week), '1'); };
     const close = () => { done(); ov.remove(); };
@@ -85,7 +98,7 @@
     ov.querySelector('.pw-copy').onclick = async e => {
       try { await navigator.clipboard.writeText(m.code); e.target.textContent = '✅ 복사했어요'; } catch(_) { e.target.textContent = m.code; }
     };
-    ov.querySelector('.pw-mail').addEventListener('click', done);
+    ov.querySelector('.pw-mail').addEventListener('click', gift ? done : close);   // 이벤트 화면 안에서는 주소만 바뀌므로 창을 닫아 줌
     document.body.appendChild(ov);
   }
 
